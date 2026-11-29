@@ -1,4 +1,4 @@
-
+﻿
 import {
   lazy,
   Suspense,
@@ -139,6 +139,7 @@ const handleTrapSelect = () => {
           <WelcomePage
             key="welcome"
             onStart={() => setScreen('calendar')}
+            onTrack={track}
           />
         ) : (
           <motion.main

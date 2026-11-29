@@ -13,6 +13,18 @@ export type TrackedEvent =
   | 'trap_sound_enabled'
   | 'trap_sound_muted'
   | 'trap_close'
+  | 'welcome_envelope_open'
+  | 'welcome_read_start'
+  | 'welcome_read_complete'
+  | 'welcome_response_start'
+  | 'welcome_response_submit'
+  | 'welcome_continue'
+  | 'welcome_exit'
+
+export type GiftKey =
+  | 'day_00_welcome'
+  | 'trap_gift'
+  | `day_${string}`
 
 export interface AnalyticsMetadata {
   interaction?: string
@@ -28,6 +40,7 @@ interface AnalyticsPayload {
   referrer?: string
   eventName?: TrackedEvent
   dayId?: number
+  giftKey?: GiftKey
   metadata?: AnalyticsMetadata
 }
 

@@ -7,6 +7,7 @@ import {
   Eye,
   Gift,
   LogOut,
+  MailOpen,
   Monitor,
   RefreshCw,
   ShieldCheck,
@@ -56,6 +57,27 @@ interface TrapEventRecord {
     attemptNumber?: number | null
     durationSeconds?: number | null
   } | null
+}
+
+interface ExperienceEventRecord {
+  id: string
+  session_id: string
+  occurred_at: string
+  event_name: string
+  day_id: number | null
+  gift_key: string | null
+  metadata: {
+    interaction?: string | null
+    durationSeconds?: number | null
+    attemptNumber?: number | null
+  } | null
+}
+
+interface WelcomeResponseRecord {
+  id: string
+  session_id: string
+  content: string
+  created_at: string
 }
 
 interface DailyActivity {
@@ -183,6 +205,8 @@ export default function AdminDashboard() {
 
   const [sessions, setSessions] = useState<SessionRecord[]>([])
   const [trapEvents, setTrapEvents] = useState<TrapEventRecord[]>([])
+  const [experienceEvents, setExperienceEvents] = useState<ExperienceEventRecord[]>([])
+  const [welcomeResponses, setWelcomeResponses] = useState<WelcomeResponseRecord[]>([])
   const [dailyActivity, setDailyActivity] = useState<DailyActivity[]>(
     getLastSevenDays(),
   )
@@ -222,6 +246,8 @@ export default function AdminDashboard() {
         sessionsResult,
         eventsResult,
         trapEventsResult,
+        experienceEventsResult,
+        welcomeResponsesResult,
       ] = await Promise.all([
         supabase
           .from('advent_days')
@@ -281,6 +307,19 @@ export default function AdminDashboard() {
   ])
   .order('occurred_at', { ascending: false })
   .limit(5000),
+
+        supabase
+          .from('analytics_events')
+          .select('id, session_id, occurred_at, event_name, day_id, gift_key, metadata')
+          .not('gift_key', 'is', null)
+          .order('occurred_at', { ascending: false })
+          .limit(5000),
+
+        supabase
+          .from('welcome_responses')
+          .select('id, session_id, content, created_at')
+          .order('created_at', { ascending: false })
+          .limit(1000),
       ])
 
       const results = [
@@ -293,6 +332,8 @@ export default function AdminDashboard() {
         sessionsResult,
         eventsResult,
         trapEventsResult,
+        experienceEventsResult,
+        welcomeResponsesResult,
       ]
 
 
@@ -305,7 +346,13 @@ export default function AdminDashboard() {
       const sessionRows = (sessionsResult.data ?? []) as SessionRecord[]
       const trapRows = (trapEventsResult.data ?? []) as TrapEventRecord[]
 
-setTrapEvents(trapRows)
+      setTrapEvents(trapRows)
+      setExperienceEvents(
+        (experienceEventsResult.data ?? []) as ExperienceEventRecord[],
+      )
+      setWelcomeResponses(
+        (welcomeResponsesResult.data ?? []) as WelcomeResponseRecord[],
+      )
       const eventRows = (eventsResult.data ?? []) as EventRecord[]
 
       const totalActiveSeconds = sessionRows.reduce(
@@ -450,6 +497,76 @@ const sessionDevices = new Map(
 
 const trapEventLabels: Record<string, string> = {
   trap_open: 'Abrió la sorpresa',
+  trap_wait_click: 'Decidió esperar',
+  trap_escape_attempt: 'Intentó atrapar el botón',
+  trap_escape_hover: 'El botón escapó del cursor',
+  trap_video_play: 'Reprodujo el video',
+  trap_sound_enabled: 'Activó el sonido',
+  trap_sound_muted: 'Silenció el video',
+  trap_close: 'Cerró la sorpresa',
+}
+const experienceDefinitions = [
+  {
+    key: 'day_00_welcome',
+    title: 'Día 0 · Carta de bienvenida',
+  },
+  {
+    key: 'trap_gift',
+    title: 'Regalo trampa · Día 1',
+  },
+  ...Array.from({ length: 25 }, (_, index) => {
+    const day = index + 1
+
+    return {
+      key: `day_${String(day).padStart(2, '0')}`,
+      title: `Día ${day} · Regalo`,
+    }
+  }),
+]
+
+const experienceStats = experienceDefinitions.map((experience) => {
+  const events = experienceEvents.filter(
+    (event) => event.gift_key === experience.key,
+  )
+
+  const sessionIds = new Set(events.map((event) => event.session_id))
+
+  const opens = events.filter((event) =>
+    experience.key === 'day_00_welcome'
+      ? event.event_name === 'welcome_envelope_open'
+      : experience.key === 'trap_gift'
+        ? event.event_name === 'trap_open'
+        : event.event_name === 'gift_open',
+  ).length
+
+  const completions = events.filter((event) =>
+    experience.key === 'day_00_welcome'
+      ? event.event_name === 'welcome_read_complete'
+      : experience.key === 'trap_gift'
+        ? event.event_name === 'trap_close'
+        : event.event_name === 'gift_close',
+  ).length
+
+  return {
+    ...experience,
+    totalEvents: events.length,
+    opens,
+    completions,
+    sessions: sessionIds.size,
+  }
+})
+
+const experienceEventLabels: Record<string, string> = {
+  welcome_envelope_open: 'Abrió el sobre',
+  welcome_read_start: 'Comenzó a leer la carta',
+  welcome_read_complete: 'Terminó de leer la carta',
+  welcome_response_start: 'Comenzó a escribir una respuesta',
+  welcome_response_submit: 'Envió su respuesta',
+  welcome_continue: 'Continuó al calendario',
+  welcome_exit: 'Salió de la bienvenida',
+  gift_open: 'Abrió el regalo',
+  gift_close: 'Cerró el regalo',
+  trap_open: 'Abrió la sorpresa trampa',
   trap_wait_click: 'Decidió esperar',
   trap_escape_attempt: 'Intentó atrapar el botón',
   trap_escape_hover: 'El botón escapó del cursor',
@@ -754,6 +871,154 @@ const trapEventLabels: Record<string, string> = {
           </article>
         </section>
 
+
+<section className="admin-panel-card admin-experiences-card">
+  <div className="admin-panel-heading">
+    <div>
+      <span className="admin-section-eyebrow">ANALÍTICAS POR EXPERIENCIA</span>
+      <h3>Seguimiento de las 27 experiencias</h3>
+      <p>
+        Día 0, regalo trampa y los 25 regalos normales.
+        Cada experiencia conserva sus propias métricas.
+      </p>
+    </div>
+    <Activity size={22} />
+  </div>
+
+  <div className="admin-experience-grid">
+    {experienceStats.map((experience) => (
+      <article className="admin-experience-item" key={experience.key}>
+        <div className="admin-experience-item-heading">
+          <strong>{experience.title}</strong>
+          <span>{experience.key}</span>
+        </div>
+
+        <div className="admin-experience-metrics">
+          <div>
+            <small>Aperturas</small>
+            <strong>{loading ? '—' : experience.opens}</strong>
+          </div>
+          <div>
+            <small>Finalizaciones</small>
+            <strong>{loading ? '—' : experience.completions}</strong>
+          </div>
+          <div>
+            <small>Sesiones</small>
+            <strong>{loading ? '—' : experience.sessions}</strong>
+          </div>
+          <div>
+            <small>Eventos</small>
+            <strong>{loading ? '—' : experience.totalEvents}</strong>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div className="admin-experience-history">
+    <div className="admin-trap-history-heading">
+      <div>
+        <span className="admin-section-eyebrow">ACTIVIDAD GENERAL</span>
+        <h3>Últimos eventos de las experiencias</h3>
+        <p>
+          Últimos {Math.min(experienceEvents.length, 100)} eventos
+          clasificados por experiencia.
+        </p>
+      </div>
+      <Activity size={20} />
+    </div>
+
+    {loading ? (
+      <p className="admin-empty-state">Cargando eventos...</p>
+    ) : experienceEvents.length === 0 ? (
+      <p className="admin-empty-state">
+        Todavía no hay eventos de experiencias registrados.
+      </p>
+    ) : (
+      <div className="admin-trap-event-list">
+        {experienceEvents.slice(0, 100).map((event) => {
+          const experience = experienceDefinitions.find(
+            (item) => item.key === event.gift_key,
+          )
+
+          return (
+            <div className="admin-trap-event" key={event.id}>
+              <span className="admin-trap-event-indicator" />
+              <div className="admin-trap-event-content">
+                <strong>
+                  {experienceEventLabels[event.event_name] || event.event_name}
+                </strong>
+                <span>
+                  {experience?.title || event.gift_key} · {formatDate(event.occurred_at)}
+                </span>
+                <div className="admin-trap-event-details">
+                  <small>
+                    Dispositivo: {sessionDevices.get(event.session_id) || 'No identificado'}
+                  </small>
+                  <small>
+                    Sesión: {event.session_id.slice(0, 8)}
+                  </small>
+                  {event.metadata?.interaction && (
+                    <small>Interacción: {event.metadata.interaction}</small>
+                  )}
+                  {event.metadata?.durationSeconds != null && (
+                    <small>
+                      Duración: {formatDuration(event.metadata.durationSeconds)}
+                    </small>
+                  )}
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    )}
+  </div>
+</section>
+
+<section className="admin-panel-card admin-responses-card">
+  <div className="admin-panel-heading">
+    <div>
+      <span className="admin-section-eyebrow">MENSAJES PRIVADOS</span>
+      <h3>Respuestas de la carta de bienvenida</h3>
+      <p>
+        Mensajes enviados desde el Día 0. Solo visibles desde esta
+        administración autorizada.
+      </p>
+    </div>
+    <MailOpen size={22} />
+  </div>
+
+  <div className="admin-responses-summary">
+    <strong>{loading ? '—' : welcomeResponses.length}</strong>
+    <span>mensajes recibidos</span>
+  </div>
+
+  {loading ? (
+    <p className="admin-empty-state">Cargando mensajes...</p>
+  ) : welcomeResponses.length === 0 ? (
+    <p className="admin-empty-state">
+      Todavía no se han recibido respuestas.
+    </p>
+  ) : (
+    <div className="admin-response-list">
+      {welcomeResponses.map((response) => (
+        <article className="admin-response-item" key={response.id}>
+          <div className="admin-response-meta">
+            <strong>{formatDate(response.created_at)}</strong>
+            <span>
+              Sesión: {response.session_id.slice(0, 8)}
+            </span>
+            <span>
+              {sessionDevices.get(response.session_id) || 'Dispositivo no identificado'}
+            </span>
+          </div>
+          <p>{response.content}</p>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
 
 <section className="admin-panel-card admin-trap-card">
   <div className="admin-panel-heading">

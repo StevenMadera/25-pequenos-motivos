@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useRef } from 'react'
+﻿import { useCallback, useEffect, useRef } from 'react'
 import {
   sendAnalytics,
+  type AnalyticsMetadata,
+  type GiftKey,
   type TrackedEvent,
 } from '../services/analytics'
+import { getOrCreateSessionId } from '../services/session'
 
 function getDeviceType(): string {
   const userAgent = navigator.userAgent
 
-  if (/iPad|Tablet/i.test(userAgent)) {
-    return 'tablet'
-  }
+  if (/iPad|Tablet/i.test(userAgent)) return 'tablet'
 
   if (/Mobi|Android|iPhone|iPod/i.test(userAgent)) {
     return 'mobile'
@@ -30,17 +31,36 @@ function getBrowserFamily(): string {
   return 'Other'
 }
 
+function inferGiftKey(
+  eventName: TrackedEvent,
+  dayId?: number,
+): GiftKey | undefined {
+  if (eventName.startsWith('trap_')) {
+    return 'trap_gift'
+  }
+
+  if (eventName.startsWith('welcome_')) {
+    return 'day_00_welcome'
+  }
+
+  if (
+    (eventName === 'gift_open' || eventName === 'gift_close') &&
+    dayId !== undefined &&
+    Number.isInteger(dayId) &&
+    dayId >= 1 &&
+    dayId <= 25
+  ) {
+    return `day_${String(dayId).padStart(2, '0')}`
+  }
+
+  return undefined
+}
+
 export default function useAnalytics() {
   const sessionId = useRef<string | null>(null)
 
   useEffect(() => {
-    let id = sessionStorage.getItem('advent_session_id')
-
-    if (!id) {
-      id = crypto.randomUUID()
-      sessionStorage.setItem('advent_session_id', id)
-    }
-
+    const id = getOrCreateSessionId()
     sessionId.current = id
 
     void sendAnalytics({
@@ -69,7 +89,9 @@ export default function useAnalytics() {
     }
 
     const handlePageHide = () => {
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/track-advent-analytics`
+      const url =
+        `${import.meta.env.VITE_SUPABASE_URL}` +
+        '/functions/v1/track-advent-analytics'
 
       void fetch(url, {
         method: 'POST',
@@ -96,28 +118,26 @@ export default function useAnalytics() {
     }
   }, [])
 
-    const track = useCallback(
+  const track = useCallback(
     (
-        eventName: TrackedEvent,
-        dayId?: number,
-        metadata?: {
-        interaction?: string
-        durationSeconds?: number
-        attemptNumber?: number
-        },
+      eventName: TrackedEvent,
+      dayId?: number,
+      metadata?: AnalyticsMetadata,
+      explicitGiftKey?: GiftKey,
     ) => {
-        if (!sessionId.current) return
+      if (!sessionId.current) return
 
-        void sendAnalytics({
+      void sendAnalytics({
         action: 'event',
         sessionId: sessionId.current,
         eventName,
         dayId,
+        giftKey: explicitGiftKey ?? inferGiftKey(eventName, dayId),
         metadata,
-        })
+      })
     },
     [],
-    )
+  )
 
   return { track }
 }
