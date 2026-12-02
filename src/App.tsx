@@ -1,4 +1,4 @@
-﻿
+
 import {
   lazy,
   Suspense,
@@ -7,16 +7,9 @@ import {
   useState,
 } from 'react'
 
-import {
-  AnimatePresence,
-  motion,
-} from 'framer-motion'
+import { motion } from 'framer-motion'
 
-import {
-  ArrowLeft,
-  Sparkles,
-  RefreshCw,
-} from 'lucide-react'
+import { Sparkles, RefreshCw } from 'lucide-react'
 
 import {
   BrowserRouter,
@@ -27,7 +20,6 @@ import {
 
 import useAnalytics from './hooks/useAnalytics'
 
-import WelcomePage from './pages/WelcomePage'
 import GiftCollection from './components/gifts/GiftCollection'
 import GiftOpening from './components/gifts/GiftOpening'
 import TrapGiftModal from './components/gifts/TrapGiftModal'
@@ -51,10 +43,7 @@ const AdminCalendarPage = lazy(
   () => import('./pages/admin/AdminCalendarPage'),
 )
 
-type Screen = 'welcome' | 'calendar'
-
 function PublicApp() {
-  const [screen, setScreen] = useState<Screen>('welcome')
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
   const [showTrap, setShowTrap] = useState(false)
 
@@ -121,10 +110,8 @@ const handleTrapSelect = () => {
 }
 
   useEffect(() => {
-    if (screen === 'calendar') {
-      track('calendar_view')
-    }
-  }, [screen, track])
+    track('calendar_view')
+  }, [track])
 
   useEffect(() => {
     if (selectedGift) {
@@ -134,15 +121,7 @@ const handleTrapSelect = () => {
 
   return (
     <>
-      <AnimatePresence mode="wait">
-        {screen === 'welcome' ? (
-          <WelcomePage
-            key="welcome"
-            onStart={() => setScreen('calendar')}
-            onTrack={track}
-          />
-        ) : (
-          <motion.main
+      <motion.main
             key="calendar"
             className="calendar-page"
             initial={{ opacity: 0, x: 25 }}
@@ -151,13 +130,6 @@ const handleTrapSelect = () => {
             transition={{ duration: 0.45 }}
           >
             <header className="calendar-header">
-              <button
-                className="back-button"
-                onClick={() => setScreen('welcome')}
-              >
-                <ArrowLeft size={19} />
-                <span>Volver</span>
-              </button>
 
               <span className="calendar-header-label">
                 DICIEMBRE · 2026
@@ -242,12 +214,11 @@ const handleTrapSelect = () => {
                 Un detalle preparado especialmente para ti.
               </p>
             </footer>
-          </motion.main>
-        )}
-      </AnimatePresence>
+      </motion.main>
 
       <GiftOpening
         day={selectedGift}
+        onTrack={track}
         onClose={() => {
           if (selectedGift) {
             track('gift_close', selectedGift.id)

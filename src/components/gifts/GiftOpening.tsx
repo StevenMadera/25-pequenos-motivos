@@ -1,18 +1,50 @@
+import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Heart, Sparkles } from 'lucide-react'
 
 import type { PublicAdventDay } from '../../types/advent'
+import DayOneExperience from './DayOneExperience'
+import type {
+  AnalyticsMetadata,
+  GiftKey,
+  TrackedEvent,
+} from '../../services/analytics'
 
 interface GiftOpeningProps {
   day: PublicAdventDay | null
   onClose: () => void
+  onTrack: (
+    eventName: TrackedEvent,
+    dayId?: number,
+    metadata?: AnalyticsMetadata,
+    explicitGiftKey?: GiftKey,
+  ) => void
 }
 
 export default function GiftOpening({
   day,
   onClose,
+  onTrack,
 }: GiftOpeningProps) {
   const content = day?.content
+
+  const closedRef = useRef(false)
+
+  useEffect(() => {
+    closedRef.current = false
+  }, [day?.id])
+
+  const handleClose = () => {
+    if (closedRef.current) return
+
+    closedRef.current = true
+
+    if (day?.id === 1) {
+      onTrack('day1_experience_close', 1, {}, 'day_01')
+    }
+
+    onClose()
+  }
 
   return (
     <AnimatePresence>
@@ -22,7 +54,7 @@ export default function GiftOpening({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={onClose}
+          onClick={handleClose}
         >
           <motion.article
             className="gift-opening"
@@ -42,7 +74,7 @@ export default function GiftOpening({
               <button
                 type="button"
                 className="gift-opening-back"
-                onClick={onClose}
+                onClick={handleClose}
                 aria-label="Volver al calendario"
               >
                 <ArrowLeft size={19} />
@@ -55,94 +87,103 @@ export default function GiftOpening({
             </header>
 
             <div className="gift-opening-content">
-              <motion.div
-                className="gift-opening-icon"
-                initial={{ rotate: -12, scale: 0.7 }}
-                animate={{ rotate: 0, scale: 1 }}
-                transition={{ delay: 0.15, duration: 0.6 }}
-              >
-                <span className="gift-opening-icon-glow" />
-                <Heart size={34} fill="currentColor" />
-                <Sparkles
-                  className="gift-opening-sparkle"
-                  size={18}
+              {day.id === 1 ? (
+                <DayOneExperience
+                  onClose={handleClose}
+                  onTrack={onTrack}
                 />
-              </motion.div>
+              ) : (
+                <>
+                  <motion.div
+                    className="gift-opening-icon"
+                    initial={{ rotate: -12, scale: 0.7 }}
+                    animate={{ rotate: 0, scale: 1 }}
+                    transition={{ delay: 0.15, duration: 0.6 }}
+                  >
+                    <span className="gift-opening-icon-glow" />
+                    <Heart size={34} fill="currentColor" />
+                    <Sparkles
+                      className="gift-opening-sparkle"
+                      size={18}
+                    />
+                  </motion.div>
 
-              <motion.p
-                className="gift-opening-eyebrow"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                UN PEQUEÑO DETALLE PARA TI
-              </motion.p>
+                  <motion.p
+                    className="gift-opening-eyebrow"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                  >
+                    UN PEQUEÑO DETALLE PARA TI
+                  </motion.p>
 
-              <motion.h2
-                id="gift-opening-title"
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-              >
-                {content?.title || 'Un pequeño motivo para sonreír'}
-              </motion.h2>
+                  <motion.h2
+                    id="gift-opening-title"
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                  >
+                    {content?.title || 'Un pequeño motivo para sonreír'}
+                  </motion.h2>
 
-              <motion.div
-                className="gift-opening-divider"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ delay: 0.4, duration: 0.5 }}
-              >
-                <span />
-                <Heart size={13} fill="currentColor" />
-                <span />
-              </motion.div>
+                  <motion.div
+                    className="gift-opening-divider"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ delay: 0.4, duration: 0.5 }}
+                  >
+                    <span />
+                    <Heart size={13} fill="currentColor" />
+                    <span />
+                  </motion.div>
 
-              <motion.p
-                className="gift-opening-message"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-              >
-                {content?.message ||
-                  'Este espacio está preparado para su contenido.'}
-              </motion.p>
+                  <motion.p
+                    className="gift-opening-message"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 }}
+                  >
+                    {content?.message ||
+                      'Este espacio está preparado para su contenido.'}
+                  </motion.p>
 
-              {content?.detail && (
-                <motion.div
-                  className="gift-opening-detail"
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.65 }}
-                >
-                  {content.detail}
-                </motion.div>
+                  {content?.detail && (
+                    <motion.div
+                      className="gift-opening-detail"
+                      initial={{ opacity: 0, y: 15 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.65 }}
+                    >
+                      {content.detail}
+                    </motion.div>
+                  )}
+
+                  {content?.closing && (
+                    <motion.p
+                      className="gift-opening-closing"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.85 }}
+                    >
+                      {content.closing}
+                    </motion.p>
+                  )}
+
+                  <motion.button
+                    type="button"
+                    className="gift-opening-button"
+                    onClick={handleClose}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 1 }}
+                  >
+                    Volver a mis regalos
+                    <span>♡</span>
+                  </motion.button>
+                </>
               )}
-
-              {content?.closing && (
-                <motion.p
-                  className="gift-opening-closing"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.85 }}
-                >
-                  {content.closing}
-                </motion.p>
-              )}
-
-              <motion.button
-                type="button"
-                className="gift-opening-button"
-                onClick={onClose}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1 }}
-              >
-                Volver a mis regalos
-                <span>♡</span>
-              </motion.button>
             </div>
 
             <footer className="gift-opening-footer">

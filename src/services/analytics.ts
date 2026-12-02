@@ -1,4 +1,3 @@
-
 import { supabase } from './supabase'
 
 export type TrackedEvent =
@@ -20,6 +19,12 @@ export type TrackedEvent =
   | 'welcome_response_submit'
   | 'welcome_continue'
   | 'welcome_exit'
+  | 'day1_intro_start'
+  | 'day1_sheet_open'
+  | 'day1_sheet_complete'
+  | 'day1_sheet_previous'
+  | 'day1_read_complete'
+  | 'day1_experience_close'
 
 export type GiftKey =
   | 'day_00_welcome'
@@ -30,6 +35,7 @@ export interface AnalyticsMetadata {
   interaction?: string
   durationSeconds?: number
   attemptNumber?: number
+  sheetNumber?: number
 }
 
 interface AnalyticsPayload {
@@ -46,18 +52,26 @@ interface AnalyticsPayload {
 
 export async function sendAnalytics(
   payload: AnalyticsPayload,
-): Promise<void> {
-  const { error } = await supabase.functions.invoke(
-    'track-advent-analytics',
-    {
-      body: payload,
-    },
-  )
-
-  if (error) {
-    console.error(
-      'No se pudo registrar la analítica:',
-      error.message,
+): Promise<boolean> {
+  try {
+    const { error } = await supabase.functions.invoke(
+      'track-advent-analytics',
+      {
+        body: payload,
+      },
     )
+
+    if (error) {
+      console.error(
+        'No se pudo registrar la analítica:',
+        error.message,
+      )
+      return false
+    }
+
+    return true
+  } catch (error) {
+    console.error('Error inesperado enviando analítica:', error)
+    return false
   }
 }

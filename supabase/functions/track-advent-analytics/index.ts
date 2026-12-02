@@ -29,6 +29,12 @@ const allowedEvents = [
   'welcome_response_submit',
   'welcome_continue',
   'welcome_exit',
+  'day1_intro_start',
+  'day1_sheet_open',
+  'day1_sheet_complete',
+  'day1_sheet_previous',
+  'day1_read_complete',
+  'day1_experience_close',
 ] as const
 
 type AnalyticsEvent = typeof allowedEvents[number]
@@ -52,6 +58,14 @@ const welcomeEvents = [
   'welcome_response_submit',
   'welcome_continue',
   'welcome_exit',
+]
+const dayOneEvents = [
+  'day1_intro_start',
+  'day1_sheet_open',
+  'day1_sheet_complete',
+  'day1_sheet_previous',
+  'day1_read_complete',
+  'day1_experience_close',
 ]
 
 function jsonResponse(data: unknown, status = 200) {
@@ -407,7 +421,28 @@ Deno.serve(async (request: Request) => {
         giftKey = 'day_00_welcome'
       }
 
-      // No se permite asociar eventos generales a una
+              // Los eventos de lectura pertenecen al regalo normal del día 1.
+        if (dayOneEvents.includes(eventName)) {
+          if (dayId !== 1) {
+            return jsonResponse(
+              { error: 'Los eventos de lectura deben pertenecer al día 1.' },
+              400,
+            )
+          }
+
+          if (
+            requestedGiftKey !== undefined &&
+            requestedGiftKey !== 'day_01'
+          ) {
+            return jsonResponse(
+              { error: 'El identificador no corresponde al día 1.' },
+              400,
+            )
+          }
+
+          giftKey = 'day_01'
+        }
+// No se permite asociar eventos generales a una
       // experiencia que no les corresponde.
       if (
         giftKey === null &&
@@ -469,6 +504,11 @@ Deno.serve(async (request: Request) => {
         attemptNumber: Number.isInteger(rawMetadata.attemptNumber) &&
             Number(rawMetadata.attemptNumber) >= 0
           ? Math.min(Number(rawMetadata.attemptNumber), 10000)
+          : null,
+        sheetNumber: Number.isInteger(rawMetadata.sheetNumber) &&
+            Number(rawMetadata.sheetNumber) >= 1 &&
+            Number(rawMetadata.sheetNumber) <= 6
+          ? Number(rawMetadata.sheetNumber)
           : null,
       }
 

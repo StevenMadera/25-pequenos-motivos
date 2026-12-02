@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import {
   sendAnalytics,
   type AnalyticsMetadata,
@@ -43,6 +43,10 @@ function inferGiftKey(
     return 'day_00_welcome'
   }
 
+  if (eventName.startsWith('day1_')) {
+    return 'day_01'
+  }
+
   if (
     (eventName === 'gift_open' || eventName === 'gift_close') &&
     dayId !== undefined &&
@@ -58,12 +62,36 @@ function inferGiftKey(
 
 export default function useAnalytics() {
   const sessionId = useRef<string | null>(null)
+  const startPromise = useRef<Promise<boolean> | null>(null)
+  const queue = useRef<Promise<void>>(Promise.resolve())
+
+  const enqueue = useCallback(
+    (payload: Parameters<typeof sendAnalytics>[0]) => {
+      queue.current = queue.current
+        .then(async () => {
+          const started = await startPromise.current
+
+          if (!started) {
+            console.warn(
+              'Evento omitido: no se pudo iniciar la sesión de analítica.',
+            )
+            return
+          }
+
+          await sendAnalytics(payload)
+        })
+        .catch((error) => {
+          console.error('Error en la cola de analítica:', error)
+        })
+    },
+    [],
+  )
 
   useEffect(() => {
     const id = getOrCreateSessionId()
     sessionId.current = id
 
-    void sendAnalytics({
+    startPromise.current = sendAnalytics({
       action: 'start',
       sessionId: id,
       deviceType: getDeviceType(),
@@ -74,7 +102,7 @@ export default function useAnalytics() {
     const heartbeat = () => {
       if (document.visibilityState !== 'visible') return
 
-      void sendAnalytics({
+      enqueue({
         action: 'heartbeat',
         sessionId: id,
       })
@@ -89,23 +117,33 @@ export default function useAnalytics() {
     }
 
     const handlePageHide = () => {
-      const url =
-        `${import.meta.env.VITE_SUPABASE_URL}` +
-        '/functions/v1/track-advent-analytics'
+      queue.current = queue.current
+        .then(async () => {
+          const started = await startPromise.current
 
-      void fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({
-          action: 'exit',
-          sessionId: id,
-        }),
-        keepalive: true,
-      })
+          if (!started) return
+
+          const url =
+            `${import.meta.env.VITE_SUPABASE_URL}` +
+            '/functions/v1/track-advent-analytics'
+
+          await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+            },
+            body: JSON.stringify({
+              action: 'exit',
+              sessionId: id,
+            }),
+            keepalive: true,
+          })
+        })
+        .catch((error) => {
+          console.error('No se pudo registrar la salida:', error)
+        })
     }
 
     document.addEventListener('visibilitychange', handleVisibility)
@@ -116,7 +154,7 @@ export default function useAnalytics() {
       document.removeEventListener('visibilitychange', handleVisibility)
       window.removeEventListener('pagehide', handlePageHide)
     }
-  }, [])
+  }, [enqueue])
 
   const track = useCallback(
     (
@@ -125,18 +163,20 @@ export default function useAnalytics() {
       metadata?: AnalyticsMetadata,
       explicitGiftKey?: GiftKey,
     ) => {
-      if (!sessionId.current) return
+      const id = sessionId.current
 
-      void sendAnalytics({
+      if (!id) return
+
+      enqueue({
         action: 'event',
-        sessionId: sessionId.current,
+        sessionId: id,
         eventName,
         dayId,
         giftKey: explicitGiftKey ?? inferGiftKey(eventName, dayId),
         metadata,
       })
     },
-    [],
+    [enqueue],
   )
 
   return { track }
