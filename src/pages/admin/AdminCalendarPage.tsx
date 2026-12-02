@@ -12,15 +12,19 @@ import {
   LoaderCircle,
   Save,
   ShieldCheck,
+  Ticket,
 } from 'lucide-react'
 
 import { supabase } from '../../services/supabase'
+import type { DayTwoCoupon } from '../../types/advent'
 
 interface DayContent {
   title?: string
   message?: string
   detail?: string
   closing?: string
+  coupons?: DayTwoCoupon[]
+  [key: string]: unknown
 }
 
 interface AdventDay {
@@ -130,6 +134,7 @@ export default function AdminCalendarPage() {
 
     try {
       const content: DayContent = {
+        ...(selectedDay.content ?? {}),
         title: title.trim(),
         message: message.trim(),
         detail: detail.trim(),
@@ -246,6 +251,10 @@ export default function AdminCalendarPage() {
             <FileEdit size={18} />
             <span>Gestionar calendario</span>
           </div>
+          <Link to="/admin/coupons" className="admin-nav-item">
+            <Ticket size={18} />
+            <span>Cupones del día 2</span>
+          </Link>
         </nav>
 
         <Link

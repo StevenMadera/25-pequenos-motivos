@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+﻿import { useCallback, useEffect, useRef } from 'react'
 import {
   sendAnalytics,
   type AnalyticsMetadata,
@@ -55,6 +55,10 @@ function inferGiftKey(
     dayId <= 25
   ) {
     return `day_${String(dayId).padStart(2, '0')}`
+  }
+
+  if (eventName.startsWith('day2_')) {
+    return 'day_02'
   }
 
   return undefined

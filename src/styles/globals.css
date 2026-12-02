@@ -5177,3 +5177,193 @@ align-items: flex-start;
     transition: none;
   }
 }
+/* =========================================
+   ADMINISTRACIÓN — CUPONES DÍA 2
+========================================= */
+
+.admin-coupons-welcome {
+  margin-bottom: 20px;
+}
+
+.admin-coupons-welcome h2 {
+  margin: 8px 0;
+  color: #684653;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.admin-coupons-welcome p {
+  color: #987d88;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-coupon-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin: 20px 0;
+}
+
+.admin-coupon-summary article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid #eee2e5;
+  border-radius: 12px;
+  background: #fffdfc;
+}
+
+.admin-coupon-summary span {
+  color: #987d88;
+  font-size: 11px;
+}
+
+.admin-coupon-summary strong {
+  color: #895364;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.admin-coupons-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 15px;
+}
+
+.admin-coupons-toolbar p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #987d88;
+  font-size: 11px;
+}
+
+.admin-coupon-list {
+  display: grid;
+  gap: 13px;
+}
+
+.admin-coupon-card {
+  padding: 20px;
+  border: 1px solid #eee2e5;
+  border-radius: 13px;
+  background: #fffdfc;
+  box-shadow: 0 5px 18px rgba(70, 38, 48, .045);
+}
+
+.admin-coupon-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-coupon-card h3 {
+  margin: 8px 0 0;
+  color: #684653;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.admin-coupon-status {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-coupon-status.not-claimed {
+  background: #f1eeee;
+  color: #82767a;
+}
+
+.admin-coupon-status.claimed {
+  background: #fbf0df;
+  color: #986c32;
+}
+
+.admin-coupon-status.redeemed {
+  background: #e9f4ec;
+  color: #467653;
+}
+
+.admin-coupon-dates {
+  display: grid;
+  gap: 9px;
+  margin: 17px 0;
+}
+
+.admin-coupon-dates p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #987d88;
+  font-size: 11px;
+}
+
+.admin-coupon-empty {
+  margin-top: 16px;
+  color: #a18c94;
+  font-size: 11px;
+}
+
+.admin-coupon-redeem {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #895364;
+  color: #fffaf7;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-coupon-redeem:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.admin-coupon-message {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-coupon-message.error {
+  background: #fff0f0;
+  color: #a53d4d;
+}
+
+.admin-coupon-message.success {
+  background: #edf7ef;
+  color: #467653;
+}
+
+@media (max-width: 700px) {
+  .admin-coupon-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-coupons-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-coupon-card-heading {
+    flex-direction: column;
+  }
+}

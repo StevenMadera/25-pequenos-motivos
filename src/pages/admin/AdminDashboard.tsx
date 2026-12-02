@@ -16,6 +16,7 @@ import {
   Users,
   Globe,
   FileEdit,
+  Ticket,
 } from 'lucide-react'
 
 import { supabase } from '../../services/supabase'
@@ -605,6 +606,14 @@ const experienceEventLabels: Record<string, string> = {
   >
     <FileEdit size={18} />
     <span>Gestionar calendario</span>
+  </Link>
+
+  <Link
+    to="/admin/coupons"
+    className="admin-nav-item"
+  >
+    <Ticket size={18} />
+    <span>Cupones del día 2</span>
   </Link>
 </nav>
 

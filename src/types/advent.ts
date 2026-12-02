@@ -1,13 +1,25 @@
-export type AdventDayState =
+﻿export type AdventDayState =
   | 'locked'
   | 'pending'
   | 'available'
+
+export type DayTwoCouponId = 'plan' | 'hot' | 'romantic'
+
+export interface DayTwoCoupon {
+  id: DayTwoCouponId
+  title: string
+  subtitle: string
+  description: string
+  details: string[]
+  buttonText: string
+}
 
 export interface AdventDayContent {
   title?: string
   message?: string
   detail?: string
   closing?: string
+  coupons?: DayTwoCoupon[]
 }
 
 export interface PublicAdventDay {
