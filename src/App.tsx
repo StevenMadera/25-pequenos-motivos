@@ -43,6 +43,10 @@ const AdminCalendarPage = lazy(
   () => import('./pages/admin/AdminCalendarPage'),
 )
 
+const AdminCouponsPage = lazy(
+  () => import('./pages/admin/AdminCouponsPage'),
+)
+
 function PublicApp() {
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
   const [showTrap, setShowTrap] = useState(false)
@@ -92,7 +96,9 @@ function PublicApp() {
   const handleSelectDay = (dayId: number) => {
     const selected = days.find((day) => day.id === dayId)
 
-    if (selected?.state !== 'available') {
+    const isLocalPreview = import.meta.env.DEV && dayId === 2
+
+    if (selected?.state !== 'available' && !isLocalPreview) {
       return
     }
 
@@ -114,7 +120,10 @@ const handleTrapSelect = () => {
   }, [track])
 
   useEffect(() => {
-    if (selectedGift) {
+    if (
+      selectedGift &&
+      !(import.meta.env.DEV && selectedGift.id === 2)
+    ) {
       track('gift_open', selectedGift.id)
     }
   }, [selectedGift, track])
@@ -201,6 +210,7 @@ const handleTrapSelect = () => {
                   days={days}
                   onSelect={handleSelectDay}
                   onTrapSelect={handleTrapSelect}
+                  previewDayTwo={import.meta.env.DEV}
                 />
               )}
             </section>
@@ -219,6 +229,7 @@ const handleTrapSelect = () => {
       <GiftOpening
         day={selectedGift}
         onTrack={track}
+        previewMode={import.meta.env.DEV && selectedGift?.id === 2}
         onClose={() => {
           if (selectedGift) {
             track('gift_close', selectedGift.id)
@@ -303,6 +314,21 @@ export default function App() {
                 }
               >
                 <AdminCalendarPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/admin/coupons"
+            element={
+              <Suspense
+                fallback={
+                  <div className="admin-loading">
+                    <div className="admin-loading-spinner" />
+                    <span>Cargando cupones...</span>
+                  </div>
+                }
+              >
+                <AdminCouponsPage />
               </Suspense>
             }
           />

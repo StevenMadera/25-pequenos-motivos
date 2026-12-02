@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+﻿import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Heart, Sparkles } from 'lucide-react'
 
 import type { PublicAdventDay } from '../../types/advent'
 import DayOneExperience from './DayOneExperience'
+import DayTwoCouponsExperience from './DayTwoCouponsExperience'
 import type {
   AnalyticsMetadata,
   GiftKey,
@@ -19,12 +20,14 @@ interface GiftOpeningProps {
     metadata?: AnalyticsMetadata,
     explicitGiftKey?: GiftKey,
   ) => void
+  previewMode?: boolean
 }
 
 export default function GiftOpening({
   day,
   onClose,
   onTrack,
+  previewMode = false,
 }: GiftOpeningProps) {
   const content = day?.content
 
@@ -91,6 +94,12 @@ export default function GiftOpening({
                 <DayOneExperience
                   onClose={handleClose}
                   onTrack={onTrack}
+                />
+              ) : day.id === 2 ? (
+                <DayTwoCouponsExperience
+                  day={day}
+                  onTrack={onTrack}
+                  previewMode={previewMode}
                 />
               ) : (
                 <>

@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+﻿import { supabase } from './supabase'
 
 export type TrackedEvent =
   | 'calendar_view'
@@ -25,6 +25,10 @@ export type TrackedEvent =
   | 'day1_sheet_previous'
   | 'day1_read_complete'
   | 'day1_experience_close'
+  | 'day2_intro_view'
+  | 'day2_coupon_open'
+  | 'day2_coupon_claim'
+  | 'day2_coupon_redeem'
 
 export type GiftKey =
   | 'day_00_welcome'

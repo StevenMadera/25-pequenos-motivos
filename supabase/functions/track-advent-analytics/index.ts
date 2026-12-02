@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@supabase/supabase-js@2'
+﻿import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -35,6 +35,8 @@ const allowedEvents = [
   'day1_sheet_previous',
   'day1_read_complete',
   'day1_experience_close',
+  'day2_intro_view',
+  'day2_coupon_open',
 ] as const
 
 type AnalyticsEvent = typeof allowedEvents[number]
@@ -68,6 +70,10 @@ const dayOneEvents = [
   'day1_experience_close',
 ]
 
+const dayTwoEvents = [
+  'day2_intro_view',
+  'day2_coupon_open',
+]
 function jsonResponse(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -442,6 +448,27 @@ Deno.serve(async (request: Request) => {
 
           giftKey = 'day_01'
         }
+      // Los eventos de cupones pertenecen al día 2.
+      if (dayTwoEvents.includes(eventName)) {
+        if (dayId !== 2) {
+          return jsonResponse(
+            { error: 'Los eventos de cupones deben pertenecer al día 2.' },
+            400,
+          )
+        }
+
+        if (
+          requestedGiftKey !== undefined &&
+          requestedGiftKey !== 'day_02'
+        ) {
+          return jsonResponse(
+            { error: 'Experiencia incorrecta para los cupones.' },
+            400,
+          )
+        }
+
+        giftKey = 'day_02'
+      }
 // No se permite asociar eventos generales a una
       // experiencia que no les corresponde.
       if (
