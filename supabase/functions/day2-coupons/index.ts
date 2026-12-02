@@ -261,7 +261,7 @@ async function verifyPublicAccess(
 ): Promise<Response | null> {
   const accessCode = Deno.env.get('DAY2_COUPON_ACCESS_CODE')
 
-  if (!accessCode || accessCode.length < 20) {
+  if (!accessCode || !/^\d{6}$/.test(accessCode)) {
     throw new Error('Access code configuration unavailable.')
   }
 
@@ -655,8 +655,7 @@ Deno.serve(async (request: Request) => {
 
     if (
       typeof accessCode !== 'string' ||
-      accessCode.length === 0 ||
-      accessCode.length > 256
+      !/^\d{6}$/.test(accessCode)
     ) {
       return jsonResponse(
         { error: 'Código de acceso requerido.' },

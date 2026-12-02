@@ -152,8 +152,8 @@ export default function DayTwoCouponsExperience({
 
     const cleanCode = accessCode.trim()
 
-    if (!cleanCode) {
-      setError('Escribe el código privado para continuar.')
+    if (!/^\d{6}$/.test(cleanCode)) {
+      setError('El código debe tener exactamente seis números.')
       return
     }
 
@@ -287,21 +287,25 @@ export default function DayTwoCouponsExperience({
             <input
               id="day-two-access-code"
               type="password"
+              inputMode="numeric"
+              pattern="[0-9]{6}"
               autoComplete="off"
               value={accessCode}
               onChange={(event) => {
-                setAccessCode(event.target.value)
+                setAccessCode(
+                  event.target.value.replace(/\D/g, '').slice(0, 6)
+                )
                 setError('')
               }}
-              placeholder="Escribe tu código"
-              maxLength={256}
+              placeholder="Ingresa los 6 números"
+              maxLength={6}
               disabled={checkingAccess}
             />
 
             <button
               type="submit"
               className="day-two-access-button"
-              disabled={checkingAccess || !accessCode.trim()}
+              disabled={checkingAccess || accessCode.length !== 6}
             >
               {checkingAccess ? (
                 'Verificando...'
