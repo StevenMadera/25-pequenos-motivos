@@ -407,9 +407,23 @@ export default function DayFiveExperience() {
         }
         if (knots.every(Boolean) && lastKnotAt.current && now - lastKnotAt.current > 2050) go(4)
       } else if (scene === 4) {
-        const progress = easeInOut(elapsed / 5.2)
+        const travelProgress = easeInOut(elapsed / 1.75)
+        const progress = easeInOut((elapsed - 1.55) / 4.35)
         const fontSize = Math.min(width * 0.19, 78)
         ctx.save()
+        const snake = () => {
+          ctx.beginPath()
+          ctx.moveTo(width * 0.025, height * 0.62)
+          for (let i = 1; i <= 48; i++) {
+            const u = i / 48
+            const x = width * (0.025 + u * 0.92)
+            const wave = Math.sin(u * Math.PI * 5 + time * 2.8) * height * 0.075 * (1 - u * 0.35)
+            ctx.lineTo(x, height * 0.58 + wave)
+          }
+        }
+        ctx.globalAlpha = 1 - progress * 0.72
+        strokeProgress(snake, travelProgress, width * 1.22, 2.8)
+        ctx.globalAlpha = 1
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.font = fontSize + 'px "Pinyon Script", cursive'
@@ -443,23 +457,23 @@ export default function DayFiveExperience() {
         const incoming = () => {
           ctx.beginPath()
           ctx.moveTo(width * 0.025, height * 0.62)
-          ctx.bezierCurveTo(width * 0.2, height * 0.73, left - 55, height * 0.36, tipX, tipY)
+          ctx.bezierCurveTo(width * 0.2, height * (0.73 + Math.sin(time * 2.2) * 0.025), left - 55, height * (0.36 + Math.sin(time * 2.7) * 0.025), tipX, tipY)
         }
-        strokeProgress(incoming, Math.min(1, progress + 0.16), 620, 2.8)
+        strokeProgress(incoming, progress, 620, 2.8)
         drawPearl(tipX, tipY, time, 5)
         ctx.restore()
-        if (elapsed > 6.1) go(5)
+        if (elapsed > 6.8) go(5)
       } else if (scene === 5) {
         const progress = easeInOut(elapsed / 3.6)
         const pulse = reduced ? 1 : 1 + Math.sin(time * Math.PI * 2 / 1.08) * 0.045
         const heart = () => {
           ctx.beginPath()
-          ctx.moveTo(width * 0.06, height * 0.55)
-          ctx.bezierCurveTo(width * 0.19, height * 0.44, width * 0.27, height * 0.33, width * 0.37, height * 0.39)
-          ctx.bezierCurveTo(width * 0.45, height * 0.43, width * 0.49, height * 0.5, width * 0.5, height * 0.53)
-          ctx.bezierCurveTo(width * 0.53, height * 0.47, width * 0.59, height * 0.34, width * 0.68, height * 0.38)
-          ctx.bezierCurveTo(width * 0.84, height * 0.44, width * 0.84, height * 0.58, width * 0.5, height * 0.79)
-          ctx.bezierCurveTo(width * 0.42, height * 0.74, width * 0.31, height * 0.67, width * 0.23, height * 0.62)
+          ctx.moveTo(width * 0.78, height * 0.52)
+          ctx.bezierCurveTo(width * 0.88, height * 0.4, width * 0.82, height * 0.28, width * 0.69, height * 0.31)
+          ctx.bezierCurveTo(width * 0.59, height * 0.32, width * 0.53, height * 0.42, width * 0.5, height * 0.47)
+          ctx.bezierCurveTo(width * 0.46, height * 0.39, width * 0.39, height * 0.31, width * 0.29, height * 0.33)
+          ctx.bezierCurveTo(width * 0.14, height * 0.36, width * 0.12, height * 0.54, width * 0.5, height * 0.79)
+          ctx.bezierCurveTo(width * 0.61, height * 0.71, width * 0.7, height * 0.63, width * 0.78, height * 0.52)
         }
         ctx.save()
         ctx.translate(width * 0.5, height * 0.55)
@@ -473,7 +487,7 @@ export default function DayFiveExperience() {
           ctx.bezierCurveTo(width * 0.64, height * 0.83, width * 0.76, height * 0.7, width * 0.92, height * 0.78)
         }
         if (progress > 0.68) strokeProgress(tail, (progress - 0.68) / 0.32, 310, 2.7)
-        drawPearl(width * (0.06 + progress * 0.86), height * (0.55 + Math.sin(time * 3) * 0.012), time, 4.5)
+        drawPearl(width * (0.78 - progress * 0.28), height * (0.52 + progress * 0.27), time, 4.5)
         drawThreadDust(time, width * 0.5, height * 0.54, Math.min(width * 0.28, 150), 24)
         if (elapsed > 5.1) go(6)
       } else if (scene === 6) {
