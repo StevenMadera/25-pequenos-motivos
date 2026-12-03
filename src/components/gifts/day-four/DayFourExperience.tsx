@@ -269,6 +269,7 @@ export default function DayFourExperience({
               <div className="day-four-jar-stage">
                 <div className="day-four-jar-halo" aria-hidden="true" />
 
+                <div className="day-four-jar-button-scale">
                 <motion.button
                   type="button"
                   className={`day-four-jar-button ${isShaking ? 'is-shaking' : ''}`}
@@ -319,15 +320,14 @@ export default function DayFourExperience({
                                 bottom: `${position.y}%`,
                                 backgroundColor: category.color,
                                 borderColor: `${category.ink}35`,
-                                rotate: `${position.r}deg`,
                               }}
-                              initial={{ opacity: 0, scale: 0.7 }}
-                              animate={{ opacity: 1, scale: 1 }}
+                              initial={{ opacity: 0, scale: 0.7, rotate: position.r }}
+                              animate={{ opacity: 1, scale: 1, rotate: position.r }}
                               exit={{
                                 opacity: 0,
                                 y: -95,
                                 x: 10,
-                                rotate: -16,
+                                rotate: position.r - 16,
                                 scale: 0.5,
                                 transition: { duration: 0.45 },
                               }}
@@ -343,6 +343,7 @@ export default function DayFourExperience({
                     <div className="day-four-jar-heart">♡</div>
                   </div>
                 </motion.button>
+                </div>
 
                 <div className="day-four-jar-shadow" />
               </div>
@@ -564,8 +565,9 @@ export default function DayFourExperience({
         Hecho pensando en ti, papelito por papelito. <span>♡</span>
       </footer>
 
-      <AnimatePresence>
-        {selectedReason && selectedCategory && createPortal((
+      {createPortal((
+        <AnimatePresence>
+          {selectedReason && selectedCategory && (
           <motion.div
             className="day-four-note-backdrop"
             initial={{ opacity: 0 }}
@@ -631,11 +633,13 @@ export default function DayFourExperience({
               <span className="day-four-note-footer">CON TODO MI CARIÑO</span>
             </motion.article>
           </motion.div>
-        ), document.body)}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      ), document.body)}
 
-      <AnimatePresence>
-        {showChristmasLetter && createPortal((
+      {createPortal((
+        <AnimatePresence>
+          {showChristmasLetter && (
           <motion.div
             className="day-four-note-backdrop day-four-letter-backdrop"
             initial={{ opacity: 0 }}
@@ -696,8 +700,9 @@ export default function DayFourExperience({
               </button>
             </motion.article>
           </motion.div>
-        ), document.body)}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      ), document.body)}
     </main>
   )
 }
