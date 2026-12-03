@@ -46,11 +46,11 @@ const PAPER_POSITIONS = [
 ]
 
 const AMBIENT_PARTICLES = Array.from({ length: 18 }, (_, index) => ({
-  left: \`\${(index * 37 + 9) % 100}%\`,
-  top: \`\${(index * 53 + 13) % 94}%\`,
-  delay: \`\${-((index % 7) * 1.4)}s\`,
-  duration: \`\${7 + (index % 5) * 1.7}s\`,
-  size: \`\${2 + (index % 3)}px\`,
+  left: `${(index * 37 + 9) % 100}%`,
+  top: `${(index * 53 + 13) % 94}%`,
+  delay: `${-((index % 7) * 1.4)}s`,
+  duration: `${7 + (index % 5) * 1.7}s`,
+  size: `${2 + (index % 3)}px`,
 }))
 
 function readProgress(validIds: Set<string>): SavedProgress {
@@ -265,7 +265,7 @@ export default function DayFourExperience({
             aria-valuenow={discoveredIds.length}
           >
             <motion.span
-              animate={{ width: \`\${(discoveredIds.length / 25) * 100}%\` }}
+              animate={{ width: `${(discoveredIds.length / 25) * 100}%` }}
               transition={{ type: 'spring', stiffness: 90, damping: 18 }}
             />
           </div>
@@ -288,7 +288,7 @@ export default function DayFourExperience({
                 color: category.ink,
               }}
               onClick={() => showCategoryHistory(category.id)}
-              aria-label={\`Ver \${category.label}, \${count} de 5 descubiertas\`}
+              aria-label={`Ver ${category.label}, ${count} de 5 descubiertas`}
             >
               <span className="day-four-category-dot" />
               <span>{category.label}</span>
@@ -314,7 +314,7 @@ export default function DayFourExperience({
 
                 <motion.button
                   type="button"
-                  className={\`day-four-jar-button \${isShaking ? 'is-shaking' : ''}\`}
+                  className={`day-four-jar-button ${isShaking ? 'is-shaking' : ''}`}
                   onClick={drawReason}
                   disabled={remainingReasons.length === 0}
                   aria-label="Agitar el frasco y sacar una razón"
@@ -358,11 +358,11 @@ export default function DayFourExperience({
                               key={reason.id}
                               className="day-four-paper-roll"
                               style={{
-                                left: \`\${position.x}%\`,
-                                bottom: \`\${position.y}%\`,
+                                left: `${position.x}%`,
+                                bottom: `${position.y}%`,
                                 backgroundColor: category.color,
-                                borderColor: \`\${category.ink}35\`,
-                                rotate: \`\${position.r}deg\`,
+                                borderColor: `${category.ink}35`,
+                                rotate: `${position.r}deg`,
                               }}
                               initial={{ opacity: 0, scale: 0.7 }}
                               animate={{ opacity: 1, scale: 1 }}
@@ -604,7 +604,7 @@ export default function DayFourExperience({
 
               <motion.button
                 type="button"
-                className={\`day-four-favorite-button \${favoriteSet.has(selectedReason.id) ? 'is-favorite' : ''}\`}
+                className={`day-four-favorite-button ${favoriteSet.has(selectedReason.id) ? 'is-favorite' : ''}`}
                 onClick={() => toggleFavorite(selectedReason.id)}
                 whileTap={{ scale: 0.88 }}
                 aria-pressed={favoriteSet.has(selectedReason.id)}
