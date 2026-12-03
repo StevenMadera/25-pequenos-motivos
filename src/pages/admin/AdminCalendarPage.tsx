@@ -17,6 +17,7 @@ import {
 
 import { supabase } from '../../services/supabase'
 import type { DayTwoCoupon } from '../../types/advent'
+import { DAY_FOUR_CATEGORIES, dayFourReasons, type DayFourReason } from '../../data/dayFourReasons'
 
 interface DayContent {
   title?: string
@@ -24,6 +25,7 @@ interface DayContent {
   detail?: string
   closing?: string
   coupons?: DayTwoCoupon[]
+  reasons?: DayFourReason[]
   [key: string]: unknown
 }
 
@@ -53,6 +55,7 @@ export default function AdminCalendarPage() {
   const [message, setMessage] = useState('')
   const [detail, setDetail] = useState('')
   const [closing, setClosing] = useState('')
+  const [reasonDrafts, setReasonDrafts] = useState<DayFourReason[]>(() => dayFourReasons.map((reason) => ({ ...reason })))
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -108,6 +111,11 @@ export default function AdminCalendarPage() {
     setMessage(content.message ?? '')
     setDetail(content.detail ?? '')
     setClosing(content.closing ?? '')
+    setReasonDrafts(
+      selectedId === 4 && Array.isArray(content.reasons) && content.reasons.length === 25
+        ? content.reasons.map((reason) => ({ ...reason }))
+        : dayFourReasons.map((reason) => ({ ...reason })),
+    )
     setError('')
     setSuccess('')
   }, [selectedDay])
@@ -139,6 +147,7 @@ export default function AdminCalendarPage() {
         message: message.trim(),
         detail: detail.trim(),
         closing: closing.trim(),
+        ...(selectedId === 4 ? { reasons: reasonDrafts } : {}),
       }
 
       const { data, error: updateError } = await supabase
@@ -445,6 +454,40 @@ export default function AdminCalendarPage() {
                     />
                   </label>
                 </div>
+
+                {selectedId === 4 && (
+                  <section className="admin-day-four-reasons-editor">
+                    <div className="admin-panel-heading">
+                      <div>
+                        <span className="admin-section-eyebrow">CONTENIDO ESPECIAL</span>
+                        <h3>Las 25 razones del frasquito</h3>
+                        <p>Estas notas se guardan dentro del contenido del día 4 y puedes editarlas cuando quieras.</p>
+                      </div>
+                    </div>
+                    {DAY_FOUR_CATEGORIES.map((category) => (
+                      <section className="admin-day-four-category" key={category.id}>
+                        <h4>
+                          <span style={{ backgroundColor: category.color }} />
+                          {category.label}
+                          <small>5 razones</small>
+                        </h4>
+                        <div className="admin-editor-fields">
+                          {reasonDrafts.filter((reason) => reason.categoryId === category.id).map((reason) => (
+                            <label className="admin-editor-field" key={reason.id}>
+                              <span>{reason.title}</span>
+                              <textarea
+                                rows={3}
+                                maxLength={1200}
+                                value={reason.text}
+                                onChange={(event) => setReasonDrafts((current) => current.map((item) => item.id === reason.id ? { ...item, text: event.target.value } : item))}
+                              />
+                            </label>
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                  </section>
+                )}
 
                 <div className="admin-editor-note">
                   <Eye size={17} />
