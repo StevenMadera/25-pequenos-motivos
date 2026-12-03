@@ -47,6 +47,10 @@ export default function GiftOpening({
       onTrack('day1_experience_close', 1, {}, 'day_01')
     }
 
+    if (day?.id === 3) {
+      onTrack('day3_experience_close', 3, {}, 'day_03')
+    }
+
     onClose()
   }
 
