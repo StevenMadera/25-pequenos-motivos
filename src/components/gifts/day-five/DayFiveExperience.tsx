@@ -131,7 +131,7 @@ export default function DayFiveExperience() {
         rope.current = Array.from({ length: ROPE_COUNT }, (_, index) => {
           const u = index / (ROPE_COUNT - 1)
           const x = width * (0.025 + u * 0.95)
-          const y = height * 0.54 - Math.sin(u * Math.PI) * height * 0.08 + Math.sin(u * Math.PI * 2) * height * 0.055
+          const y = height * 0.53 + Math.sin(u * Math.PI) * height * 0.1 + Math.sin(u * Math.PI * 2) * height * 0.06
           return { x, y, oldX: x, oldY: y, restX: x, restY: y }
         })
       } else {
@@ -558,7 +558,7 @@ export default function DayFiveExperience() {
           {sceneCopy[scene][0] && <motion.h1 className="day-five-scene-title" key={scene === 2 && sceneTwoLine ? 'never-breaks' : sceneCopy[scene][0]} initial={{ opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .6 }}>{scene === 2 && sceneTwoLine ? 'Nunca se rompe.' : sceneCopy[scene][0]}</motion.h1>}
         </AnimatePresence>
         <canvas ref={canvas} className={'day-five-canvas ' + ([1, 3, 6].includes(scene) ? 'is-interactive' : '')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClick={() => { if (scene === 6 && !drag.current.moved) go(7) }} aria-label="Hilo rojo interactivo" />
-        {sceneCopy[scene][1] && <p className="day-five-instruction">{sceneCopy[scene][1]}</p>}
+        <AnimatePresence mode="wait">{sceneCopy[scene][1] && <motion.p className="day-five-instruction" key={sceneCopy[scene][1]} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: .45 }}>{sceneCopy[scene][1]}</motion.p>}</AnimatePresence>
       </>}
       {scene === 8 && <motion.section className="day-five-letter-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         <div ref={letterScroll} className="day-five-letter-scroll" onScroll={(event) => {
