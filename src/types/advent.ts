@@ -1,4 +1,6 @@
-﻿export type AdventDayState =
+﻿import type { DayFourReason } from '../data/dayFourReasons'
+
+export type AdventDayState =
   | 'locked'
   | 'pending'
   | 'available'
@@ -20,6 +22,7 @@ export interface AdventDayContent {
   detail?: string
   closing?: string
   coupons?: DayTwoCoupon[]
+  reasons?: DayFourReason[]
 }
 
 export interface PublicAdventDay {
