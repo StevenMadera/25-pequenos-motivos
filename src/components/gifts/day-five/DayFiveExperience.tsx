@@ -47,6 +47,7 @@ export default function DayFiveExperience() {
 
   const go = useCallback((next: Scene) => {
     start.current = performance.now()
+    if (next === 6) lastTouch.current = performance.now()
     setScene(next)
   }, [])
 
