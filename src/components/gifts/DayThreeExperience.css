@@ -218,7 +218,7 @@
   }
 
   .day-three-ascii-shell {
-    width: 88vw;
+    width: 84vw;
     max-width: 1120px;
     margin: 8px auto 0;
     padding: 7px;
@@ -229,7 +229,7 @@
     min-width: 0;
     width: max-content;
     margin-inline: auto;
-    font-size: clamp(3.5px, calc(1.18vw - 0.22px), 9px);
+    font-size: clamp(3.5px, calc(1.13vw - 0.22px), 9px);
     line-height: 1.08;
     letter-spacing: .02em;
   }
@@ -240,7 +240,7 @@
   }
 
   .day-three-animation-caption {
-    max-width: 88vw;
+    max-width: 84vw;
     margin-inline: auto;
     font-size: 8px;
     text-align: center;
