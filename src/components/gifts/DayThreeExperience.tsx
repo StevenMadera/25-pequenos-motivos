@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Heart, RotateCcw, Sparkles } from 'lucide-react'
 
 import type { AnalyticsMetadata, GiftKey, TrackedEvent } from '../../services/analytics'
+import DayThreeCodePanel from './DayThreeCodePanel'
 import './DayThreeExperience.css'
 
 interface Props {
@@ -20,7 +21,7 @@ type Step = 'gift' | 'note' | 'animation' | 'complete'
 const GIFT_KEY: GiftKey = 'day_03'
 const ANIMATION_SECONDS = 30
 
-function FlowerAnimation({ onComplete }: { onComplete: () => void }) {
+function FlowerAnimation({ onComplete, startedAt }: { onComplete: () => void; startedAt: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const reduceMotion = useReducedMotion()
 
@@ -289,6 +290,7 @@ function FlowerAnimation({ onComplete }: { onComplete: () => void }) {
         role="img"
         aria-label="Animación de un ramo de siete flores que se transforma en el mensaje PAULA, TE AMO"
       />
+      <DayThreeCodePanel startedAt={startedAt} />
     </div>
   )
 }
@@ -430,7 +432,11 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
             animate={{ opacity: 1 }}
           >
             <span className="day-three-eyebrow">UN RAMITO HECHO DE CÓDIGO Y CARIÑO</span>
-            <FlowerAnimation key={animationRun} onComplete={finishAnimation} />
+            <FlowerAnimation
+              key={animationRun}
+              onComplete={finishAnimation}
+              startedAt={animationStartedAt.current}
+            />
             {step === 'animation' ? (
               <p className="day-three-animation-caption">Un detalle, carácter por carácter…</p>
             ) : (
