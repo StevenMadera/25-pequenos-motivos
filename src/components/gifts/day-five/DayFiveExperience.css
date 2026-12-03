@@ -320,3 +320,26 @@
 @media (max-width: 520px) {
   .day-five-drag-progress { bottom: 14%; }
 }
+
+
+.day-five-return-calendar {
+  margin-top: 10px;
+  padding: 7px 12px;
+  color: #9a5261;
+  border: 1px solid rgba(154, 82, 97, .34);
+  border-radius: 999px;
+  background: rgba(255, 250, 243, .42);
+  font: 500 13px 'Jost', sans-serif;
+  cursor: pointer;
+  transition: color .25s ease, background .25s ease, border-color .25s ease, transform .25s ease;
+}
+.day-five-return-calendar:hover {
+  color: #fff7f1;
+  border-color: #9a5261;
+  background: #9a5261;
+  transform: translateY(-1px);
+}
+.day-five-return-calendar:focus-visible {
+  outline: 2px solid #9a5261;
+  outline-offset: 3px;
+}
