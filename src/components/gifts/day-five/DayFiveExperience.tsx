@@ -91,6 +91,15 @@ export default function DayFiveExperience() {
   }, [scene, paused, revealed])
 
   useEffect(() => {
+    if (scene !== 8) return
+    const id = window.requestAnimationFrame(() => {
+      const element = letterScroll.current
+      if (element) setShowHint(element.scrollHeight - element.clientHeight > 20)
+    })
+    return () => window.cancelAnimationFrame(id)
+  }, [scene, revealed])
+
+  useEffect(() => {
     if (scene !== 8 || paused) return
     const id = window.setInterval(() => setPhoto((value) => (value + 1) % photos.length), 4500)
     return () => window.clearInterval(id)
