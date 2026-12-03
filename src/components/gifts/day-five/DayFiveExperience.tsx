@@ -354,11 +354,6 @@ export default function DayFiveExperience() {
         }
         if (elapsed > 4.8) go(3)
       } else if (scene === 3) {
-        ctx.save()
-        ctx.beginPath()
-        ctx.moveTo(width * .025, y)
-        ctx.bezierCurveTo(width * .3, y - 7, width * .7, y + 7, width * .975, y)
-        ctx.restore()
         strokeBezier(() => {
           ctx.beginPath()
           ctx.moveTo(width * .025, y)
@@ -523,7 +518,6 @@ export default function DayFiveExperience() {
       point.x = drag.current.x
       point.y = drag.current.y
     }
-    if (scene === 6) lastInteraction.current = performance.now()
   }
   const pointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!drag.current.active) return
