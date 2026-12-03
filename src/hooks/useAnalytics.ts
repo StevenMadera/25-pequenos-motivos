@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useRef } from 'react'
 import {
+  isAnalyticsDisabled,
   sendAnalytics,
   type AnalyticsMetadata,
   type GiftKey,
@@ -92,6 +93,8 @@ export default function useAnalytics() {
   )
 
   useEffect(() => {
+    if (isAnalyticsDisabled()) return
+
     const id = getOrCreateSessionId()
     sessionId.current = id
 
@@ -167,6 +170,8 @@ export default function useAnalytics() {
       metadata?: AnalyticsMetadata,
       explicitGiftKey?: GiftKey,
     ) => {
+      if (isAnalyticsDisabled()) return
+
       const id = sessionId.current
 
       if (!id) return
