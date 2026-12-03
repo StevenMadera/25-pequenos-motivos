@@ -233,6 +233,7 @@ export default function DayFourExperience({
         </span>
 
         <h1
+          id="gift-opening-title"
           onPointerDown={startTitleHold}
           onPointerUp={cancelTitleHold}
           onPointerLeave={cancelTitleHold}
