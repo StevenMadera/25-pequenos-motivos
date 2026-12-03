@@ -7,7 +7,7 @@ import './DayFiveExperience.css'
 type Scene = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 type RopePoint = { x: number; y: number; oldX: number; oldY: number; restX: number; restY: number }
 
-const RECIPIENT = 'mi pelirroja'
+const RECIPIENT = 'Mi pelirroja'
 const photos = [
   '/images/day-05/foto-01-nosotros.jpg',
   '/images/day-05/foto-02-mi-pelirroja.jpg',
@@ -557,7 +557,7 @@ export default function DayFiveExperience() {
         <AnimatePresence mode="wait">
           {sceneCopy[scene][0] && <motion.h1 className="day-five-scene-title" key={scene === 2 && sceneTwoLine ? 'never-breaks' : sceneCopy[scene][0]} initial={{ opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .6 }}>{scene === 2 && sceneTwoLine ? 'Nunca se rompe.' : sceneCopy[scene][0]}</motion.h1>}
         </AnimatePresence>
-        <canvas ref={canvas} className={'day-five-canvas ' + ([1, 3, 6].includes(scene) ? 'is-interactive' : '')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClick={() => { if (scene === 6) go(7) }} aria-label="Hilo rojo interactivo" />
+        <canvas ref={canvas} className={'day-five-canvas ' + ([1, 3, 6].includes(scene) ? 'is-interactive' : '')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClick={() => { if (scene === 6 && !drag.current.moved) go(7) }} aria-label="Hilo rojo interactivo" />
         {sceneCopy[scene][1] && <p className="day-five-instruction">{sceneCopy[scene][1]}</p>}
       </>}
       {scene === 8 && <motion.section className="day-five-letter-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
