@@ -52,7 +52,7 @@ export default function GiftOpening({
     <AnimatePresence>
       {day && (
         <motion.div
-          className="gift-opening-backdrop"
+          className={day.id === 5 ? "gift-opening-backdrop gift-opening-backdrop-day-five" : "gift-opening-backdrop"}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
