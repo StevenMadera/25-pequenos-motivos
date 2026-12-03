@@ -68,13 +68,20 @@ const SOURCE_LINES = [
   '    main()',
 ]
 
+const FUNCTION_NAMES = new Set([
+  'crear_flor', 'formar_texto', 'mover_particulas',
+  'dibujar_cielo_estrellado', 'dibujar_luciérnagas',
+  'dibujar_corazon_que_late', 'distribuir_particulas',
+  'reproducir', 'suavizar', 'crear_particulas',
+])
+
 function tokenClass(token: string) {
   if (/^#/.test(token)) return 'comment'
   if (/^(def|class|if|else|elif|for|in|return|import|from|as|with|True|False|None|and|or|not|self)$/.test(token)) return 'keyword'
   if (/^(\".*\"|'.*')$/.test(token)) return 'string'
   if (/^\d+(\.\d+)?$/.test(token)) return 'number'
   if (/^[A-Z_][A-Z_0-9]*$/.test(token)) return 'constant'
-  if (/^[a-zA-Z_][a-zA-Z_0-9]*(?=\()/.test(token)) return 'function'
+  if (FUNCTION_NAMES.has(token)) return 'function'
   return ''
 }
 
