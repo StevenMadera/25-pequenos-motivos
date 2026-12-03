@@ -6,6 +6,7 @@ import type { PublicAdventDay } from '../../types/advent'
 import DayOneExperience from './DayOneExperience'
 import DayTwoCouponsExperience from './DayTwoCouponsExperience'
 import DayThreeExperience from './DayThreeExperience'
+import DayFourExperience from './day-four/DayFourExperience'
 import type {
   AnalyticsMetadata,
   GiftKey,
@@ -108,6 +109,8 @@ export default function GiftOpening({
                 />
               ) : day.id === 3 ? (
                 <DayThreeExperience onClose={handleClose} onTrack={onTrack} />
+              ) : day.id === 4 ? (
+                <DayFourExperience reasons={day.content?.reasons} />
               ) : (
                 <>
                   <motion.div
