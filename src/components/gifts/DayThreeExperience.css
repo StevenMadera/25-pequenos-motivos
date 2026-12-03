@@ -120,7 +120,7 @@
 
 .day-three-ascii-shell {
   width: 100%;
-  max-width: 600px;
+  max-width: 900px;
   margin: 8px auto 0;
   padding: clamp(8px, 2vw, 14px);
   overflow: hidden;
@@ -137,13 +137,14 @@
   overflow: hidden;
   color: #f2c6d5;
   font-family: Consolas, 'Courier New', monospace;
-  font-size: clamp(4.4px, 1.35vw, 8px);
+  font-size: clamp(3px, 1.2vw, 7px);
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.08;
   letter-spacing: .02em;
-  text-align: left;
+  text-align: center;
   white-space: pre;
   font-variant-ligatures: none;
+  font-kerning: none;
   user-select: none;
 }
 
