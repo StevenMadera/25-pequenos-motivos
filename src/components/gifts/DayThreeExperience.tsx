@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type { AnalyticsMetadata, GiftKey, TrackedEvent } from '../../services/analytics'
 import './DayThreeExperience.css'
 
@@ -337,6 +337,7 @@ function renderAsciiFrame(time: number) {
 function FlowerAnimation({ onComplete, startedAt }: { onComplete: () => void; startedAt: number }) {
   const [frame, setFrame] = useState(() => renderAsciiFrame(0))
   const completed = useRef(false)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     let raf = 0, lastPaint = 0, activeSince = startedAt, elapsedBeforePause = 0, disposed = false
@@ -346,6 +347,11 @@ function FlowerAnimation({ onComplete, startedAt }: { onComplete: () => void; st
       completed.current = true
       setFrame(renderAsciiFrame(ANIMATION_SECONDS))
       onComplete()
+    }
+    if (reduceMotion) {
+      setFrame(renderAsciiFrame(ANIMATION_SECONDS))
+      finish()
+      return
     }
     const tick = (now: number) => {
       if (disposed || document.hidden) return
@@ -374,7 +380,7 @@ function FlowerAnimation({ onComplete, startedAt }: { onComplete: () => void; st
       window.cancelAnimationFrame(raf)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [onComplete, startedAt])
+  }, [onComplete, reduceMotion, startedAt])
 
   return (
     <div className="day-three-ascii-shell">
