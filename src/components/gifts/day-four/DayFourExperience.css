@@ -220,6 +220,11 @@
   filter: blur(5px);
 }
 
+.day-four-jar-button-scale {
+  position: relative;
+  z-index: 2;
+}
+
 .day-four-jar-button {
   position: relative;
   z-index: 2;
@@ -1086,7 +1091,7 @@
     height: 331px;
   }
 
-  .day-four-jar-button {
+  .day-four-jar-button-scale {
     transform: scale(.93);
     transform-origin: top center;
   }
@@ -1324,7 +1329,7 @@
     height: 370px;
   }
 
-  .day-four-hero-jar-section .day-four-jar-button {
+  .day-four-hero-jar-section .day-four-jar-button-scale {
     transform: scale(.88);
     transform-origin: top center;
   }
