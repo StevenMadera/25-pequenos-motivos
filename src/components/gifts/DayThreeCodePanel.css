@@ -1,0 +1,119 @@
+/* Panel inspirado en el terminal original de animacion_paula.py */
+.day-three-code-panel {
+  width: min(100%, 600px);
+  min-height: 132px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(169, 143, 183, .24);
+  border-top: 0;
+  border-radius: 0 0 15px 15px;
+  color: #d7c5e8;
+  background: #0b0b18;
+  box-shadow: 0 16px 34px rgba(18, 11, 29, .2);
+  text-align: left;
+  transition: opacity .08s linear;
+  font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+  font-size: clamp(9px, 2.15vw, 11px);
+  line-height: 1.65;
+}
+
+.day-three-code-header {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  background: #1a1a2e;
+  border-bottom: 1px solid rgba(255, 255, 255, .055);
+}
+
+.day-three-code-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 7px currentColor;
+}
+
+.day-three-code-dot-red { color: #ff6b75; background: #ff6b75; }
+.day-three-code-dot-yellow { color: #f4c56b; background: #f4c56b; }
+.day-three-code-dot-green { color: #83cf91; background: #83cf91; }
+
+.day-three-code-filename {
+  margin-left: 5px;
+  color: #c9bfd7;
+  font-size: 10px;
+  letter-spacing: .25px;
+}
+
+.day-three-code-status {
+  margin-left: auto;
+  color: #82758f;
+  font-size: 8px;
+  letter-spacing: 1.3px;
+}
+
+.day-three-code-lines {
+  min-height: 101px;
+  padding: 8px 0 10px;
+  overflow: hidden;
+}
+
+.day-three-code-line {
+  display: flex;
+  min-height: 18px;
+  white-space: pre;
+}
+
+.day-three-code-number {
+  width: 43px;
+  flex: 0 0 43px;
+  padding-right: 10px;
+  color: #625b72;
+  text-align: right;
+  user-select: none;
+}
+
+.day-three-code-source {
+  display: block;
+  min-width: 0;
+  padding-right: 10px;
+  overflow: hidden;
+  color: #c9b8dd;
+  text-overflow: clip;
+}
+
+.day-three-code-keyword { color: #d69bdf; }
+.day-three-code-string { color: #d9b17d; }
+.day-three-code-number { color: #e6a5bb; }
+.day-three-code-constant { color: #e9b8a5; }
+.day-three-code-function { color: #a8c7e8; }
+.day-three-code-comment { color: #d18f68; font-style: italic; }
+
+.day-three-code-cursor {
+  display: inline-block;
+  width: 6px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: #ffbedc;
+  box-shadow: 0 0 8px rgba(255, 190, 220, .7);
+  animation: day-three-code-blink .8s steps(2, start) infinite;
+}
+
+@keyframes day-three-code-blink {
+  to { visibility: hidden; }
+}
+
+@media (max-width: 420px) {
+  .day-three-code-panel {
+    min-height: 122px;
+    border-radius: 0 0 12px 12px;
+    font-size: 9px;
+  }
+
+  .day-three-code-header { height: 27px; }
+  .day-three-code-lines { min-height: 95px; padding-top: 6px; }
+  .day-three-code-number { width: 35px; flex-basis: 35px; padding-right: 7px; }
+  .day-three-code-status { font-size: 7px; }
+}
