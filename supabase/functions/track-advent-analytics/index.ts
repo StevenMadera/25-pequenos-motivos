@@ -37,6 +37,12 @@ const allowedEvents = [
   'day1_experience_close',
   'day2_intro_view',
   'day2_coupon_open',
+  'day3_intro_view',
+  'day3_gift_open',
+  'day3_animation_start',
+  'day3_animation_complete',
+  'day3_replay',
+  'day3_experience_close',
 ] as const
 
 type AnalyticsEvent = typeof allowedEvents[number]
@@ -73,6 +79,15 @@ const dayOneEvents = [
 const dayTwoEvents = [
   'day2_intro_view',
   'day2_coupon_open',
+]
+
+const dayThreeEvents = [
+  'day3_intro_view',
+  'day3_gift_open',
+  'day3_animation_start',
+  'day3_animation_complete',
+  'day3_replay',
+  'day3_experience_close',
 ]
 function jsonResponse(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -449,6 +464,27 @@ Deno.serve(async (request: Request) => {
           giftKey = 'day_01'
         }
       // Los eventos de cupones pertenecen al día 2.
+      if (dayThreeEvents.includes(eventName)) {
+        if (dayId !== 3) {
+          return jsonResponse(
+            { error: 'Los eventos de esta experiencia deben pertenecer al día 3.' },
+            400,
+          )
+        }
+
+        if (
+          requestedGiftKey !== undefined &&
+          requestedGiftKey !== 'day_03'
+        ) {
+          return jsonResponse(
+            { error: 'Experiencia incorrecta para el día 3.' },
+            400,
+          )
+        }
+
+        giftKey = 'day_03'
+      }
+
       if (dayTwoEvents.includes(eventName)) {
         if (dayId !== 2) {
           return jsonResponse(

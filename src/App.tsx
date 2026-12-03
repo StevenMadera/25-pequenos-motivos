@@ -96,7 +96,7 @@ function PublicApp() {
   const handleSelectDay = (dayId: number) => {
     const selected = days.find((day) => day.id === dayId)
 
-    const isLocalPreview = import.meta.env.DEV && dayId === 2
+    const isLocalPreview = import.meta.env.DEV && (dayId === 2 || dayId === 3)
 
     if (selected?.state !== 'available' && !isLocalPreview) {
       return
@@ -229,7 +229,7 @@ const handleTrapSelect = () => {
       <GiftOpening
         day={selectedGift}
         onTrack={track}
-        previewMode={import.meta.env.DEV && selectedGift?.id === 2}
+        previewMode={import.meta.env.DEV && (selectedGift?.id === 2 || selectedGift?.id === 3)}
         onClose={() => {
           if (selectedGift) {
             track('gift_close', selectedGift.id)

@@ -1,0 +1,261 @@
+/* Dia 3: interfaz ligera; el arte animado es texto ASCII real. */
+.day-three-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.day-three-experience {
+  width: 100%;
+  color: #684650;
+}
+
+.day-three-intro,
+.day-three-note,
+.day-three-animation {
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.day-three-intro,
+.day-three-note { max-width: 620px; }
+.day-three-animation { max-width: 1120px; }
+
+.day-three-eyebrow {
+  display: inline-block;
+  margin: 4px 0 13px;
+  color: #b17b8c;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.day-three-intro h2,
+.day-three-note h2 {
+  max-width: 460px;
+  margin: 0 auto 12px;
+  color: #684650;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(27px, 6vw, 36px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.day-three-intro > p,
+.day-three-note > p {
+  max-width: 470px;
+  margin: 0 auto 13px;
+  color: #8f777b;
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.day-three-gift-ascii {
+  display: block;
+  width: min(100%, 360px);
+  margin: 22px auto;
+  padding: 18px 4px;
+  overflow: hidden;
+  color: #a76d80;
+  background: #fbf3f4;
+  border: 1px solid #ecd9de;
+  border-radius: 12px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: clamp(9px, 2.6vw, 13px);
+  line-height: 1.35;
+  text-align: left;
+  white-space: pre;
+}
+
+.day-three-small-note {
+  margin: 0 auto 18px !important;
+  color: #b18a8c !important;
+  font-size: 11px !important;
+}
+
+.day-three-button,
+.day-three-secondary-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: #a76d80;
+  box-shadow: 0 5px 14px rgba(153, 92, 111, .15);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.day-three-note {
+  padding: 8px 2px 18px;
+}
+
+.day-three-note-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  color: #b77d8b;
+  background: #f6e5e8;
+}
+
+.day-three-note > p {
+  text-align: left;
+  max-width: 500px;
+}
+
+.day-three-note .day-three-button {
+  margin-top: 12px;
+}
+
+.day-three-ascii-shell {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1120px;
+  margin: 8px auto 0;
+  padding: clamp(8px, 2vw, 14px);
+  overflow: hidden;
+  border: 1px solid rgba(214, 181, 194, .5);
+  border-radius: 14px;
+  background: #171523;
+  box-shadow: 0 8px 20px rgba(57, 30, 50, .12);
+}
+
+.day-three-ascii-art {
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  margin: 0 auto;
+  overflow: visible;
+  color: #d8d2e8;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: clamp(3.5px, 0.55vw, 6px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: .02em;
+  text-align: left;
+  white-space: pre;
+  font-variant-ligatures: none;
+  font-kerning: none;
+  user-select: none;
+}
+
+
+.day-three-ascii-row { display: block; height: 1.08em; }
+.day-three-ink-default { color: #d8d2e8; }
+.day-three-ink-sky { color: #9ba5df; }
+.day-three-ink-constellation { color: #a9c4ed; }
+.day-three-ink-moon { color: #f6df9a; }
+.day-three-ink-cloud { color: #9ca6c7; }
+.day-three-ink-ground { color: #729b80; }
+.day-three-ink-rain { color: #8bc7df; }
+.day-three-ink-gold { color: #f4ca80; }
+.day-three-ink-leaf { color: #83c59a; }
+.day-three-ink-stem { color: #6eaa83; }
+.day-three-ink-rose { color: #ff829f; }
+.day-three-ink-daisy { color: #f1c3d8; }
+.day-three-ink-pink { color: #e89bb9; }
+.day-three-ink-glass { color: #9bc8d3; }
+.day-three-ink-firefly { color: #ffe69a; }
+.day-three-ink-text { color: #ffd0df; text-shadow: 0 0 5px rgba(255, 157, 195, .45); }
+
+.day-three-animation-caption {
+  margin: 9px 0 0;
+  color: #c8a4b1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: .7px;
+}
+
+.day-three-finish {
+  padding: 12px 0 4px;
+}
+
+.day-three-finish > p {
+  margin: 0 0 12px;
+  color: #a76d80;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+}
+
+.day-three-finish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.day-three-secondary-button {
+  color: #a36d7d;
+  border: 1px solid #e9cfd5;
+  background: #fff8f7;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .day-three-animation {
+    width: 100%;
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  .day-three-ascii-shell {
+    width: 84vw;
+    max-width: 1120px;
+    margin: 8px auto 0;
+    padding: 7px;
+    overflow: hidden;
+  }
+
+  .day-three-ascii-art {
+    min-width: 0;
+    width: max-content;
+    margin-inline: auto;
+    font-size: clamp(3.5px, calc(1.13vw - 0.22px), 9px);
+    line-height: 1.08;
+    letter-spacing: .02em;
+  }
+
+  .day-three-ascii-row {
+    width: max-content;
+    margin-inline: auto;
+  }
+
+  .day-three-animation-caption {
+    max-width: 84vw;
+    margin-inline: auto;
+    font-size: 8px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .day-three-note > p { font-size: 12px; }
+  .day-three-finish-actions { flex-direction: column; }
+  .day-three-finish-actions button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-three-button,
+  .day-three-secondary-button {
+    transition: none;
+  }
+}

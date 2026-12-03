@@ -29,6 +29,12 @@ export type TrackedEvent =
   | 'day2_coupon_open'
   | 'day2_coupon_claim'
   | 'day2_coupon_redeem'
+  | 'day3_intro_view'
+  | 'day3_gift_open'
+  | 'day3_animation_start'
+  | 'day3_animation_complete'
+  | 'day3_replay'
+  | 'day3_experience_close'
 
 export type GiftKey =
   | 'day_00_welcome'
