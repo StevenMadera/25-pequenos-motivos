@@ -215,9 +215,11 @@ function renderAsciiFrame(time: number) {
   }
 
   // Suelo y marco discreto.
-  for (let x = 3; x < COLS - 3; x += 1) put(x, 25, '_')
-  put(2, 25, '/')
-  put(COLS - 3, 25, '\\')
+  if (time < 21.3) {
+    for (let x = 3; x < COLS - 3; x += 1) put(x, 25, '_')
+    put(2, 25, '/')
+    put(COLS - 3, 25, '\\')
+  }
   text(time < 17.4 ? 'EVERY FLOWER STARTS SOMEWHERE' : 'MADE WITH TIME, CODE AND LOVE', 27)
 
   return grid.map((row) => row.join('')).join('\n')
@@ -359,8 +361,8 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
             exit={{ opacity: 0 }}
           >
             <span className="day-three-eyebrow">DIA TRES / ALGO HECHO POR MI</span>
-            <h2>Hay regalos que llevan un poquito mas de tiempo</h2>
-            <p>Este no viene de una tienda. Lo prepare desde cero, pensando en ti.</p>
+            <h2>Hay regalos que llevan un poquito más de tiempo</h2>
+            <p>Este no viene de una tienda. Lo preparé desde cero, pensando en ti.</p>
             <pre className="day-three-gift-ascii" aria-label="Una caja de regalo dibujada con caracteres ASCII">
 {String.raw`              .----------------.
              /                /|
@@ -374,7 +376,7 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
                   _||||_
                  /______\\`}
             </pre>
-            <p className="day-three-small-note">Abrelo cuando quieras descubrir que prepare.</p>
+            <p className="day-three-small-note">Ábrelo cuando quieras descubrir qué preparé.</p>
             <motion.button type="button" className="day-three-button" onClick={openGift} whileTap={{ scale: 0.97 }}>
               Abrir mi regalo <Heart size={16} fill="currentColor" />
             </motion.button>
@@ -393,18 +395,19 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
             <span className="day-three-eyebrow">ANTES DE VERLO</span>
             <h2>Quiero contarte algo</h2>
             <p>
-              Esto no es un video que encontre o descargue. Es una animacion hecha
-              por mi, escrita linea por linea mediante codigo. Cada flor, cada
-              movimiento y cada pequeno detalle fueron pensados y construidos
-              desde cero para ti.
+              Esto no es un video que encontré o descargué. Es una animación
+              hecha por mí, escrita línea por línea mediante código. Cada flor,
+              cada movimiento y cada pequeño detalle fueron pensados y
+              construidos desde cero para ti.
             </p>
             <p>
-              Me tomo muchas horas imaginarla, programarla, probarla, equivocarme
-              y corregirla hasta que se acercara a lo que queria regalarte.
-              No te lo digo para que tengas que reaccionar de una manera
-              determinada, sino porque me gustaria que al verla puedas valorar
-              el trabajo, la paciencia y el carino que puse en hacer algo que
-              no se puede comprar y que existe porque quise crearlo para ti.
+              Me tomó muchas horas imaginarla, programarla, probarla,
+              equivocarme y corregirla hasta que se acercara a lo que quería
+              regalarte. No te lo digo para que tengas que reaccionar de una
+              manera determinada, sino porque me gustaría que al verla puedas
+              valorar el trabajo, la paciencia y el cariño que puse en hacer
+              algo que no se puede comprar y que existe porque quise crearlo
+              para ti.
             </p>
             <motion.button type="button" className="day-three-button" onClick={beginAnimation} whileTap={{ scale: 0.97 }}>
               Ver lo que prepare <ArrowRight size={17} />
