@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Heart, Play, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowRight, Heart, RotateCcw, Sparkles } from 'lucide-react'
 
 import type { AnalyticsMetadata, GiftKey, TrackedEvent } from '../../services/analytics'
 import './DayThreeExperience.css'
@@ -41,7 +41,6 @@ function FlowerAnimation({ onComplete }: { onComplete: () => void }) {
       { x: 475, y: 285, color: '#d77c9e', size: 22 },
     ]
 
-    let frame = 0
     let start = 0
     let completed = false
     let raf = 0
@@ -296,6 +295,7 @@ function FlowerAnimation({ onComplete }: { onComplete: () => void }) {
 
 export default function DayThreeExperience({ onClose, onTrack }: Props) {
   const [step, setStep] = useState<Step>('gift')
+  const [animationRun, setAnimationRun] = useState(0)
   const animationStartedAt = useRef(0)
   const finishedTracked = useRef(false)
 
@@ -334,6 +334,7 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
 
   const replay = () => {
     track('day3_replay')
+    setAnimationRun((current) => current + 1)
     beginAnimation()
   }
 
@@ -428,7 +429,7 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
             animate={{ opacity: 1 }}
           >
             <span className="day-three-eyebrow">UN RAMITO HECHO DE CÓDIGO Y CARIÑO</span>
-            <FlowerAnimation onComplete={finishAnimation} />
+            <FlowerAnimation key={animationRun} onComplete={finishAnimation} />
             {step === 'animation' ? (
               <p className="day-three-animation-caption">Un detalle, carácter por carácter…</p>
             ) : (
