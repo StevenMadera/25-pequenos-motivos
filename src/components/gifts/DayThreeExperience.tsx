@@ -66,11 +66,11 @@ function makeTargetPoints() {
       x += 6
     }
   }
-  addWord('PAULA', 6)
-  addWord('TE AMO', 15)
+  addWord('PAULA', 9)
+  addWord('TE AMO', 18)
   HEART.forEach((line, row) => {
     for (let col = 0; col < line.length; col += 1) {
-      if (line[col] === '#') points.push({ x: Math.floor((COLS - line.length) / 2) + col, y: 22 + row })
+      if (line[col] === '#') points.push({ x: Math.floor((COLS - line.length) / 2) + col, y: 20 + row })
     }
   })
   return points
