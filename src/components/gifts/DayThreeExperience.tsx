@@ -340,6 +340,7 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
 
   return (
     <section className="day-three-experience" aria-live="polite">
+      <h2 id="gift-opening-title" className="day-three-sr-only">Un ramo de flores hecho para Paula</h2>
       <AnimatePresence mode="wait">
         {step === 'gift' && (
           <motion.div
@@ -400,15 +401,15 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
             <p>
               Este regalito es un poquito diferente. No fue algo que simplemente
               escogí y compré: tuve que imaginarlo, diseñarlo, escribir bastante
-              código, probar, equivocarme, corregir y volver a empezar hasta
-              acercarme a lo que tenía en la cabeza.
+              código, probar, equivocarme, corregir y volver a empezar varias
+              veces hasta conseguir que se pareciera a lo que tenía en la cabeza.
             </p>
             <p>
               Me tomó muchas horas y bastante paciencia hacerlo funcionar.
-              No te lo digo para que sientas que tienes que reaccionar de alguna
-              manera; solo quería que supieras que detrás de cada detalle hay
-              tiempo, dedicación y mucho cariño. Ojalá lo disfrutes y puedas
-              ver un poquito de todo eso.
+              Quería regalarte algo que no se pudiera comprar, algo que naciera
+              de mis ideas y que pudiera construir pensando en ti. Ojalá, cuando
+              lo veas, puedas notar un poquito de todo el tiempo y el cariño
+              que hay detrás.
             </p>
             <motion.button
               type="button"
