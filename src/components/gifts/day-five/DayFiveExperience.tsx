@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PointerEvent } from 'react'
+import type { PointerEvent, TouchEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Maximize, Pause, Play } from 'lucide-react'
 import './DayFiveExperience.css'
 
 type Scene = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+type RopePoint = { x: number; y: number; oldX: number; oldY: number; restX: number; restY: number }
 
+const RECIPIENT = 'mi pelirroja'
 const photos = [
   '/images/day-05/foto-01-nosotros.jpg',
   '/images/day-05/foto-02-mi-pelirroja.jpg',
   '/images/day-05/foto-03-un-recuerdo.jpg',
 ]
+const photoCaptions = ['nosotros', 'mi pelirroja', 'un recuerdo']
 const paragraphs = [
   'Dicen que existe un hilo rojo que conecta a dos personas. Que puede estirarse, enredarse y llenarse de nudos, pero que nunca deja de unir aquello que está destinado a encontrarse.',
   'No sé si ese hilo existe de verdad, ni si estaba escrito que nuestros caminos se cruzaran. Pero, si tuviera que imaginar cómo se ve el mío, seguramente tendría tu color: ese rojizo tan tuyo que hace imposible confundirlo con cualquier otro.',
@@ -19,9 +22,9 @@ const paragraphs = [
   'No sé hasta dónde llegará este hilo, pero me gusta pensar que todavía tiene muchos lugares por recorrer, algunos nudos por descubrir y momentos por convertirse en recuerdos.',
   'Así que, si alguna vez encuentras un hilito rojo por ahí, no lo confundas con tu cabello. Ese ya tiene dueña.',
 ]
-const copy: Record<Scene, [string, string]> = {
+const sceneCopy: Record<Scene, [string, string]> = {
   1: ['Dicen que un hilo rojo une a dos personas.', 'ARRASTRA EL HILO CON EL DEDO'],
-  2: ['A veces se le hacen nudos…', 'OBSERVA CÓMO EL HILO SE ENREDA'],
+  2: ['A veces se le hacen nudos…', ''],
   3: ['Nunca se rompe.', 'TOCA EL NUDO PARA DESATARLO'],
   4: ['El mío siempre llega hasta ti.', ''],
   5: ['Y late por ti.', ''],
@@ -29,249 +32,485 @@ const copy: Record<Scene, [string, string]> = {
   7: ['', ''],
   8: ['', ''],
 }
+const ROPE_COUNT = 160
+const MAX_PARTICLES = 96
 
 export default function DayFiveExperience() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const raf = useRef(0)
-  const start = useRef(0)
+  const rope = useRef<RopePoint[]>([])
+  const drag = useRef({ active: false, moved: false, x: 0, y: 0, startX: 0, startY: 0, index: 80 })
+  const sceneElapsed = useRef(0)
+  const lastInteraction = useRef(0)
+  const touchStartX = useRef(0)
   const [scene, setScene] = useState<Scene>(1)
+  const [sceneTwoLine, setSceneTwoLine] = useState(false)
   const [paused, setPaused] = useState(false)
-  const [knots, setKnots] = useState<number[]>([])
+  const [knots, setKnots] = useState([false, false, false])
   const [photo, setPhoto] = useState(0)
   const [revealed, setRevealed] = useState(0)
   const [showHint, setShowHint] = useState(true)
-  const [dragging, setDragging] = useState(false)
+  const [scrollY, setScrollY] = useState(0)
   const [fullscreen, setFullscreen] = useState(false)
-  const pointer = useRef({ down: false, x: 0, y: 0 })
-  const lastTouch = useRef(0)
 
   const go = useCallback((next: Scene) => {
-    start.current = performance.now()
-    if (next === 6) lastTouch.current = performance.now()
+    sceneElapsed.current = 0
+    if (next === 6) lastInteraction.current = performance.now()
+    if (next === 2) setSceneTwoLine(false)
     setScene(next)
   }, [])
 
   const restart = () => {
-    setKnots([])
+    drag.current.active = false
+    drag.current.moved = false
+    setKnots([false, false, false])
     setPhoto(0)
     setRevealed(0)
-    setDragging(false)
+    setScrollY(0)
+    setSceneTwoLine(false)
     setPaused(false)
     go(1)
   }
 
   useEffect(() => {
+    sceneElapsed.current = 0
+  }, [scene])
+
+  useEffect(() => {
+    if (scene !== 2 || paused) return
+    const id = window.setTimeout(() => setSceneTwoLine(true), 1750)
+    return () => window.clearTimeout(id)
+  }, [scene, paused])
+
+  useEffect(() => {
+    if (scene !== 8 || paused || revealed >= paragraphs.length) return
+    const id = window.setTimeout(() => setRevealed((value) => Math.min(value + 1, paragraphs.length)), revealed === 0 ? 450 : 400)
+    return () => window.clearTimeout(id)
+  }, [scene, paused, revealed])
+
+  useEffect(() => {
+    if (scene !== 8 || paused) return
+    const id = window.setInterval(() => setPhoto((value) => (value + 1) % photos.length), 4500)
+    return () => window.clearInterval(id)
+  }, [scene, paused])
+
+  useEffect(() => {
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
+
+  useEffect(() => {
     const element = canvas.current
-    const ctx = element?.getContext('2d')
-    if (!element || !ctx) return
-    let w = 0
-    let h = 0
-    let last = 0
-    let elapsed = 0
+    const ctx = element?.getContext('2d', { alpha: true })
+    if (!element || !ctx || paused) return
+    let width = 0
+    let height = 0
+    let lastFrame = 0
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const resize = () => {
       const rect = element.getBoundingClientRect()
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      w = rect.width
-      h = rect.height
-      element.width = w * dpr
-      element.height = h * dpr
+      width = rect.width
+      height = rect.height
+      element.width = Math.max(1, Math.round(width * dpr))
+      element.height = Math.max(1, Math.round(height * dpr))
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      if (!rope.current.length || rope.current.length !== ROPE_COUNT) {
+        rope.current = Array.from({ length: ROPE_COUNT }, (_, index) => {
+          const u = index / (ROPE_COUNT - 1)
+          const x = width * (0.025 + u * 0.95)
+          const y = height * 0.54 - Math.sin(u * Math.PI) * height * 0.08 + Math.sin(u * Math.PI * 2) * height * 0.055
+          return { x, y, oldX: x, oldY: y, restX: x, restY: y }
+        })
+      } else {
+        rope.current.forEach((point, index) => {
+          const u = index / (ROPE_COUNT - 1)
+          const x = width * (0.025 + u * 0.95)
+          const y = height * 0.54 - Math.sin(u * Math.PI) * height * 0.08 + Math.sin(u * Math.PI * 2) * height * 0.055
+          point.x = point.oldX = point.restX = x
+          point.y = point.oldY = point.restY = y
+        })
+      }
     }
     resize()
     window.addEventListener('resize', resize)
     window.addEventListener('orientationchange', resize)
 
-    const stroke = (points: Array<[number, number]>) => {
-      ctx.beginPath()
-      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))
+    const strokeGlow = (draw: () => void, color = '#e0245e', lineWidth = 3) => {
+      ctx.save()
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
-      ctx.strokeStyle = '#e0245e'
-      ctx.lineWidth = 3
+      ctx.strokeStyle = color
+      ctx.lineWidth = lineWidth
       ctx.shadowColor = '#e0245e'
-      ctx.shadowBlur = 16
+      ctx.shadowBlur = reduced ? 5 : 16
+      draw()
       ctx.stroke()
       ctx.shadowBlur = 0
       ctx.strokeStyle = '#ff8aa6'
-      ctx.lineWidth = 1
+      ctx.lineWidth = Math.max(0.8, lineWidth * 0.34)
+      draw()
       ctx.stroke()
+      ctx.restore()
     }
-    const loop = (now: number) => {
-      if (!last) last = now
-      if (!paused) elapsed += Math.min((now - last) / 1000, 0.04)
-      last = now
-      const t = now / 1000
-      ctx.clearRect(0, 0, w, h)
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const y = h * 0.53
-      if (scene === 1 || scene === 2) {
-        const pts: Array<[number, number]> = []
-        for (let i = 0; i <= 150; i++) {
-          const u = i / 150
-          const x = w * (0.025 + u * 0.95)
-          const loopY = scene === 2 ? Math.sin(u * Math.PI * 4) * h * 0.12 : -Math.sin(u * Math.PI) * h * 0.12
-          const wave = Math.sin(u * 13 + t) * h * 0.018
-          const px = pointer.current.down && i > 62 && i < 88 ? pointer.current.x : x
-          const py = pointer.current.down && i > 62 && i < 88 ? pointer.current.y + (i - 75) * 0.7 : y + loopY + wave
-          pts.push([px, py])
-        }
-        stroke(pts)
-        const pearlX = pointer.current.down ? pointer.current.x : w * 0.5
-        const pearlY = pointer.current.down ? pointer.current.y : y - h * 0.1
+    const strokePoints = (points: RopePoint[], offsetY = 0, dark = false) => {
+      const draw = () => {
         ctx.beginPath()
-        ctx.arc(pearlX, pearlY, reduced ? 9 : 10 + Math.sin(t * 3) * 1.2, 0, Math.PI * 2)
-        ctx.fillStyle = '#fff4ec'
-        ctx.shadowColor = '#ff5b89'
-        ctx.shadowBlur = 24
-        ctx.fill()
+        ctx.moveTo(points[0].x, points[0].y + offsetY)
+        for (let i = 1; i < points.length - 1; i++) {
+          const p = points[i]
+          const n = points[i + 1]
+          ctx.quadraticCurveTo(p.x, p.y + offsetY, (p.x + n.x) * .5, (p.y + n.y) * .5 + offsetY)
+        }
+        const last = points[points.length - 1]
+        ctx.lineTo(last.x, last.y + offsetY)
+      }
+      if (dark) {
+        ctx.save()
+        ctx.strokeStyle = 'rgba(0,0,0,.42)'
+        ctx.lineWidth = 6
         ctx.shadowBlur = 0
-        if (scene === 2) {
-          for (let i = 0; i < 18; i++) {
-            const a = t + i * Math.PI / 9
+        draw()
+        ctx.stroke()
+        ctx.restore()
+      }
+      strokeGlow(draw)
+    }
+    const strokeBezier = (path: () => void, lineWidth = 3) => strokeGlow(path, '#e0245e', lineWidth)
+    const drawPearl = (x: number, y: number, time: number) => {
+      const radius = reduced ? 8 : 9 + Math.sin(time * 3.2) * 1.2
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(x, y, radius * 2.5, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(255,91,137,.09)'
+      ctx.shadowColor = '#ff5b89'
+      ctx.shadowBlur = 25
+      ctx.fill()
+      ctx.beginPath()
+      ctx.arc(x, y, radius, 0, Math.PI * 2)
+      ctx.fillStyle = '#fff4ec'
+      ctx.shadowColor = '#ff9bb6'
+      ctx.shadowBlur = 17
+      ctx.fill()
+      ctx.restore()
+    }
+    const drawTrefoil = (x: number, y: number, time: number, active: boolean) => {
+      ctx.save()
+      ctx.translate(x, y)
+      if (active) {
+        ctx.beginPath()
+        ctx.arc(0, 0, 30 + Math.sin(time * 4) * 2, 0, Math.PI * 2)
+        ctx.strokeStyle = 'rgba(255,120,155,.48)'
+        ctx.lineWidth = 1
+        ctx.shadowColor = '#ff4778'
+        ctx.shadowBlur = 18
+        ctx.stroke()
+        ctx.fillStyle = '#ffe0e7'
+        ctx.font = '20px Georgia'
+        ctx.fillText('✦', -5, -34)
+      }
+      const path = () => {
+        ctx.beginPath()
+        for (let i = 0; i <= 120; i++) {
+          const a = i / 120 * Math.PI * 2
+          const radius = 12 * (0.72 + 0.25 * Math.cos(3 * a))
+          const px = Math.cos(a) * radius
+          const py = Math.sin(a) * radius
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)
+        }
+        ctx.closePath()
+      }
+      strokeBezier(path, 3)
+      ctx.restore()
+    }
+    const drawPaperRoll = (rollY: number, openHeight: number) => {
+      if (openHeight > 0) {
+        const top = rollY - openHeight
+        ctx.save()
+        ctx.shadowColor = 'rgba(0,0,0,.3)'
+        ctx.shadowBlur = 20
+        const gradient = ctx.createLinearGradient(width * .08, 0, width * .92, 0)
+        gradient.addColorStop(0, '#ddc6a7')
+        gradient.addColorStop(.12, '#f8ecd8')
+        gradient.addColorStop(.5, '#f5e8d4')
+        gradient.addColorStop(.9, '#ead7bc')
+        gradient.addColorStop(1, '#d6bd9b')
+        ctx.fillStyle = gradient
+        ctx.fillRect(width * .08, top, width * .84, openHeight)
+        ctx.shadowBlur = 0
+        ctx.strokeStyle = 'rgba(130,91,60,.13)'
+        ctx.lineWidth = 1
+        ctx.strokeRect(width * .08 + .5, top + .5, width * .84 - 1, openHeight - 1)
+        ctx.restore()
+      }
+      const rollGradient = ctx.createLinearGradient(0, rollY - 16, 0, rollY + 16)
+      rollGradient.addColorStop(0, '#fff0d7')
+      rollGradient.addColorStop(.35, '#d9bd94')
+      rollGradient.addColorStop(.72, '#f2dfc1')
+      rollGradient.addColorStop(1, '#b99368')
+      ctx.save()
+      ctx.shadowColor = 'rgba(0,0,0,.35)'
+      ctx.shadowBlur = 15
+      ctx.fillStyle = rollGradient
+      ctx.beginPath()
+      ctx.roundRect(width * .22, rollY - 15, width * .56, 30, 15)
+      ctx.fill()
+      ctx.restore()
+    }
+
+    const frame = (now: number) => {
+      if (!lastFrame) lastFrame = now
+      const dt = Math.min((now - lastFrame) / 1000, 0.033)
+      lastFrame = now
+      sceneElapsed.current += dt
+      const time = now / 1000
+      const elapsed = sceneElapsed.current
+      const y = height * .55
+      ctx.clearRect(0, 0, width, height)
+
+      if (scene === 1) {
+        const points = rope.current
+        const segment = width * .95 / (ROPE_COUNT - 1)
+        for (let i = 1; i < points.length - 1; i++) {
+          const p = points[i]
+          const vx = (p.x - p.oldX) * .985
+          const vy = (p.y - p.oldY) * .985
+          p.oldX = p.x
+          p.oldY = p.y
+          p.x += vx + (p.restX - p.x) * .014
+          p.y += vy + (p.restY - p.y) * .014
+        }
+        points[0].x = points[0].restX
+        points[0].y = points[0].restY
+        points[points.length - 1].x = points[points.length - 1].restX
+        points[points.length - 1].y = points[points.length - 1].restY
+        for (let pass = 0; pass < 5; pass++) {
+          for (let i = 0; i < points.length - 1; i++) {
+            const a = points[i]
+            const b = points[i + 1]
+            const dx = b.x - a.x
+            const dy = b.y - a.y
+            const distance = Math.hypot(dx, dy) || 1
+            const correction = (distance - segment) / distance * .5
+            if (i !== 0) { a.x += dx * correction; a.y += dy * correction }
+            if (i + 1 !== points.length - 1) { b.x -= dx * correction; b.y -= dy * correction }
+          }
+          points[0].x = points[0].restX
+          points[0].y = points[0].restY
+          points[points.length - 1].x = points[points.length - 1].restX
+          points[points.length - 1].y = points[points.length - 1].restY
+          if (drag.current.active) {
+            const handle = points[drag.current.index]
+            handle.x = drag.current.x
+            handle.y = drag.current.y
+          }
+        }
+        strokePoints(points)
+        const pearl = points[drag.current.index]
+        drawPearl(pearl.x, pearl.y, time)
+        if (elapsed > 6 && !drag.current.active) go(2)
+      } else if (scene === 2) {
+        const cx = width * .5
+        const cy = height * .56
+        const rx = Math.min(width * .29, 155)
+        const ry = Math.min(height * .14, 100)
+        const path = () => {
+          ctx.beginPath()
+          ctx.moveTo(width * .02, cy)
+          ctx.bezierCurveTo(cx - rx * 1.5, cy - ry * 1.8, cx - rx * .25, cy - ry * 1.8, cx, cy)
+          ctx.bezierCurveTo(cx + rx * .25, cy + ry * 1.8, cx + rx * 1.5, cy + ry * 1.8, cx, cy)
+          ctx.bezierCurveTo(cx - rx * 1.5, cy - ry * 1.8, cx - rx * .25, cy - ry * 1.8, cx, cy)
+          ctx.bezierCurveTo(cx + rx * .25, cy + ry * 1.8, cx + rx * 1.5, cy + ry * 1.8, width * .98, cy)
+        }
+        ctx.save()
+        ctx.translate(0, 3)
+        ctx.strokeStyle = 'rgba(0,0,0,.38)'
+        ctx.lineWidth = 6
+        path()
+        ctx.stroke()
+        ctx.restore()
+        strokeBezier(path)
+        if (!reduced) {
+          for (let i = 0; i < 24; i++) {
+            const angle = time * .9 + i * Math.PI * 2 / 24
+            const radius = 27 + (i % 3) * 8
             ctx.beginPath()
-            ctx.arc(w / 2 + Math.cos(a) * 34, y + Math.sin(a) * 28, 1.4, 0, Math.PI * 2)
-            ctx.fillStyle = '#ff8aa6'
+            ctx.arc(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, 1.1 + (i % 2) * .5, 0, Math.PI * 2)
+            ctx.fillStyle = 'rgba(255,125,160,.78)'
             ctx.fill()
           }
         }
+        if (elapsed > 4.8) go(3)
       } else if (scene === 3) {
-        stroke(Array.from({ length: 90 }, (_, i) => [w * (0.03 + i / 89 * 0.94), y + Math.sin(i / 89 * 12 + t) * 4] as [number, number]))
-        ;[0.25, 0.5, 0.75].forEach((x, i) => {
-          if (knots.includes(i)) return
-          const kx = w * x
-          ctx.save()
-          ctx.translate(kx, y)
-          if (knots.length === i) {
-            ctx.beginPath()
-            ctx.arc(0, 0, 29, 0, Math.PI * 2)
-            ctx.strokeStyle = 'rgba(255,120,155,.45)'
-            ctx.shadowColor = '#ff4778'
-            ctx.shadowBlur = 18
-            ctx.stroke()
-            ctx.fillStyle = '#ffe0e7'
-            ctx.font = '20px serif'
-            ctx.fillText('✦', -5, -31)
-          }
+        ctx.save()
+        ctx.beginPath()
+        ctx.moveTo(width * .025, y)
+        ctx.bezierCurveTo(width * .3, y - 7, width * .7, y + 7, width * .975, y)
+        ctx.restore()
+        strokeBezier(() => {
           ctx.beginPath()
-          for (let j = 0; j <= 90; j++) {
-            const a = j / 90 * Math.PI * 2
-            const r = 13 * (0.68 + 0.28 * Math.cos(3 * a))
-            j ? ctx.lineTo(r * Math.cos(a), r * Math.sin(a)) : ctx.moveTo(r * Math.cos(a), r * Math.sin(a))
-          }
-          ctx.closePath()
-          ctx.strokeStyle = '#e0245e'
-          ctx.lineWidth = 3
-          ctx.shadowColor = '#e0245e'
-          ctx.shadowBlur = 15
-          ctx.stroke()
-          ctx.restore()
+          ctx.moveTo(width * .025, y)
+          ctx.bezierCurveTo(width * .3, y - 7, width * .7, y + 7, width * .975, y)
         })
+        for (let i = 0; i < 3; i++) {
+          if (!knots[i]) drawTrefoil(width * (.25 + i * .25), y, time, knots.filter(Boolean).length === 0 || knots.filter(Boolean).length === i)
+        }
+        if (knots.every(Boolean)) {
+          if (elapsed > 1) go(4)
+        }
       } else if (scene === 4) {
-        const progress = Math.min(elapsed / 4.5, 1)
+        const text = RECIPIENT
+        const progress = Math.min(elapsed / 4.6, 1)
         ctx.save()
         ctx.textAlign = 'center'
-        ctx.font = 'italic ' + Math.min(w * 0.16, 78) + 'px cursive'
+        ctx.textBaseline = 'middle'
+        ctx.font = '64px "Pinyon Script", cursive'
+        const textWidth = ctx.measureText(text).width
+        const left = (width - textWidth) / 2
+        ctx.beginPath()
+        ctx.rect(left - 4, height * .36, textWidth * progress + 8, height * .3)
+        ctx.clip()
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 1.5
+        ctx.strokeStyle = '#ff9bb4'
+        ctx.shadowColor = '#e0245e'
+        ctx.shadowBlur = 24
+        ctx.strokeText(text, width / 2, height * .51)
         ctx.fillStyle = '#ff7196'
-        ctx.shadowColor = '#e0245e'
-        ctx.shadowBlur = 22
-        ctx.globalAlpha = progress
-        ctx.fillText('Mi amor'.slice(0, Math.max(1, Math.ceil(progress * 7))), w / 2, h / 2)
-        ctx.restore()
-        stroke(Array.from({ length: 40 }, (_, i) => [w * (0.72 + i / 40 * 0.2), h * 0.56 + Math.sin(i * 0.25 + t * 2) * 8] as [number, number]))
-      } else if (scene === 5) {
-        const pulse = reduced ? 1 : 1 + Math.sin(t * 5.2) * 0.04
-        ctx.save()
-        ctx.translate(w / 2, h * 0.5)
-        ctx.scale(pulse, pulse)
-        ctx.beginPath()
-        ctx.moveTo(0, h * 0.14)
-        ctx.bezierCurveTo(-w * 0.31, -h * 0.02, -w * 0.27, -h * 0.27, 0, -h * 0.08)
-        ctx.bezierCurveTo(w * 0.27, -h * 0.27, w * 0.31, -h * 0.02, 0, h * 0.14)
-        ctx.strokeStyle = '#e0245e'
-        ctx.lineWidth = 3
-        ctx.lineCap = 'round'
-        ctx.shadowColor = '#e0245e'
-        ctx.shadowBlur = 22
-        ctx.stroke()
-        ctx.restore()
-      } else if (scene === 6 || scene === 7) {
-        const rollY = h * (scene === 6 ? 0.58 : 0.75)
-        if (scene === 7) {
-          ctx.fillStyle = '#f3e6d3'
-          ctx.fillRect(w * 0.08, rollY - Math.min(h * 0.72, elapsed * h * 0.5), w * 0.84, Math.min(h * 0.72, elapsed * h * 0.5))
-        }
-        ctx.fillStyle = '#e7cda9'
-        ctx.shadowColor = 'rgba(0,0,0,.35)'
         ctx.shadowBlur = 14
-        ctx.beginPath()
-        ctx.roundRect(w * 0.23, rollY - 13, w * 0.54, 26, 13)
-        ctx.fill()
-        ctx.shadowBlur = 0
-        stroke([[w * .5, rollY - 14], [w * .5 - 18, rollY - 33], [w * .5, rollY - 48], [w * .5 + 18, rollY - 33], [w * .5, rollY - 14]])
+        ctx.fillText(text, width / 2, height * .51)
+        ctx.restore()
+        const tail = () => {
+          ctx.beginPath()
+          ctx.moveTo(width * .69, height * .56)
+          ctx.bezierCurveTo(width * .78, height * .46, width * .84, height * .66, width * .97, height * .53)
+        }
+        strokeBezier(tail, 2.5)
+        if (!reduced) {
+          for (let i = 0; i < 14; i++) {
+            const p = (i / 14 + time * .07) % 1
+            ctx.beginPath()
+            ctx.arc(width * (.68 + p * .28), height * (.55 + Math.sin(p * 15 + time) * .035), 1, 0, Math.PI * 2)
+            ctx.fillStyle = 'rgba(255,120,155,.6)'
+            ctx.fill()
+          }
+        }
+        if (elapsed > 5) go(5)
+      } else if (scene === 5) {
+        const pulse = reduced ? 1 : 1 + Math.sin(time * Math.PI * 2 / 1.2) * .04
+        ctx.save()
+        ctx.translate(width / 2, height * .52)
+        ctx.scale(pulse, pulse)
+        const heart = () => {
+          ctx.beginPath()
+          ctx.moveTo(0, height * .15)
+          ctx.bezierCurveTo(-width * .34, -height * .02, -width * .29, -height * .28, -width * .12, -height * .25)
+          ctx.bezierCurveTo(-width * .045, -height * .24, -width * .015, -height * .17, 0, -height * .13)
+          ctx.bezierCurveTo(width * .015, -height * .17, width * .045, -height * .24, width * .12, -height * .25)
+          ctx.bezierCurveTo(width * .29, -height * .28, width * .34, -height * .02, 0, height * .15)
+        }
+        strokeBezier(heart, 3.2)
+        ctx.restore()
+        if (!reduced) {
+          for (let i = 0; i < 22; i++) {
+            const a = time * .22 + i * Math.PI * 2 / 22
+            const radius = 120 + (i % 4) * 9
+            ctx.beginPath()
+            ctx.arc(width / 2 + Math.cos(a) * radius, height * .52 + Math.sin(a) * radius * .6, 1, 0, Math.PI * 2)
+            ctx.fillStyle = 'rgba(255,175,192,.55)'
+            ctx.fill()
+          }
+        }
+        if (elapsed > 5.3) go(6)
+      } else if (scene === 6) {
+        const rollY = height * .62
+        drawPaperRoll(rollY, 0)
+        const bow = () => {
+          ctx.beginPath()
+          ctx.moveTo(width * .5, rollY - 14)
+          ctx.bezierCurveTo(width * .37, rollY - 75, width * .29, rollY - 32, width * .5, rollY - 22)
+          ctx.bezierCurveTo(width * .71, rollY - 32, width * .63, rollY - 75, width * .5, rollY - 14)
+          ctx.moveTo(width * .5, rollY - 18)
+          ctx.bezierCurveTo(width * .44, rollY + 3, width * .38, rollY + 10, width * .34, rollY + 18)
+          ctx.moveTo(width * .5, rollY - 18)
+          ctx.bezierCurveTo(width * .56, rollY + 3, width * .62, rollY + 10, width * .66, rollY + 18)
+        }
+        strokeBezier(bow, 3)
+        if (elapsed > 8) go(7)
+      } else if (scene === 7) {
+        const openHeight = Math.min(height * .78, (1 - Math.pow(1 - Math.min(elapsed / 1.3, 1), 3)) * height * .78)
+        drawPaperRoll(height * .84, openHeight)
+        if (elapsed > 1.55) go(8)
       }
-      if (!paused && scene === 1 && !dragging && now - start.current > 6000) go(2)
-      if (!paused && scene === 2 && now - start.current > 5200) go(3)
-      if (!paused && scene === 4 && elapsed > 4.8) go(5)
-      if (!paused && scene === 5 && elapsed > 5.2) go(6)
-      if (!paused && scene === 6 && now - lastTouch.current > 8000 && lastTouch.current > 0) go(7)
-      if (!paused && scene === 7 && elapsed > 1.8) go(8)
-      raf.current = requestAnimationFrame(loop)
+      raf.current = requestAnimationFrame(frame)
     }
-    start.current = performance.now()
-    raf.current = requestAnimationFrame(loop)
+    raf.current = requestAnimationFrame(frame)
     return () => {
       cancelAnimationFrame(raf.current)
       window.removeEventListener('resize', resize)
       window.removeEventListener('orientationchange', resize)
     }
-  }, [scene, paused, knots, dragging, go])
-
-  useEffect(() => {
-    if (scene !== 8 || paused) return
-    const ids = paragraphs.map((_, i) => window.setTimeout(() => setRevealed(i + 1), 450 + i * 400))
-    return () => ids.forEach(window.clearTimeout)
-  }, [scene, paused])
-
-  useEffect(() => {
-    if (scene !== 8 || paused) return
-    const id = window.setInterval(() => setPhoto((value) => (value + 1) % photos.length), 4000)
-    return () => window.clearInterval(id)
-  }, [scene, paused])
+  }, [scene, paused, knots, go])
 
   const pointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (paused) return
+    if (paused || scene === 8) return
     const rect = event.currentTarget.getBoundingClientRect()
-    pointer.current = { down: true, x: event.clientX - rect.left, y: event.clientY - rect.top }
-    lastTouch.current = performance.now()
-    event.currentTarget.setPointerCapture(event.pointerId)
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+    if (scene === 1) {
+      const handleIndex = 80
+      const point = rope.current[handleIndex]
+      if (!point || Math.hypot(point.x - x, point.y - y) > 70) return
+      drag.current = { active: true, moved: false, x, y, startX: x, startY: y, index: handleIndex }
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } else if (scene === 3) {
+      const rectX = x / rect.width
+      const index = Math.round((rectX - .25) / .25)
+      if (index >= 0 && index <= 2 && !knots[index] && Math.abs(rectX - (.25 + index * .25)) < .13) {
+        const next = [...knots]
+        next[index] = true
+        setKnots(next)
+        if (next.every(Boolean)) window.setTimeout(() => go(4), 1050)
+      }
+    } else if (scene === 6) {
+      drag.current = { active: true, moved: false, x, y, startX: x, startY: y, index: 80 }
+      lastInteraction.current = performance.now()
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
   }
   const pointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (!pointer.current.down) return
+    if (!drag.current.active) return
     const rect = event.currentTarget.getBoundingClientRect()
-    pointer.current.x = event.clientX - rect.left
-    pointer.current.y = event.clientY - rect.top
+    drag.current.x = event.clientX - rect.left
+    drag.current.y = event.clientY - rect.top
+    const distance = Math.hypot(drag.current.x - drag.current.startX, drag.current.y - drag.current.startY)
+    if (distance > 24) drag.current.moved = true
+    if (scene === 1 && rope.current[drag.current.index]) {
+      const point = rope.current[drag.current.index]
+      point.x = drag.current.x
+      point.y = drag.current.y
+    }
+    if (scene === 6) lastInteraction.current = performance.now()
   }
   const pointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (!pointer.current.down) return
-    pointer.current.down = false
-    if (scene === 1) { setDragging(true); go(2) }
-    if (scene === 6) go(7)
-    try { event.currentTarget.releasePointerCapture(event.pointerId) } catch { /* noop */ }
+    if (!drag.current.active) return
+    const moved = drag.current.moved
+    drag.current.active = false
+    if (scene === 1 && moved) go(2)
+    if (scene === 6 && moved) go(7)
+    try { event.currentTarget.releasePointerCapture(event.pointerId) } catch { /* pointer capture may already be released */ }
   }
-  const tapKnot = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (scene !== 3) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    const normalized = (event.clientX - rect.left) / rect.width
-    const index = Math.round((normalized - .25) / .25)
-    if (index < 0 || index > 2 || knots.includes(index)) return
-    const next = [...knots, index]
-    setKnots(next)
-    if (next.length === 3) window.setTimeout(() => go(4), 1000)
+  const touchStart = (event: TouchEvent<HTMLDivElement>) => { touchStartX.current = event.changedTouches[0]?.clientX ?? 0 }
+  const touchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const end = event.changedTouches[0]?.clientX ?? touchStartX.current
+    const delta = end - touchStartX.current
+    if (Math.abs(delta) > 35) setPhoto((value) => (value + (delta < 0 ? 1 : photos.length - 1)) % photos.length)
   }
   const toggleFullscreen = async () => {
     try {
-      if (!document.fullscreenElement) { await document.documentElement.requestFullscreen(); setFullscreen(true) }
-      else { await document.exitFullscreen(); setFullscreen(false) }
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen()
+      else await document.exitFullscreen()
     } catch { setFullscreen(Boolean(document.fullscreenElement)) }
   }
 
@@ -284,19 +523,24 @@ export default function DayFiveExperience() {
       </div>
       {scene < 8 && <>
         <AnimatePresence mode="wait">
-          {copy[scene][0] && <motion.h1 className="day-five-scene-title" key={copy[scene][0]} initial={{ opacity: 0, y: 9 }} animate={{ opacity: paused ? .5 : 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .6 }}>{copy[scene][0]}</motion.h1>}
+          {sceneCopy[scene][0] && <motion.h1 className="day-five-scene-title" key={scene === 2 && sceneTwoLine ? 'never-breaks' : sceneCopy[scene][0]} initial={{ opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .6 }}>{scene === 2 && sceneTwoLine ? 'Nunca se rompe.' : sceneCopy[scene][0]}</motion.h1>}
         </AnimatePresence>
-        <canvas ref={canvas} className={'day-five-canvas ' + ([1, 2, 3, 6].includes(scene) ? 'is-interactive' : '')} onPointerDown={scene === 1 || scene === 6 ? pointerDown : undefined} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClick={tapKnot} aria-label="Hilo rojo interactivo" />
-        {scene === 6 && <button type="button" className="day-five-scroll-prompt" onClick={() => go(7)}>Jalar el hilo ↓</button>}
-        {copy[scene][1] && <p className="day-five-instruction">{copy[scene][1]}</p>}
+        <canvas ref={canvas} className={'day-five-canvas ' + ([1, 3, 6].includes(scene) ? 'is-interactive' : '')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} aria-label="Hilo rojo interactivo" />
+        {sceneCopy[scene][1] && <p className="day-five-instruction">{sceneCopy[scene][1]}</p>}
       </>}
       {scene === 8 && <motion.section className="day-five-letter-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <div className="day-five-letter-scroll" onScroll={(event) => setShowHint(event.currentTarget.scrollHeight - event.currentTarget.scrollTop - event.currentTarget.clientHeight > 20)}>
+        <div className="day-five-letter-scroll" onScroll={(event) => {
+          const target = event.currentTarget
+          setShowHint(target.scrollHeight - target.scrollTop - target.clientHeight > 20)
+          setScrollY(target.scrollTop)
+        }}>
           <article className="day-five-letter">
-            <h2>Para mi pelirroja</h2>
-            <div className="day-five-letter-squiggle">〰 <span>♥</span> 〰</div>
-            <div className="day-five-polaroid-stack">
-              {photos.map((src, index) => <motion.button type="button" key={src} className="day-five-polaroid" style={{ zIndex: index === photo ? 5 : 3 - Math.abs(index - photo), pointerEvents: index === photo ? 'auto' : 'none' }} animate={{ x: index === photo ? 0 : (index - photo) * 7, y: index === photo ? 0 : Math.abs(index - photo) * 3, rotate: index === photo ? (index % 2 ? 1.8 : -1.6) : (index - photo) * 2.4, scale: index === photo ? 1 : .96, opacity: index === photo ? 1 : .65 }} transition={{ duration: .45 }} onClick={() => setPhoto((photo + 1) % photos.length)}><img src={src} alt={['Un recuerdo juntos', 'Mi pelirroja', 'Un momento especial'][index]} /><span>{['nosotros', 'mi pelirroja', 'un recuerdo'][index]}</span></motion.button>)}
+            <header className="day-five-letter-head">
+              <h2>Para mi pelirroja</h2>
+              <div className="day-five-letter-squiggle">〰 <span>♥</span> 〰</div>
+            </header>
+            <div className="day-five-polaroid-stack" onTouchStart={touchStart} onTouchEnd={touchEnd}>
+              {photos.map((src, index) => <motion.button type="button" key={src} className="day-five-polaroid" style={{ zIndex: index === photo ? 5 : 3 - Math.abs(index - photo), pointerEvents: index === photo ? 'auto' : 'none' }} animate={{ x: index === photo ? 0 : (index - photo) * 7, y: (index === photo ? 0 : Math.abs(index - photo) * 3) + Math.min(scrollY * .035, 12), rotate: index === photo ? (index % 2 ? 1.8 : -1.6) : (index - photo) * 2.4, scale: index === photo ? 1 : .96, opacity: index === photo ? 1 : .65 }} transition={{ duration: .45 }} onClick={() => setPhoto((photo + 1) % photos.length)}><img src={src} alt={['Un recuerdo juntos', 'Mi pelirroja', 'Un momento especial'][index]} /><span>{photoCaptions[index]}</span></motion.button>)}
             </div>
             <div className="day-five-photo-dots">{photos.map((src, index) => <button key={src} type="button" className={index === photo ? 'active' : ''} onClick={() => setPhoto(index)} aria-label={'Ver foto ' + (index + 1)} />)}</div>
             <div className="day-five-letter-copy">{paragraphs.slice(0, revealed).map((paragraph, index) => <motion.p key={index} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .45 }}>{paragraph}</motion.p>)}</div>
