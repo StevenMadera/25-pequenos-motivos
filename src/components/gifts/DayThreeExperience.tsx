@@ -9,8 +9,8 @@ interface Props {
 }
 type Step = 'gift' | 'note' | 'animation' | 'complete'
 const GIFT_KEY: GiftKey = 'day_03'
-const ANIMATION_SECONDS = 82
-const FRAME_INTERVAL_MS = 160
+const ANIMATION_SECONDS = 48
+const FRAME_INTERVAL_MS = 50
 const COLS = 120
 const ROWS = 44
 
@@ -76,10 +76,18 @@ function smooth(start: number, end: number, value: number) {
 }
 
 function renderAsciiFrame(time: number) {
+  // Se conserva la coreografía original, pero se reproduce en menos tiempo.
+  time *= 82 / ANIMATION_SECONDS
   const cells = new Array<string>(COLS * ROWS).fill(' ')
+  const colors = new Array<string>(COLS * ROWS).fill('default')
+  let ink = 'default'
   const put = (x: number, y: number, glyph: string) => {
     const px = Math.round(x), py = Math.round(y)
-    if (px >= 0 && px < COLS && py >= 0 && py < ROWS) cells[py * COLS + px] = glyph
+    if (px >= 0 && px < COLS && py >= 0 && py < ROWS) {
+      const index = py * COLS + px
+      cells[index] = glyph
+      colors[index] = ink
+    }
   }
   const write = (value: string, x: number, y: number) => {
     for (let i = 0; i < value.length; i += 1) put(x + i, y, value[i])
@@ -130,6 +138,7 @@ function renderAsciiFrame(time: number) {
     }
   }
   const drawFlower = (flower: typeof FLOWERS[number], index: number) => {
+    ink = flower.kind === 'rose' ? 'rose' : index % 2 === 0 ? 'daisy' : 'pink'
     const bloom = smooth(flower.start, flower.start + 4.2, time)
     if (bloom <= 0.01) return
     const pulse = 1 + Math.sin(time * 1.7 + index * 1.3) * 0.045
@@ -140,6 +149,7 @@ function renderAsciiFrame(time: number) {
     for (let petal = 0; petal < 8; petal += 1) {
       drawPetal(cx, cy, (Math.PI * 2 * petal) / 8 - Math.PI / 2 + 0.18, 3 * size, 0.92 * size, bloom, true)
     }
+    ink = 'gold'
     ellipse(cx, cy, 1.65 * size, 1.15 * size, 'o', time * 0.035)
     ellipse(cx, cy, 0.8 * size, 0.55 * size, '.', -time * 0.04)
     put(cx, cy, flower.kind === 'rose' ? '@' : '*')
@@ -152,6 +162,7 @@ function renderAsciiFrame(time: number) {
   }
 
   // Cielo, marco y constelaciones.
+  ink = 'sky'
   put(1, 1, '+'); put(COLS - 2, 1, '+'); put(1, ROWS - 2, '+'); put(COLS - 2, ROWS - 2, '+')
   for (let x = 2; x < COLS - 2; x += 2) { put(x, 1, '-'); put(x, ROWS - 2, '-') }
   for (let y = 2; y < ROWS - 2; y += 1) { put(1, y, '|'); put(COLS - 2, y, '|') }
@@ -164,6 +175,7 @@ function renderAsciiFrame(time: number) {
       put(x - 1, y, '.'); put(x + 1, y, '.'); put(x, y - 1, '.'); put(x, y + 1, '.')
     }
   }
+  ink = 'constellation'
   const moon = [
     '       .-""""-.',
     '     .' + '  ' + '      .',
@@ -173,7 +185,9 @@ function renderAsciiFrame(time: number) {
     '     .      .',
     '       .----.',
   ]
+  ink = 'moon'
   moon.forEach((row, index) => { for (let col = 0; col < row.length; col += 1) if (row[col] !== ' ') put(91 + col, 3 + index, row[col]) })
+  ink = 'constellation'
   const constellation = [[14, 7], [20, 5], [25, 9], [31, 6], [36, 11], [42, 8]]
   for (let i = 0; i < constellation.length - 1; i += 1) {
     const [x1, y1] = constellation[i], [x2, y2] = constellation[i + 1]
@@ -182,12 +196,14 @@ function renderAsciiFrame(time: number) {
   constellation.forEach(([x, y]) => { put(x, y, '*'); put(x - 1, y, '.'); put(x + 1, y, '.') })
 
   // Nubes, colinas, tierra, hierba, piedras y flores silvestres.
+  ink = 'cloud'
   const cloudShift = Math.floor(time * 0.18) % 18
   const clouds = ['       .-~~~~-.', '  .-~~          ~~-.', ' /                  ' + String.fromCharCode(92)]
   clouds.forEach((row, index) => {
     const x = 4 + cloudShift + index * 2
     for (let col = 0; col < row.length; col += 1) if (row[col] !== ' ' && time < 34) put((x + col) % (COLS - 4) + 2, 17 + index, row[col])
   })
+  ink = 'ground'
   line(2, 31, 23, 27, '.'); line(23, 27, 42, 31, '.')
   line(75, 31, 95, 26, '.'); line(95, 26, 117, 31, '.')
   for (let x = 3; x < COLS - 3; x += 1) {
@@ -209,12 +225,14 @@ function renderAsciiFrame(time: number) {
   }
 
   // Lluvia y semilla que despierta.
+  ink = 'rain'
   if (time < 16) for (let drop = 0; drop < 34; drop += 1) {
     const speed = 5 + (drop % 5) * 1.7
     const x = 4 + ((drop * 31 + Math.floor(time * speed)) % (COLS - 8))
     const y = 3 + ((drop * 13 + Math.floor(time * speed * 1.8)) % 33)
     put(x, y, drop % 4 === 0 ? '|' : drop % 3 === 0 ? '/' : '.')
   }
+  ink = 'gold'
   if (time < 19) {
     const pulse = 1 + Math.sin(time * 2.1) * 0.35
     put(60, 36, time < 8 ? '.' : '@')
@@ -222,6 +240,7 @@ function renderAsciiFrame(time: number) {
     ellipse(60, 37, 2.5 * pulse, 0.8, '.', time * 0.1)
     ellipse(60, 37, 5.5 * pulse, 1.1, ':', -time * 0.08)
   }
+  ink = 'leaf'
   const sprout = smooth(13, 25, time)
   if (sprout > 0.01 && time < 29) {
     const top = 36 - sprout * 13
@@ -232,6 +251,7 @@ function renderAsciiFrame(time: number) {
   }
 
   // Siete tallos independientes con hojas, nervaduras y ramificaciones.
+  ink = 'stem'
   const growth = smooth(19, 37, time)
   if (growth > 0.01 && time < 70) FLOWERS.forEach((flower, index) => {
     const baseX = 60 + (index - 3) * 1.3, baseY = 38
@@ -246,6 +266,7 @@ function renderAsciiFrame(time: number) {
   })
 
   // Capullos y apertura secuencial de las siete flores.
+  ink = 'pink'
   FLOWERS.forEach((flower, index) => {
     const bud = smooth(29 + index * 0.45, 36 + index * 0.45, time)
     if (bud > 0.01 && time < flower.start) {
@@ -259,6 +280,7 @@ function renderAsciiFrame(time: number) {
 
   // Florero de cristal con borde doble, agua y reflejos.
   if (time >= 48) {
+    ink = 'glass'
     const vase = [
       '                 .================================.',
       '                 | .----------------------------. |',
@@ -275,16 +297,17 @@ function renderAsciiFrame(time: number) {
       '                         .==================.',
     ]
     vase.forEach((row, rowIndex) => {
-      for (let col = 0; col < row.length; col += 1) if (row[col] !== ' ') put(43 + col, 29 + rowIndex, row[col])
+      for (let col = 0; col < row.length; col += 1) if (row[col] !== ' ') put(27 + col, 29 + rowIndex, row[col])
     })
     for (let i = 0; i < 5; i += 1) {
-      put(48, 32 + i, i % 2 ? ':' : '.'); put(79, 32 + i, i % 2 ? '.' : ':')
+      put(32, 32 + i, i % 2 ? ':' : '.'); put(63, 32 + i, i % 2 ? '.' : ':')
     }
-    put(58, 35, '*'); put(69, 37, '+')
+    put(42, 35, '*'); put(53, 37, '+')
   }
 
   // Petalos suspendidos y luciernagas.
   if (time >= 47 && time <= 73) {
+    ink = 'pink'
     for (let petal = 0; petal < 28; petal += 1) {
       const drift = time * (0.45 + (petal % 4) * 0.13) + petal * 4.7
       const x = 4 + ((petal * 17 + Math.floor(drift * 2)) % (COLS - 8))
@@ -293,6 +316,7 @@ function renderAsciiFrame(time: number) {
       put(x + wobble, y, petal % 3 === 0 ? '*' : petal % 2 ? '.' : '+')
       if (petal % 7 === 0) put(x + wobble + 1, y, ':')
     }
+    ink = 'firefly'
     for (let fly = 0; fly < 18; fly += 1) {
       const x = 5 + ((fly * 23 + Math.sin(time * 0.8 + fly) * 4 + COLS) % (COLS - 10))
       const y = 8 + ((fly * 7 + Math.cos(time * 0.7 + fly * 2) * 3 + 28) % 25)
@@ -304,6 +328,7 @@ function renderAsciiFrame(time: number) {
 
   // Las particulas abandonan el ramo y construyen letras de alta resolucion.
   const morph = smooth(65, 73, time)
+  ink = 'text'
   if (morph > 0.001) TARGET_POINTS.forEach((target, index) => {
     const flower = FLOWERS[index % FLOWERS.length]
     const startX = flower.x + ((index * 17) % 15) - 7
@@ -314,10 +339,12 @@ function renderAsciiFrame(time: number) {
     put(x, y, morph > 0.82 ? (shimmer === 0 ? '+' : '*') : morph > 0.42 ? (shimmer === 0 ? ':' : '.') : '.')
   })
 
+  ink = 'moon'
   centered('A SMALL GARDEN, MADE FOR YOU', 2)
   if (time < 73) {
     centered(time < 18 ? 'A SEED, A LITTLE RAIN, A NEW BEGINNING' : time < 37 ? 'GROWING SLOWLY, LEAF BY LEAF' : time < 53 ? 'SEVEN FLOWERS, OPENING ONE BY ONE' : 'EVERY LITTLE DETAIL HAS ITS PLACE', 43)
   } else {
+    ink = 'text'
     centered('P A U L A', 7)
     centered('T E   A M O', 20)
     const heartRows = [
@@ -331,7 +358,23 @@ function renderAsciiFrame(time: number) {
     centered('MADE ONE CHARACTER AT A TIME', 42)
   }
 
-  return Array.from({ length: ROWS }, (_, row) => cells.slice(row * COLS, (row + 1) * COLS).join('')).join('\n')
+  return Array.from({ length: ROWS }, (_, row) => {
+    const segments: Array<{ text: string; color: string }> = []
+    const start = row * COLS
+    let text = ''
+    let color = colors[start]
+    for (let col = 0; col < COLS; col += 1) {
+      const index = start + col
+      if (colors[index] !== color) {
+        if (text) segments.push({ text, color })
+        text = ''
+        color = colors[index]
+      }
+      text += cells[index]
+    }
+    if (text.trimEnd()) segments.push({ text: text.trimEnd(), color })
+    return segments
+  })
 }
 
 function FlowerAnimation({ onComplete, startedAt }: { onComplete: () => void; startedAt: number }) {
@@ -384,8 +427,15 @@ function FlowerAnimation({ onComplete, startedAt }: { onComplete: () => void; st
 
   return (
     <div className="day-three-ascii-shell">
-      <pre className="day-three-ascii-art" role="img" aria-label="Jardin nocturno ASCII detallado con siete flores, un florero y el mensaje PAULA TE AMO">
-        {frame}
+      <pre className="day-three-ascii-art" role="img" aria-label="Jardin nocturno ASCII a color con siete flores, un florero y el mensaje PAULA TE AMO">
+        {frame.map((segments, row) => (
+          <span className="day-three-ascii-row" key={row}>
+            {segments.map((segment, index) => (
+              <span className={`day-three-ink-${segment.color}`} key={index}>{segment.text}</span>
+            ))}
+            {'\\n'}
+          </span>
+        ))}
       </pre>
       <p className="day-three-animation-caption">A LITTLE GARDEN, CHARACTER BY CHARACTER</p>
     </div>
