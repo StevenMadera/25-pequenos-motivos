@@ -20,10 +20,13 @@
 .day-three-note,
 .day-three-animation {
   width: 100%;
-  max-width: 1120px;
   margin: 0 auto;
   text-align: center;
 }
+
+.day-three-intro,
+.day-three-note { max-width: 620px; }
+.day-three-animation { max-width: 1120px; }
 
 .day-three-eyebrow {
   display: inline-block;
