@@ -496,8 +496,8 @@ export default function DayFiveExperience() {
         drawPaperRoll(rollY, 0)
         const approach = () => {
           ctx.beginPath()
-          ctx.moveTo(width * 0.5, height * 0.79)
-          ctx.bezierCurveTo(width * 0.58, height * 0.91, width * 0.72, rollY - 54, width * 0.8, rollY)
+          ctx.moveTo(width * 0.92, height * 0.78)
+          ctx.bezierCurveTo(width * 0.96, height * 0.91, width * 0.72, rollY - 54, width * 0.8, rollY)
           ctx.bezierCurveTo(width * 0.91, rollY - 38, width * 0.72, rollY - 40, width * 0.55, rollY)
           ctx.bezierCurveTo(width * 0.41, rollY + 38, width * 0.29, rollY - 38, width * 0.2, rollY)
         }
@@ -621,7 +621,7 @@ export default function DayFiveExperience() {
           <small>{dragCount} / 3</small>
         </div>}
         <AnimatePresence mode="wait">
-          {sceneCopy[scene][1] && <motion.p className="day-five-instruction" key={sceneCopy[scene][1]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.55 }}>{scene === 1 ? 'ARRASTRA EL HILO EN ' + (3 - dragCount) + ' LUGARES MÁS' : sceneCopy[scene][1]}</motion.p>}
+          {sceneCopy[scene][1] && <motion.p className="day-five-instruction" key={sceneCopy[scene][1]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.55 }}>{scene === 1 ? 'ARRASTRA EL HILO EN ' + (3 - dragCount) + (3 - dragCount === 1 ? ' LUGAR MÁS' : ' LUGARES MÁS') : sceneCopy[scene][1]}</motion.p>}
         </AnimatePresence>
       </>}
       {scene === 8 && <motion.section className="day-five-letter-wrap" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1 }}>
