@@ -62,7 +62,8 @@ export default function GiftOpening({
             className={day.id === 5 ? 'gift-opening gift-opening-day-five' : 'gift-opening'}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="gift-opening-title"
+            aria-labelledby={day.id === 5 ? undefined : "gift-opening-title"}
+            aria-label={day.id === 5 ? "Experiencia interactiva del hilo rojo" : undefined}
             initial={{ opacity: 0, y: 35, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
