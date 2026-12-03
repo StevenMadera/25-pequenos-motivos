@@ -433,7 +433,7 @@ function FlowerAnimation({ onComplete, startedAt }: { onComplete: () => void; st
             {segments.map((segment, index) => (
               <span className={`day-three-ink-${segment.color}`} key={index}>{segment.text}</span>
             ))}
-            {'\\n'}
+            
           </span>
         ))}
       </pre>
