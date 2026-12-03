@@ -90,7 +90,7 @@ export default function GiftOpening({
               ) : day.id === 4 ? (
                 <DayFourExperience reasons={day.content?.reasons} />
               ) : day.id === 5 ? (
-                <DayFiveExperience />
+                <DayFiveExperience onClose={handleClose} />
               ) : (
                 <>
                   <motion.div className="gift-opening-icon" initial={{ rotate: -12, scale: 0.7 }} animate={{ rotate: 0, scale: 1 }} transition={{ delay: 0.15, duration: 0.6 }}>
