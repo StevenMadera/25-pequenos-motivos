@@ -56,7 +56,7 @@ export default function GiftOpening({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={handleClose}
+          onClick={day.id === 5 ? undefined : handleClose}
         >
           <motion.article
             className={day.id === 5 ? 'gift-opening gift-opening-day-five' : 'gift-opening'}
