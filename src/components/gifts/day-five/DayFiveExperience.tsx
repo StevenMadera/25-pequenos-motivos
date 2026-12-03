@@ -478,7 +478,7 @@ export default function DayFiveExperience() {
         if (elapsed > 5.1) go(6)
       } else if (scene === 6) {
         const progress = easeInOut(elapsed / 5.3)
-        const rollY = height * 0.66
+        const rollY = height * 0.84
         drawPaperRoll(rollY, 0)
         const approach = () => {
           ctx.beginPath()
@@ -493,7 +493,7 @@ export default function DayFiveExperience() {
         if (elapsed > 6.2) go(7)
       } else if (scene === 7) {
         const progress = easeInOut(elapsed / 2.3)
-        const rollY = height * 0.86
+        const rollY = height * 0.84
         const openHeight = progress * height * 0.77
         drawPaperRoll(rollY, openHeight)
         const pullingThread = () => {
@@ -558,6 +558,7 @@ export default function DayFiveExperience() {
     const y = event.clientY - rect.top
     const dx = x - drag.current.lastX
     const dy = y - drag.current.lastY
+    if (Math.hypot(dx, dy) > 3) drag.current.moved = true
     const pointIndex = drag.current.index
     const radius = 20
     for (let i = Math.max(1, pointIndex - radius); i <= Math.min(ROPE_COUNT - 2, pointIndex + radius); i++) {
@@ -573,7 +574,6 @@ export default function DayFiveExperience() {
     drag.current.y = y
     drag.current.lastX = x
     drag.current.lastY = y
-    if (Math.hypot(x - drag.current.x, y - drag.current.y) > 3) drag.current.moved = true
   }
 
   const pointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
