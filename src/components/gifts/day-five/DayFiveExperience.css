@@ -326,3 +326,39 @@
     padding-bottom: max(18px, env(safe-area-inset-bottom));
   }
 }
+
+
+/* Cierre de la experiencia: acción final para regresar al calendario. */
+.day-five-letter-signature .day-five-return-calendar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 10px 18px;
+  color: #fff8f3;
+  border: 1px solid rgba(255, 225, 226, .28);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #9e294b, #6f1837);
+  box-shadow: 0 7px 18px rgba(105, 28, 53, .2);
+  font: 500 13px/1.2 'Jost', sans-serif;
+  letter-spacing: .025em;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.day-five-letter-signature .day-five-return-calendar:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #b33258, #7e1d41);
+  box-shadow: 0 10px 22px rgba(105, 28, 53, .28);
+}
+.day-five-letter-signature .day-five-return-calendar:active {
+  transform: translateY(0) scale(.98);
+}
+.day-five-letter-signature .day-five-return-calendar:focus-visible {
+  outline: 3px solid #d98a9e;
+  outline-offset: 3px;
+}
+.day-five-letter-signature .day-five-return-calendar span {
+  font: 18px/1 Georgia, serif;
+}
