@@ -38,7 +38,11 @@ const easeInOut = (value: number) => {
   return t * t * (3 - 2 * t)
 }
 
-export default function DayFiveExperience() {
+interface DayFiveExperienceProps {
+  onClose: () => void
+}
+
+export default function DayFiveExperience({ onClose }: DayFiveExperienceProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const raf = useRef(0)
   const rope = useRef<RopePoint[]>([])
@@ -640,7 +644,7 @@ export default function DayFiveExperience() {
             </div>
             <div className="day-five-photo-dots">{photos.map((src, index) => <button key={src} type="button" className={index === photo ? 'active' : ''} onClick={() => setPhoto(index)} aria-label={'Ver foto ' + (index + 1)} />)}</div>
             <div className="day-five-letter-copy">{paragraphs.slice(0, revealed).map((paragraph, index) => <motion.p key={index} initial={{ opacity: 0, y: 12, filter: 'blur(3px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.8 }}>{paragraph}</motion.p>)}</div>
-            {revealed === paragraphs.length && <motion.div className="day-five-letter-signature" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}><span>Con amor,</span><strong>Tu persona favorita <b>♥</b></strong><button type="button" onClick={restart}>Volver a sentir el hilo</button></motion.div>}
+            {revealed === paragraphs.length && <motion.div className="day-five-letter-signature" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}><span>Con amor,</span><strong>Tu persona favorita <b>♥</b></strong><button type="button" onClick={restart}>Volver a sentir el hilo</button><button type="button" className="day-five-return-calendar" onClick={onClose}>Volver al calendario <span aria-hidden="true">♡</span></button></motion.div>}
           </article>
         </div>
         {showHint && <div className="day-five-scroll-chevron">⌄</div>}
