@@ -72,7 +72,9 @@ const FUNCTION_NAMES = new Set([
   'crear_flor', 'formar_texto', 'mover_particulas',
   'dibujar_cielo_estrellado', 'dibujar_luciérnagas',
   'dibujar_corazon_que_late', 'distribuir_particulas',
-  'reproducir', 'suavizar', 'crear_particulas',
+  'crear_ramo', 'actualizar_tallos', 'dibujar_flor',
+  'transformar_en_mensaje', 'renderizar', 'dibujar_florero',
+  'reproducir', 'suavizar', 'crear_particulas', 'main',
 ])
 
 function tokenClass(token: string) {
