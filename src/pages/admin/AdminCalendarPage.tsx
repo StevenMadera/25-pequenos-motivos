@@ -492,8 +492,9 @@ export default function AdminCalendarPage() {
                 <div className="admin-editor-note">
                   <Eye size={17} />
                   <p>
-                    Los campos están vacíos intencionalmente.
-                    Podrás completarlos cuando prepares cada día.
+                    {selectedId === 4
+                      ? 'Las 25 razones se guardan con el contenido del día 4 y se muestran en el frasquito.'
+                      : 'Los campos están vacíos intencionalmente. Podrás completarlos cuando prepares cada día.'}
                   </p>
                 </div>
 
