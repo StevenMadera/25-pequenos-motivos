@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Heart, RotateCcw } from 'lucide-react'
 
 import type { AnalyticsMetadata, GiftKey, TrackedEvent } from '../../services/analytics'
 import './DayThreeExperience.css'
@@ -378,7 +377,7 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
             </pre>
             <p className="day-three-small-note">Ábrelo cuando quieras descubrir qué preparé.</p>
             <motion.button type="button" className="day-three-button" onClick={openGift} whileTap={{ scale: 0.97 }}>
-              Abrir mi regalo <Heart size={16} fill="currentColor" />
+              Abrir mi regalo <span aria-hidden="true">&lt;3</span>
             </motion.button>
           </motion.div>
         )}
@@ -391,7 +390,7 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
           >
-            <div className="day-three-note-icon"><Heart size={25} fill="currentColor" /></div>
+            <div className="day-three-note-icon" aria-hidden="true">&lt;3</div>
             <span className="day-three-eyebrow">ANTES DE VERLO</span>
             <h2>Quiero contarte algo</h2>
             <p>
@@ -410,7 +409,7 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
               para ti.
             </p>
             <motion.button type="button" className="day-three-button" onClick={beginAnimation} whileTap={{ scale: 0.97 }}>
-              Ver lo que prepare <ArrowRight size={17} />
+              Ver lo que prepare <span aria-hidden="true">-&gt;</span>
             </motion.button>
           </motion.div>
         )}
@@ -433,10 +432,10 @@ export default function DayThreeExperience({ onClose, onTrack }: Props) {
                 <p>Para ti, Paula. &lt;3</p>
                 <div className="day-three-finish-actions">
                   <button type="button" className="day-three-secondary-button" onClick={replay}>
-                    <RotateCcw size={15} /> Ver otra vez
+                    REPETIR
                   </button>
                   <button type="button" className="day-three-button" onClick={onClose}>
-                    Volver a mis regalos <Heart size={15} fill="currentColor" />
+                    Volver a mis regalos <span aria-hidden="true">&lt;3</span>
                   </button>
                 </div>
               </motion.div>
