@@ -5373,18 +5373,31 @@ align-items: flex-start;
    DÍA 5 · HILO ROJO — CONTENEDOR A PANTALLA COMPLETA
 ========================================= */
 .gift-opening-backdrop-day-five {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
   padding: 0 !important;
   overflow: hidden !important;
+  align-items: stretch;
+  justify-content: stretch;
   background: #0a0306 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 .gift-opening-backdrop-day-five .gift-opening-day-five {
   display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
   width: 100%;
   max-width: none;
-  min-height: 100%;
-  height: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
   margin: 0;
   overflow: hidden;
   border: 0;
@@ -5393,15 +5406,21 @@ align-items: flex-start;
   box-shadow: none;
 }
 .gift-opening-backdrop-day-five .gift-opening-content-day-five {
-  display: block;
-  flex: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
   min-height: 0;
   padding: 0;
   text-align: initial;
 }
 @media (max-width: 520px) {
   .gift-opening-backdrop-day-five .gift-opening-day-five {
+    min-height: 100vh;
     min-height: 100dvh;
+    height: 100vh;
     height: 100dvh;
   }
 }
