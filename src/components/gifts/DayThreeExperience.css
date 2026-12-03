@@ -1,4 +1,4 @@
-/* Día 3 — regalo ASCII de flores */
+/* Dia 3: interfaz ligera; el arte animado es texto ASCII real. */
 .day-three-sr-only {
   position: absolute;
   width: 1px;
@@ -54,134 +54,22 @@
   line-height: 1.85;
 }
 
-.day-three-gift-stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 260px;
-  margin: 3px auto 0;
-  isolation: isolate;
-}
-
-.day-three-gift-glow {
-  position: absolute;
-  width: 230px;
-  height: 230px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(221, 164, 179, .38), transparent 70%);
-  filter: blur(5px);
-}
-
-.day-three-gift {
-  position: relative;
-  width: 190px;
-  height: 190px;
-  filter: drop-shadow(0 18px 16px rgba(95, 52, 68, .18));
-  animation: day-three-float 3.8s ease-in-out infinite;
-}
-
-.day-three-gift-box {
-  position: absolute;
-  left: 14px;
-  bottom: 8px;
-  width: 162px;
-  height: 116px;
+.day-three-gift-ascii {
+  display: block;
+  width: min(100%, 360px);
+  margin: 22px auto;
+  padding: 18px 4px;
   overflow: hidden;
-  border-radius: 5px 5px 12px 12px;
-  background: linear-gradient(115deg, #a85f78, #d99aaa 48%, #a65e77);
-  box-shadow: inset 8px 0 12px rgba(255,255,255,.12), inset -8px 0 12px rgba(75,30,51,.12);
+  color: #a76d80;
+  background: #fbf3f4;
+  border: 1px solid #ecd9de;
+  border-radius: 12px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: clamp(9px, 2.6vw, 13px);
+  line-height: 1.35;
+  text-align: left;
+  white-space: pre;
 }
-
-.day-three-gift-ribbon {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 68px;
-  width: 26px;
-  background: linear-gradient(90deg, #c49a65, #f4dfb8, #b98b59);
-}
-
-.day-three-gift-heart {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding-top: 9px;
-  color: #ffebee;
-  font-family: Georgia, serif;
-  font-size: 35px;
-}
-
-.day-three-gift-lid {
-  position: absolute;
-  z-index: 2;
-  top: 38px;
-  left: 8px;
-  width: 174px;
-  height: 35px;
-  border-radius: 5px;
-  background: linear-gradient(#edc2cc, #c98599);
-  box-shadow: 0 5px 10px rgba(89, 47, 62, .2), inset 0 3px 5px rgba(255,255,255,.4);
-}
-
-.day-three-gift-lid span {
-  position: absolute;
-  left: 74px;
-  width: 26px;
-  height: 100%;
-  background: linear-gradient(90deg, #c49a65, #f4dfb8, #b98b59);
-}
-
-.day-three-gift-bow {
-  position: absolute;
-  z-index: 3;
-  top: 2px;
-  left: 47px;
-  width: 96px;
-  height: 52px;
-}
-
-.day-three-gift-bow i {
-  position: absolute;
-  top: 9px;
-  width: 42px;
-  height: 27px;
-  border: 7px solid #c29a68;
-  border-radius: 50% 50% 50% 8px;
-  background: linear-gradient(145deg, #f5e4c4, #c49b68);
-}
-
-.day-three-gift-bow i:first-child { left: 3px; transform: rotate(24deg); }
-.day-three-gift-bow i:nth-child(2) { right: 3px; transform: scaleX(-1) rotate(24deg); }
-.day-three-gift-bow b {
-  position: absolute;
-  top: 16px;
-  left: 40px;
-  width: 17px;
-  height: 17px;
-  border-radius: 5px;
-  background: #b88e5e;
-}
-
-.day-three-gift-shadow {
-  position: absolute;
-  bottom: -3px;
-  left: 8px;
-  width: 175px;
-  height: 19px;
-  border-radius: 50%;
-  background: rgba(83, 48, 62, .18);
-  filter: blur(9px);
-}
-
-.day-three-sparkle {
-  position: absolute;
-  color: #c99c75;
-  animation: day-three-twinkle 2.2s ease-in-out infinite;
-}
-
-.sparkle-a { top: 54px; left: calc(50% - 130px); }
-.sparkle-b { right: calc(50% - 132px); bottom: 60px; animation-delay: .8s; }
 
 .day-three-small-note {
   margin: 0 auto 18px !important;
@@ -200,8 +88,8 @@
   border: 0;
   border-radius: 999px;
   color: #fff;
-  background: linear-gradient(115deg, #b77d8b, #9f6577);
-  box-shadow: 0 8px 20px rgba(153, 92, 111, .2);
+  background: #a76d80;
+  box-shadow: 0 5px 14px rgba(153, 92, 111, .15);
   font-size: 12px;
   font-weight: 600;
 }
@@ -230,28 +118,41 @@
   margin-top: 12px;
 }
 
-.day-three-canvas-wrap {
+.day-three-ascii-shell {
   width: 100%;
   max-width: 600px;
   margin: 8px auto 0;
+  padding: clamp(8px, 2vw, 14px);
   overflow: hidden;
   border: 1px solid rgba(214, 181, 194, .5);
-  border-radius: 18px;
+  border-radius: 14px;
   background: #171523;
-  box-shadow: 0 14px 34px rgba(57, 30, 50, .16);
+  box-shadow: 0 8px 20px rgba(57, 30, 50, .12);
 }
 
-.day-three-canvas {
+.day-three-ascii-art {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  margin: 0;
+  overflow: hidden;
+  color: #f2c6d5;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: clamp(4.4px, 1.35vw, 8px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: .02em;
+  text-align: left;
+  white-space: pre;
+  font-variant-ligatures: none;
+  user-select: none;
 }
 
 .day-three-animation-caption {
-  margin: 10px 0 0;
-  color: #a98a94;
-  font-size: 10px;
-  letter-spacing: .5px;
+  margin: 9px 0 0;
+  color: #c8a4b1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: .7px;
 }
 
 .day-three-finish {
@@ -280,24 +181,15 @@
   box-shadow: none;
 }
 
-@keyframes day-three-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes day-three-twinkle {
-  0%, 100% { opacity: .45; transform: scale(.85) rotate(-8deg); }
-  50% { opacity: 1; transform: scale(1.15) rotate(8deg); }
-}
-
 @media (max-width: 420px) {
-  .day-three-gift-stage { height: 235px; }
   .day-three-note > p { font-size: 12px; }
   .day-three-finish-actions { flex-direction: column; }
   .day-three-finish-actions button { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .day-three-gift,
-  .day-three-sparkle { animation: none; }
+  .day-three-button,
+  .day-three-secondary-button {
+    transition: none;
+  }
 }
