@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -251,54 +252,10 @@ export default function DayFourExperience({
           poquito a poquito.
         </p>
 
-        <div className="day-four-progress">
-          <div className="day-four-progress-copy">
-            <span>Tu frasquito</span>
-            <strong>{discoveredIds.length} de 25 razones descubiertas</strong>
-          </div>
-          <div
-            className="day-four-progress-track"
-            role="progressbar"
-            aria-label="Razones descubiertas"
-            aria-valuemin={0}
-            aria-valuemax={25}
-            aria-valuenow={discoveredIds.length}
-          >
-            <motion.span
-              animate={{ width: `${(discoveredIds.length / 25) * 100}%` }}
-              transition={{ type: 'spring', stiffness: 90, damping: 18 }}
-            />
-          </div>
-        </div>
+
       </header>
 
-      <section className="day-four-category-legend" aria-label="Categorías de razones">
-        {DAY_FOUR_CATEGORIES.map((category) => {
-          const count = discoveredReasons.filter(
-            (reason) => reason.categoryId === category.id,
-          ).length
-
-          return (
-            <button
-              type="button"
-              className="day-four-category-pill"
-              key={category.id}
-              style={{
-                backgroundColor: category.color,
-                color: category.ink,
-              }}
-              onClick={() => showCategoryHistory(category.id)}
-              aria-label={`Ver ${category.label}, ${count} de 5 descubiertas`}
-            >
-              <span className="day-four-category-dot" />
-              <span>{category.label}</span>
-              <small>{count}/5</small>
-            </button>
-          )
-        })}
-      </section>
-
-      <section className="day-four-jar-section">
+      <section className="day-four-jar-section day-four-hero-jar-section">
         <AnimatePresence mode="wait">
           {activeView === 'jar' ? (
             <motion.div
@@ -521,6 +478,52 @@ export default function DayFourExperience({
         </AnimatePresence>
       </section>
 
+      <section className="day-four-category-legend" aria-label="Categorías de razones">
+        {DAY_FOUR_CATEGORIES.map((category) => {
+          const count = discoveredReasons.filter(
+            (reason) => reason.categoryId === category.id,
+          ).length
+
+          return (
+            <button
+              type="button"
+              className="day-four-category-pill"
+              key={category.id}
+              style={{
+                backgroundColor: category.color,
+                color: category.ink,
+              }}
+              onClick={() => showCategoryHistory(category.id)}
+              aria-label={`Ver ${category.label}, ${count} de 5 descubiertas`}
+            >
+              <span className="day-four-category-dot" />
+              <span>{category.label}</span>
+              <small>{count}/5</small>
+            </button>
+          )
+        })}
+      </section>
+
+        <div className="day-four-progress">
+          <div className="day-four-progress-copy">
+            <span>Tu frasquito</span>
+            <strong>{discoveredIds.length} de 25 razones descubiertas</strong>
+          </div>
+          <div
+            className="day-four-progress-track"
+            role="progressbar"
+            aria-label="Razones descubiertas"
+            aria-valuemin={0}
+            aria-valuemax={25}
+            aria-valuenow={discoveredIds.length}
+          >
+            <motion.span
+              animate={{ width: `${(discoveredIds.length / 25) * 100}%` }}
+              transition={{ type: 'spring', stiffness: 90, damping: 18 }}
+            />
+          </div>
+        </div>
+
       <nav className="day-four-bottom-nav" aria-label="Navegación del frasquito">
         <button
           type="button"
@@ -562,7 +565,7 @@ export default function DayFourExperience({
       </footer>
 
       <AnimatePresence>
-        {selectedReason && selectedCategory && (
+        {selectedReason && selectedCategory && createPortal((
           <motion.div
             className="day-four-note-backdrop"
             initial={{ opacity: 0 }}
@@ -628,11 +631,11 @@ export default function DayFourExperience({
               <span className="day-four-note-footer">CON TODO MI CARIÑO</span>
             </motion.article>
           </motion.div>
-        )}
+        ), document.body)}
       </AnimatePresence>
 
       <AnimatePresence>
-        {showChristmasLetter && (
+        {showChristmasLetter && createPortal((
           <motion.div
             className="day-four-note-backdrop day-four-letter-backdrop"
             initial={{ opacity: 0 }}
@@ -693,7 +696,7 @@ export default function DayFourExperience({
               </button>
             </motion.article>
           </motion.div>
-        )}
+        ), document.body)}
       </AnimatePresence>
     </main>
   )
