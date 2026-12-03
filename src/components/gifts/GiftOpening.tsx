@@ -5,6 +5,7 @@ import { ArrowLeft, Heart, Sparkles } from 'lucide-react'
 import type { PublicAdventDay } from '../../types/advent'
 import DayOneExperience from './DayOneExperience'
 import DayTwoCouponsExperience from './DayTwoCouponsExperience'
+import DayThreeExperience from './DayThreeExperience'
 import type {
   AnalyticsMetadata,
   GiftKey,
@@ -101,6 +102,8 @@ export default function GiftOpening({
                   onTrack={onTrack}
                   previewMode={previewMode}
                 />
+              ) : day.id === 3 ? (
+                <DayThreeExperience onClose={handleClose} onTrack={onTrack} />
               ) : (
                 <>
                   <motion.div
