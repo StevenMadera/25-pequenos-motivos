@@ -33,7 +33,6 @@ const sceneCopy: Record<Scene, [string, string]> = {
   8: ['', ''],
 }
 const ROPE_COUNT = 160
-const MAX_PARTICLES = 96
 
 export default function DayFiveExperience() {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -41,7 +40,9 @@ export default function DayFiveExperience() {
   const rope = useRef<RopePoint[]>([])
   const drag = useRef({ active: false, moved: false, x: 0, y: 0, startX: 0, startY: 0, index: 80 })
   const sceneElapsed = useRef(0)
-  const lastInteraction = useRef(0)
+  const lastKnotAt = useRef(0)
+  const knotStartedAt = useRef([0, 0, 0])
+  const letterScroll = useRef<HTMLDivElement>(null)
   const touchStartX = useRef(0)
   const [scene, setScene] = useState<Scene>(1)
   const [sceneTwoLine, setSceneTwoLine] = useState(false)
@@ -55,7 +56,6 @@ export default function DayFiveExperience() {
 
   const go = useCallback((next: Scene) => {
     sceneElapsed.current = 0
-    if (next === 6) lastInteraction.current = performance.now()
     if (next === 2) setSceneTwoLine(false)
     setScene(next)
   }, [])
@@ -64,6 +64,8 @@ export default function DayFiveExperience() {
     drag.current.active = false
     drag.current.moved = false
     setKnots([false, false, false])
+    knotStartedAt.current = [0, 0, 0]
+    lastKnotAt.current = 0
     setPhoto(0)
     setRevealed(0)
     setScrollY(0)
@@ -354,10 +356,30 @@ export default function DayFiveExperience() {
           ctx.bezierCurveTo(width * .3, y - 7, width * .7, y + 7, width * .975, y)
         })
         for (let i = 0; i < 3; i++) {
-          if (!knots[i]) drawTrefoil(width * (.25 + i * .25), y, time, knots.filter(Boolean).length === 0 || knots.filter(Boolean).length === i)
+          const untieStart = knotStartedAt.current[i]
+          const untieProgress = untieStart ? Math.min((now - untieStart) / 700, 1) : 0
+          if (!knots[i] || untieProgress < 1) {
+            ctx.save()
+            const knotScale = 1 - untieProgress * .82
+            ctx.translate(width * (.25 + i * .25), y)
+            ctx.scale(knotScale, knotScale)
+            ctx.translate(-width * (.25 + i * .25), -y)
+            drawTrefoil(width * (.25 + i * .25), y, time, i === knots.findIndex((value) => !value))
+            ctx.restore()
+          }
+          if (untieStart && untieProgress < 1 && !reduced) {
+            for (let spark = 0; spark < 8; spark++) {
+              const angle = spark * Math.PI / 4 + untieProgress * 2
+              const radius = 12 + untieProgress * 25
+              ctx.beginPath()
+              ctx.arc(width * (.25 + i * .25) + Math.cos(angle) * radius, y + Math.sin(angle) * radius, 1.1, 0, Math.PI * 2)
+              ctx.fillStyle = 'rgba(255,139,170,' + (1 - untieProgress) + ')'
+              ctx.fill()
+            }
+          }
         }
         if (knots.every(Boolean)) {
-          if (elapsed > 1) go(4)
+          if (lastKnotAt.current && now - lastKnotAt.current > 1000) go(4)
         }
       } else if (scene === 4) {
         const text = RECIPIENT
@@ -467,15 +489,16 @@ export default function DayFiveExperience() {
     } else if (scene === 3) {
       const rectX = x / rect.width
       const index = Math.round((rectX - .25) / .25)
-      if (index >= 0 && index <= 2 && !knots[index] && Math.abs(rectX - (.25 + index * .25)) < .13) {
+      const nextKnot = knots.findIndex((value) => !value)
+      if (index === nextKnot && index >= 0 && index <= 2 && Math.abs(rectX - (.25 + index * .25)) < .13) {
+        knotStartedAt.current[index] = performance.now()
         const next = [...knots]
         next[index] = true
         setKnots(next)
-        if (next.every(Boolean)) window.setTimeout(() => go(4), 1050)
+        if (next.every(Boolean)) lastKnotAt.current = performance.now()
       }
     } else if (scene === 6) {
       drag.current = { active: true, moved: false, x, y, startX: x, startY: y, index: 80 }
-      lastInteraction.current = performance.now()
       event.currentTarget.setPointerCapture(event.pointerId)
     }
   }
@@ -525,11 +548,11 @@ export default function DayFiveExperience() {
         <AnimatePresence mode="wait">
           {sceneCopy[scene][0] && <motion.h1 className="day-five-scene-title" key={scene === 2 && sceneTwoLine ? 'never-breaks' : sceneCopy[scene][0]} initial={{ opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .6 }}>{scene === 2 && sceneTwoLine ? 'Nunca se rompe.' : sceneCopy[scene][0]}</motion.h1>}
         </AnimatePresence>
-        <canvas ref={canvas} className={'day-five-canvas ' + ([1, 3, 6].includes(scene) ? 'is-interactive' : '')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} aria-label="Hilo rojo interactivo" />
+        <canvas ref={canvas} className={'day-five-canvas ' + ([1, 3, 6].includes(scene) ? 'is-interactive' : '')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClick={() => { if (scene === 6) go(7) }} aria-label="Hilo rojo interactivo" />
         {sceneCopy[scene][1] && <p className="day-five-instruction">{sceneCopy[scene][1]}</p>}
       </>}
       {scene === 8 && <motion.section className="day-five-letter-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <div className="day-five-letter-scroll" onScroll={(event) => {
+        <div ref={letterScroll} className="day-five-letter-scroll" onScroll={(event) => {
           const target = event.currentTarget
           setShowHint(target.scrollHeight - target.scrollTop - target.clientHeight > 20)
           setScrollY(target.scrollTop)
