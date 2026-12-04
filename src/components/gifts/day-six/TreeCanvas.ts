@@ -358,7 +358,7 @@ export class TreeCanvas {
       this.finalReadySent = true
       this.scene = 5
       this.onScene(5, this.progress)
-      this.onFinalReady()
+      this.onFinalReady('FINAL_READY')
     }
   }
 
@@ -453,7 +453,7 @@ export class TreeCanvas {
         this.finalReadySent = true
         this.scene = 5
         this.onScene(5, this.progress)
-        this.onFinalReady()
+        this.onFinalReady('FINAL_READY')
       }
       if (this.scene === 2 && this.progress >= TREE_START_PROGRESS) {
         this.scene = 3
