@@ -8,7 +8,7 @@ type ThresholdChange = (memoryId: string, index: number, progress: number) => vo
 type MemorySelect = (memoryId: string, index: number) => void
 export type TreeEvent = 'FINAL_READY'
 type FinalReady = (event: TreeEvent) => void
-type MemoryLeafState = 'oculta' | 'brotando' | 'viva' | 'desprendida' | 'caida' | 'desvanecida'
+type MemoryLeafState = 'oculta' | 'brotando' | 'viva' | 'desprendida' | 'caída' | 'desvanecida'
 interface MemoryLeaf { memoryId: string; index: number; branchIndex: number; state: MemoryLeafState; bornAt: number; phase: number; read: boolean; detachedAt?: number }
 
 interface Branch {
@@ -335,7 +335,7 @@ export class TreeCanvas {
     const centerX = this.width * 0.5
     const baseY = this.height * 0.81
     for (const leaf of this.memoryLeaves) {
-      if (leaf.state === 'oculta' || leaf.state === 'desprendida' || leaf.state === 'caida' || leaf.state === 'desvanecida') continue
+      if (leaf.state === 'oculta' || leaf.state === 'desprendida' || leaf.state === 'caída' || leaf.state === 'desvanecida') continue
       const branch = this.branches[leaf.branchIndex]
       if (!branch) continue
       const sway = Math.sin(this.elapsed * 0.65 + branch.seed) * (branch.profundidad / 7) * this.width * 0.025
@@ -711,7 +711,7 @@ export class TreeCanvas {
     const centerX = w * 0.5
     const baseY = h * 0.81
     this.memoryLeaves.forEach((leaf) => {
-      if (leaf.state === 'oculta' || leaf.state === 'caida' || leaf.state === 'desvanecida') return
+      if (leaf.state === 'oculta' || leaf.state === 'caída' || leaf.state === 'desvanecida') return
       const branch = this.branches[leaf.branchIndex]
       if (!branch) return
       const sway = Math.sin(this.elapsed * 0.65 + branch.seed) * (branch.profundidad / 7) * w * 0.025
