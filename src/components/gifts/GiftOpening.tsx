@@ -49,6 +49,8 @@ export default function GiftOpening({
     onClose()
   }
 
+  if (day?.id === 6) return <DaySixExperience onClose={handleClose} />
+
   return (
     <AnimatePresence>
       {day && (
