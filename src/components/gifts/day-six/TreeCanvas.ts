@@ -166,7 +166,7 @@ export class TreeCanvas {
           grow(x1, y1, finalAngle + (random() - 0.5) * 0.35, nextLength * 0.86, nextWidth * 0.9, depth + 1)
         }
       } else {
-        const count = 2 + Math.floor(random() * 3)
+        const count = 1 + Math.floor(random() * 2)
         for (let i = 0; i < count; i += 1) {
           this.leaves.push({
             x: x1 + (random() - 0.5) * 0.045,
@@ -554,7 +554,7 @@ export class TreeCanvas {
       ctx.rotate(leaf.angle + (this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.3 + leaf.phase) * 0.12))
       ctx.scale(scale / 10, scale / 10)
       ctx.shadowColor = 'rgba(255,229,176,.35)'
-      ctx.shadowBlur = 5
+      ctx.shadowBlur = 3
       ctx.fillStyle = LEAF_COLORS[leaf.color]
       ctx.beginPath()
       ctx.moveTo(0, 0)
