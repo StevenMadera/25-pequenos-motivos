@@ -6,6 +6,7 @@ type SceneChange = (scene: Scene, progress: number) => void
 type ProgressChange = (progress: number) => void
 type ThresholdChange = (memoryId: string, index: number, progress: number) => void
 type MemorySelect = (memoryId: string, index: number) => void
+type FinalReady = () => void
 type MemoryLeafState = 'oculta' | 'brotando' | 'viva' | 'desprendida' | 'caida' | 'desvanecida'
 interface MemoryLeaf { memoryId: string; index: number; branchIndex: number; state: MemoryLeafState; bornAt: number; phase: number; read: boolean }
 
@@ -102,7 +103,7 @@ export class TreeCanvas {
 
   constructor(
     canvas: HTMLCanvasElement,
-    callbacks: { onScene: SceneChange; onProgress: ProgressChange; onThreshold: ThresholdChange; onMemorySelect: MemorySelect; initialProgress?: number; readMemoryIds?: string[] },
+    callbacks: { onScene: SceneChange; onProgress: ProgressChange; onThreshold: ThresholdChange; onMemorySelect: MemorySelect; onFinalReady: FinalReady; initialProgress?: number; readMemoryIds?: string[] },
   ) {
     const ctx = canvas.getContext('2d', { alpha: false })
     const layer = document.createElement('canvas')
