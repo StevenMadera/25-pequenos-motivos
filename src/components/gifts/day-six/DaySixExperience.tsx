@@ -262,7 +262,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     : scene === 2
       ? config.frases.regar
       : scene === 5
-        ? config.frases.final
+        ? config.frases.casi
         : readMemoryIds.length >= config.recuerdos.length - 1
           ? config.frases.casi
           : scene >= 4
