@@ -92,7 +92,7 @@ export default function GiftCollection({
             day?.state === 'available' ||
             (previewDayTwo && design.id === 2) ||
             (previewDayFour && design.id === 4) ||
-            (previewDayFive && design.id === 5)
+            (previewDayFive && design.id === 5) ||\n            (previewDaySix && design.id === 6)
 
           // El día 1 conserva su experiencia especial de broma.
           const isTrapDay =
