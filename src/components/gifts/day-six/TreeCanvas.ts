@@ -364,12 +364,16 @@ export class TreeCanvas {
 
   private spawnMemoryLeaf(memoryId: string, index: number) {
     if (this.memoryLeaves.some((leaf) => leaf.memoryId === memoryId)) return
+    const usedBranches = new Set(this.memoryLeaves.map((leaf) => leaf.branchIndex))
     const terminals = this.branches.map((branch, branchIndex) => ({ branch, branchIndex }))
-      .filter(({ branch }) => branch.profundidad === clamp(Math.floor(this.growth * 7) + 1, 1, 7))
+      .filter(({ branch, branchIndex }) =>
+        branch.profundidad === clamp(Math.floor(this.growth * 7) + 1, 1, 7) &&
+        !usedBranches.has(branchIndex),
+      )
       .sort((a, b) => a.branch.x1 - b.branch.x1)
     if (!terminals.length) return
     const slot = Math.round(((index + 0.5) / Math.max(1, config.recuerdos.length)) * (terminals.length - 1))
-    const selected = terminals[slot]
+    const selected = terminals[clamp(slot, 0, terminals.length - 1)]
     this.memoryLeaves.push({ memoryId, index, branchIndex: selected.branchIndex, state: 'brotando', bornAt: this.elapsed, phase: this.seedRandom() * TAU, read: this.readMemoryIds.has(memoryId) })
     this.emit(this.width * 0.5 + selected.branch.x1 * this.width, this.height * 0.81 - (0.81 - selected.branch.y1) * this.height, 18, 1)
     this.scene = 4
