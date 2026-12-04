@@ -1,0 +1,169 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@1,500;1,600&family=Pinyon+Script&display=swap');
+
+.day-six-experience {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f5e9e0;
+  background: #0b1026;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  overscroll-behavior: none;
+}
+.day-six-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.day-six-top-controls {
+  position: absolute;
+  z-index: 4;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.day-six-icon-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  color: rgba(255,244,231,.9);
+  border: 1px solid rgba(245,233,224,.34);
+  border-radius: 50%;
+  background: rgba(14,18,39,.24);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.day-six-icon-button:hover { background: rgba(255,255,255,.12); border-color: rgba(245,233,224,.65); }
+.day-six-icon-button:active { transform: scale(.94); }
+.day-six-close { margin-left: auto; }
+.day-six-heading {
+  position: absolute;
+  z-index: 3;
+  top: 7.5%;
+  left: 8%;
+  width: 84%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+.day-six-heading p {
+  max-width: 680px;
+  margin: 0;
+  color: #f5e9e0;
+  font: italic clamp(22px, 3.4vw, 34px)/1.28 'Playfair Display', Georgia, serif;
+  text-shadow: 0 2px 20px rgba(0,0,0,.22);
+  animation: day-six-phrase-in .6s ease both;
+}
+@keyframes day-six-phrase-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.day-six-instruction {
+  position: absolute;
+  z-index: 3;
+  bottom: max(6.5%, env(safe-area-inset-bottom));
+  left: 6%;
+  width: 88%;
+  margin: 0;
+  color: #d9bfa0;
+  text-align: center;
+  letter-spacing: .25em;
+  font: 500 11px/1.5 'Jost', sans-serif;
+  text-shadow: 0 2px 12px rgba(0,0,0,.3);
+  animation: day-six-phrase-in .6s ease both;
+  pointer-events: none;
+}
+.day-six-progress {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(12%, calc(env(safe-area-inset-bottom) + 46px));
+  width: min(190px, 40vw);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(245,233,224,.2);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.day-six-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #e6c69c;
+  box-shadow: 0 0 9px rgba(255,216,160,.7);
+  transition: width .12s linear;
+}
+.day-six-hint {
+  position: absolute;
+  z-index: 3;
+  top: 68%;
+  left: 50%;
+  width: max-content;
+  max-width: 90%;
+  padding: 9px 16px;
+  color: #f5e9e0;
+  border: 1px solid rgba(245,233,224,.25);
+  border-radius: 40px;
+  background: rgba(16,22,42,.24);
+  font: 11px 'Jost', sans-serif;
+  letter-spacing: .12em;
+  transform: translateX(-50%);
+  animation: day-six-hint 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes day-six-hint { 0%,100% { opacity: .35; } 50% { opacity: .9; } }
+.day-six-paused {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  padding: 10px 18px;
+  color: #f5e9e0;
+  border: 1px solid rgba(245,233,224,.25);
+  border-radius: 30px;
+  background: rgba(11,16,38,.52);
+  font: 10px 'Jost', sans-serif;
+  letter-spacing: .3em;
+  transform: translate(-50%, -50%);
+}
+.day-six-scene-index {
+  position: absolute;
+  z-index: 3;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(15px, env(safe-area-inset-bottom));
+  color: rgba(245,233,224,.42);
+  font: 9px 'Jost', sans-serif;
+  letter-spacing: .18em;
+  pointer-events: none;
+}
+@media (max-width: 520px) {
+  .day-six-heading { top: 9.5%; }
+  .day-six-heading p { font-size: clamp(22px, 6vw, 28px); }
+  .day-six-instruction { bottom: max(7%, env(safe-area-inset-bottom)); font-size: 10px; letter-spacing: .2em; }
+  .day-six-progress { bottom: max(13%, calc(env(safe-area-inset-bottom) + 42px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-six-heading p, .day-six-instruction { animation: none; }
+  .day-six-hint { animation: none; opacity: .7; }
+  .day-six-icon-button { transition: none; }
+}
