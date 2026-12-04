@@ -66,6 +66,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const closeCardRef = useRef<HTMLButtonElement>(null)
   const memoryOpenTimerRef = useRef<number | null>(null)
+  const memoryCloseTimerRef = useRef<number | null>(null)
   const [scene, setScene] = useState<Scene>(storedRef.current.wateringProgress >= 0.15 ? 3 : storedRef.current.wateringProgress >= 0.035 ? 2 : 1)
   const [progress, setProgress] = useState(storedRef.current.wateringProgress)
   const [readMemoryIds, setReadMemoryIds] = useState<string[]>(storedRef.current.readMemoryIds)
@@ -76,9 +77,13 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const [holding, setHolding] = useState(false)
   const [phraseKey, setPhraseKey] = useState(0)
   const [activeMemory, setActiveMemory] = useState<TreeMemory | null>(null)
+  const [closingMemory, setClosingMemory] = useState(false)
   const [finalMessage, setFinalMessage] = useState(false)
 
-  useEffect(() => () => { if (memoryOpenTimerRef.current !== null) window.clearTimeout(memoryOpenTimerRef.current) }, [])
+  useEffect(() => () => {
+    if (memoryOpenTimerRef.current !== null) window.clearTimeout(memoryOpenTimerRef.current)
+    if (memoryCloseTimerRef.current !== null) window.clearTimeout(memoryCloseTimerRef.current)
+  }, [])
 
   const handleThreshold = useCallback((memoryId: string, index: number, threshold: number) => {
     console.info('[Árbol de recuerdos] Brota una hoja-recuerdo', {
@@ -160,12 +165,17 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   }, [scene, paused, interactionKey, holding, activeMemory])
 
   const closeMemory = useCallback(() => {
-    if (!activeMemory) return
-    engineRef.current?.markMemoryRead(activeMemory.id)
-    setReadMemoryIds((current) => current.includes(activeMemory.id) ? current : [...current, activeMemory.id])
-    setActiveMemory(null)
-    window.requestAnimationFrame(() => canvasRef.current?.focus())
-  }, [activeMemory])
+    if (!activeMemory || closingMemory) return
+    setClosingMemory(true)
+    memoryCloseTimerRef.current = window.setTimeout(() => {
+      engineRef.current?.markMemoryRead(activeMemory.id)
+      setReadMemoryIds((current) => current.includes(activeMemory.id) ? current : [...current, activeMemory.id])
+      setActiveMemory(null)
+      setClosingMemory(false)
+      memoryCloseTimerRef.current = null
+      window.requestAnimationFrame(() => canvasRef.current?.focus())
+    }, 650)
+  }, [activeMemory, closingMemory])
 
   useEffect(() => {
     if (!activeMemory) return
@@ -326,10 +336,10 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
       )}
 
       {activeMemory && (
-        <div className="day-six-memory-backdrop" onClick={closeMemory}>
+        <div className={`day-six-memory-backdrop ${closingMemory ? "is-closing" : ""}`} onClick={closeMemory}>
           <div
             ref={cardRef}
-            className="day-six-memory-card"
+            className={`day-six-memory-card ${closingMemory ? "is-closing" : ""}`}
             role="dialog"
             aria-modal="true"
             aria-label={`Recuerdo: ${activeMemory.titulo}`}
