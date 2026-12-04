@@ -334,8 +334,12 @@ export class TreeCanvas {
       const branch = this.branches[leaf.branchIndex]
       if (!branch) continue
       const sway = Math.sin(this.elapsed * 0.65 + branch.seed) * (branch.profundidad / 7) * this.width * 0.025
-      const lx = centerX + branch.x1 * this.width + sway
-      const ly = baseY - (0.81 - branch.y1) * this.height
+      const branchT = easeOut((clamp(this.growth + this.growthBonus, 0, 1) - branch.profundidad * 0.105 + 0.06) / 0.23)
+      if (branchT <= 0) continue
+      const branchX = lerp(branch.x0, branch.x1, branchT)
+      const branchY = lerp(branch.y0, branch.y1, branchT)
+      const lx = centerX + branchX * this.width + sway
+      const ly = baseY - (0.81 - branchY) * this.height
       const distance = Math.hypot(x - lx, y - ly)
       if (distance <= 28 && distance < nearest) { winner = leaf; nearest = distance }
     }
@@ -361,7 +365,7 @@ export class TreeCanvas {
   private spawnMemoryLeaf(memoryId: string, index: number) {
     if (this.memoryLeaves.some((leaf) => leaf.memoryId === memoryId)) return
     const terminals = this.branches.map((branch, branchIndex) => ({ branch, branchIndex }))
-      .filter(({ branch }) => branch.profundidad === 7)
+      .filter(({ branch }) => branch.profundidad === clamp(Math.floor(this.growth * 7) + 1, 1, 7))
       .sort((a, b) => a.branch.x1 - b.branch.x1)
     if (!terminals.length) return
     const slot = Math.round(((index + 0.5) / Math.max(1, config.recuerdos.length)) * (terminals.length - 1))
@@ -686,8 +690,12 @@ export class TreeCanvas {
       if (!branch) return
       const sway = Math.sin(this.elapsed * 0.65 + branch.seed) * (branch.profundidad / 7) * w * 0.025
       const own = this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.6 + leaf.phase) * 2.5
-      let x = centerX + branch.x1 * w + sway + own
-      let y = baseY - (0.81 - branch.y1) * h + Math.cos(this.elapsed * 1.2 + leaf.phase) * 2
+      const branchT = easeOut((clamp(this.growth + this.growthBonus, 0, 1) - branch.profundidad * 0.105 + 0.06) / 0.23)
+      if (branchT <= 0) return
+      const branchX = lerp(branch.x0, branch.x1, branchT)
+      const branchY = lerp(branch.y0, branch.y1, branchT)
+      let x = centerX + branchX * w + sway + own
+      let y = baseY - (0.81 - branchY) * h + Math.cos(this.elapsed * 1.2 + leaf.phase) * 2
       let detachedAlpha = 1
       if (leaf.state === 'desprendida') {
         const travel = clamp((this.elapsed - (leaf.detachedAt ?? this.elapsed)) / 0.7, 0, 1)
