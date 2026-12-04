@@ -342,3 +342,9 @@
   .day-six-memory-paper h2, .day-six-memory-paper time, .day-six-memory-copy,
   .day-six-final-ready { animation-duration: .01ms; animation-iteration-count: 1; }
 }
+
+.day-six-memory-copy span {
+  display: block;
+  opacity: 0;
+  animation: day-six-line-in .62s ease both;
+}
