@@ -8,7 +8,7 @@ type ThresholdChange = (memoryId: string, index: number, progress: number) => vo
 type MemorySelect = (memoryId: string, index: number) => void
 type FinalReady = () => void
 type MemoryLeafState = 'oculta' | 'brotando' | 'viva' | 'desprendida' | 'caida' | 'desvanecida'
-interface MemoryLeaf { memoryId: string; index: number; branchIndex: number; state: MemoryLeafState; bornAt: number; phase: number; read: boolean }
+interface MemoryLeaf { memoryId: string; index: number; branchIndex: number; state: MemoryLeafState; bornAt: number; phase: number; read: boolean; detachedAt?: number }
 
 interface Branch {
   x0: number
@@ -307,6 +307,7 @@ export class TreeCanvas {
     const hit = this.findMemoryLeaf(x, y)
     if (hit) {
       hit.state = 'desprendida'
+      hit.detachedAt = this.elapsed
       this.onMemorySelect(hit.memoryId, hit.index)
       return
     }
@@ -646,6 +647,7 @@ export class TreeCanvas {
       const y = baseY - (0.81 - leaf.y) * h
       const scale = bounce * leaf.scale * Math.min(w, h) * 0.028
       ctx.save()
+      ctx.globalAlpha = detachedAlpha
       ctx.translate(x, y)
       ctx.rotate(leaf.angle + (this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.3 + leaf.phase) * 0.12))
       ctx.scale(scale / 10, scale / 10)
@@ -673,13 +675,26 @@ export class TreeCanvas {
     const centerX = w * 0.5
     const baseY = h * 0.81
     this.memoryLeaves.forEach((leaf) => {
-      if (leaf.state === 'oculta' || leaf.state === 'desprendida' || leaf.state === 'caida' || leaf.state === 'desvanecida') return
+      if (leaf.state === 'oculta' || leaf.state === 'caida' || leaf.state === 'desvanecida') return
       const branch = this.branches[leaf.branchIndex]
       if (!branch) return
       const sway = Math.sin(this.elapsed * 0.65 + branch.seed) * (branch.profundidad / 7) * w * 0.025
       const own = this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.6 + leaf.phase) * 2.5
-      const x = centerX + branch.x1 * w + sway + own
-      const y = baseY - (0.81 - branch.y1) * h + Math.cos(this.elapsed * 1.2 + leaf.phase) * 2
+      let x = centerX + branch.x1 * w + sway + own
+      let y = baseY - (0.81 - branch.y1) * h + Math.cos(this.elapsed * 1.2 + leaf.phase) * 2
+      let detachedAlpha = 1
+      if (leaf.state === 'desprendida') {
+        const travel = clamp((this.elapsed - (leaf.detachedAt ?? this.elapsed)) / 0.7, 0, 1)
+        const startX = x
+        const startY = y
+        const controlX = lerp(startX, centerX, 0.52) + (startX - centerX) * 0.08
+        const controlY = lerp(startY, h * 0.49, 0.5) - 34
+        const inverse = 1 - travel
+        x = inverse * inverse * startX + 2 * inverse * travel * controlX + travel * travel * centerX
+        y = inverse * inverse * startY + 2 * inverse * travel * controlY + travel * travel * h * 0.49
+        detachedAlpha = 1 - travel
+        if (travel >= 1) leaf.state = 'caida'
+      }
       const born = clamp((this.elapsed - leaf.bornAt) / 0.62, 0, 1)
       const pop = this.reducedMotion ? 1 : Math.sin(Math.min(1, born) * Math.PI * 0.5) * (1 + Math.sin(Math.min(1, born) * Math.PI * 3) * 0.13)
       const isLast = this.readMemoryIds.size === config.recuerdos.length - 1 && !leaf.read
