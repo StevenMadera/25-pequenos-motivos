@@ -351,6 +351,23 @@ export class TreeCanvas {
     return winner
   }
 
+  resetProgress() {
+    this.progress = 0
+    this.previousProgress = 0
+    this.growth = 0
+    this.growthBonus = 0
+    this.scene = 1
+    this.held = false
+    this.pressPending = false
+    this.pendingMemoryId = null
+    this.finalReadySent = false
+    this.memoryLeaves.splice(0, this.memoryLeaves.length)
+    this.readMemoryIds.clear()
+    this.onScene(1, 0)
+    this.onProgress(0)
+    this.dirtyLayer = true
+  }
+
   markMemoryRead(memoryId: string) {
     this.readMemoryIds.add(memoryId)
     const leaf = this.memoryLeaves.find((item) => item.memoryId === memoryId)
