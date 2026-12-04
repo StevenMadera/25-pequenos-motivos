@@ -306,6 +306,7 @@ export class TreeCanvas {
   togglePause(paused: boolean) {
     this.paused = paused
     if (paused) {
+      this.held = false
       cancelAnimationFrame(this.raf)
       this.raf = 0
       this.lastTime = 0
