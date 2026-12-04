@@ -280,7 +280,6 @@ export class TreeCanvas {
       return
     }
     this.held = true
-    this.idleSeconds = 0
     if (this.scene === 3) {
       const previous = this.progress
       this.progress = Math.min(TREE_END_PROGRESS, this.progress + 0.0035)
@@ -473,7 +472,7 @@ export class TreeCanvas {
     const baseY = h * 0.81
     if (this.scene === 2) {
       const stemHeight = 24 + this.growth * 58
-      const sway = Math.sin(this.elapsed * 1.7) * 3
+      const sway = this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.7) * 3
       ctx.lineCap = 'round'
       ctx.strokeStyle = '#79a96d'
       ctx.lineWidth = 4
