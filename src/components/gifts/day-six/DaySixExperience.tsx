@@ -171,7 +171,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
       <span className="day-six-brand" aria-hidden="true">Árbol de recuerdos</span>
 
       <div className="day-six-heading" aria-live="polite">
-        <p key={phraseKey}>{phrase}</p>
+        <p key={`${phraseKey}-${phrase}`}>{phrase}</p>
       </div>
 
       {scene === 3 && (
