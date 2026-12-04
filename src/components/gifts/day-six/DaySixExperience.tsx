@@ -1,36 +1,83 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import type { PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Maximize2, Minimize2, Pause, Play, X } from 'lucide-react'
 
-import { config } from './config'
+import { config, type TreeMemory } from './config'
 import { TreeCanvas } from './TreeCanvas'
+import { getGlobalProgress } from './timeline'
+import ProgressRing from './ProgressRing'
 import './DaySixExperience.css'
 
-type Scene = 1 | 2 | 3
+type Scene = 1 | 2 | 3 | 4 | 5
+
+interface StoredTreeProgress {
+  wateringProgress: number
+  readMemoryIds: string[]
+}
 
 interface DaySixExperienceProps {
   onClose: () => void
 }
 
+const STORAGE_KEY = '25-pequenos-motivos:day-six:progress'
+
+function readStoredProgress(): StoredTreeProgress {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return { wateringProgress: 0, readMemoryIds: [] }
+    const parsed = JSON.parse(raw) as Partial<StoredTreeProgress>
+    return {
+      wateringProgress: Math.max(0, Math.min(0.7, Number(parsed.wateringProgress) || 0)),
+      readMemoryIds: Array.isArray(parsed.readMemoryIds)
+        ? parsed.readMemoryIds.filter((id): id is string => typeof id === 'string')
+        : [],
+    }
+  } catch {
+    return { wateringProgress: 0, readMemoryIds: [] }
+  }
+}
+
+export function resetProgress() {
+  try { window.localStorage.removeItem(STORAGE_KEY) } catch { /* La experiencia sigue funcionando sin almacenamiento. */ }
+}
+
 export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
+  const storedRef = useRef<StoredTreeProgress>(readStoredProgress())
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<TreeCanvas | null>(null)
-  const [scene, setScene] = useState<Scene>(1)
-  const [progress, setProgress] = useState(0)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const closeCardRef = useRef<HTMLButtonElement>(null)
+  const [scene, setScene] = useState<Scene>(storedRef.current.wateringProgress >= 0.15 ? 3 : 1)
+  const [progress, setProgress] = useState(storedRef.current.wateringProgress)
+  const [readMemoryIds, setReadMemoryIds] = useState<string[]>(storedRef.current.readMemoryIds)
   const [paused, setPaused] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const [hint, setHint] = useState(false)
   const [interactionKey, setInteractionKey] = useState(0)
   const [holding, setHolding] = useState(false)
   const [phraseKey, setPhraseKey] = useState(0)
+  const [activeMemory, setActiveMemory] = useState<TreeMemory | null>(null)
+  const [finalMessage, setFinalMessage] = useState(false)
 
   const handleThreshold = useCallback((memoryId: string, index: number, threshold: number) => {
-    console.info('[Árbol de recuerdos] Umbral de hoja-recuerdo alcanzado', {
-      memoryId,
-      index,
-      progress: Number(threshold.toFixed(4)),
+    console.info('[Árbol de recuerdos] Brota una hoja-recuerdo', {
+      memoryId, index, progress: Number(threshold.toFixed(4)),
     })
+  }, [])
+
+  const handleMemorySelect = useCallback((memoryId: string) => {
+    const memory = config.recuerdos.find((item) => item.id === memoryId)
+    if (memory) {
+      setHint(false)
+      setActiveMemory(memory)
+    }
+  }, [])
+
+  const handleFinalReady = useCallback(() => {
+    setScene(5)
+    setPhraseKey((current) => current + 1)
+    setFinalMessage(true)
   }, [])
 
   useEffect(() => {
@@ -50,6 +97,10 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
           : current,
       ),
       onThreshold: handleThreshold,
+      onMemorySelect: handleMemorySelect,
+      onFinalReady: handleFinalReady,
+      initialProgress: storedRef.current.wateringProgress,
+      readMemoryIds: storedRef.current.readMemoryIds,
     })
     engineRef.current = engine
 
@@ -64,28 +115,80 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
       engine.destroy()
       engineRef.current = null
     }
-  }, [handleThreshold])
+  }, [handleThreshold, handleMemorySelect, handleFinalReady])
 
   useEffect(() => {
     engineRef.current?.togglePause(paused)
   }, [paused])
 
   useEffect(() => {
-    if (scene < 2 || paused || holding) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        wateringProgress: progress,
+        readMemoryIds,
+      }))
+    } catch {
+      // El guardado es opcional: nunca bloquea el árbol.
+    }
+  }, [progress, readMemoryIds])
+
+  useEffect(() => {
+    if (scene < 2 || paused || holding || activeMemory) return
     const timer = window.setTimeout(() => setHint(true), 6000)
     return () => window.clearTimeout(timer)
-  }, [scene, paused, interactionKey, holding])
+  }, [scene, paused, interactionKey, holding, activeMemory])
+
+  useEffect(() => {
+    if (!activeMemory) return
+    closeCardRef.current?.focus()
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeMemory()
+        return
+      }
+      if (event.key !== 'Tab' || !cardRef.current) return
+      const focusable = Array.from(cardRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      ))
+      if (!focusable.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [activeMemory])
+
+  useEffect(() => {
+    if (!finalMessage) return
+    const timer = window.setTimeout(() => setFinalMessage(false), 4200)
+    return () => window.clearTimeout(timer)
+  }, [finalMessage])
+
+  const closeMemory = useCallback(() => {
+    if (!activeMemory) return
+    engineRef.current?.markMemoryRead(activeMemory.id)
+    setReadMemoryIds((current) => current.includes(activeMemory.id) ? current : [...current, activeMemory.id])
+    setActiveMemory(null)
+  }, [activeMemory])
 
   const handleClose = async () => {
     if (document.fullscreenElement && document.exitFullscreen) {
-      try { await document.exitFullscreen() } catch { /* El cierre del regalo no depende del modo pantalla completa. */ }
+      try { await document.exitFullscreen() } catch { /* El cierre no depende del modo pantalla completa. */ }
     }
     onClose()
   }
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     event.preventDefault()
-    if (paused) return
+    if (paused || activeMemory) return
     setHint(false)
     setInteractionKey((current) => current + 1)
     setHolding(true)
@@ -109,11 +212,8 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
 
   const toggleFullscreen = async () => {
     try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen()
-      } else {
-        await document.exitFullscreen()
-      }
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen()
+      else await document.exitFullscreen()
     } catch {
       setFullscreen(Boolean(document.fullscreenElement))
     }
@@ -129,24 +229,31 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     ? config.frases.intro
     : scene === 2
       ? config.frases.regar
-      : progress >= 0.65
-        ? config.frases.casi
-        : config.frases.crecer
+      : scene === 5
+        ? config.frases.final
+        : readMemoryIds.length >= config.recuerdos.length - 1
+          ? config.frases.casi
+          : scene >= 4
+            ? config.frases.hojas
+            : progress >= 0.65
+              ? config.frases.casi
+              : config.frases.crecer
 
   const instruction = scene === 1
     ? config.instrucciones.sembrar
-    : scene === 2
-      ? config.instrucciones.regar
+    : scene >= 4
+      ? config.instrucciones.hojas
       : config.instrucciones.regar
 
-  const progressPercent = Math.round((progress / 0.7) * 100)
+  const globalProgress = getGlobalProgress(progress, readMemoryIds.length, config.recuerdos.length)
+  const progressPercent = Math.round(globalProgress * 100)
 
   const experience = (
     <main className="day-six-experience" aria-label="Árbol de recuerdos">
       <canvas
         ref={canvasRef}
         className="day-six-canvas"
-        aria-label="Paisaje interactivo. Toca la semilla y mantén presionado para hacer crecer el árbol."
+        aria-label="Paisaje interactivo. Toca la semilla y mantén presionado para hacer crecer el árbol. Toca las hojas doradas para abrir recuerdos."
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
@@ -174,19 +281,55 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
         <p key={`${phraseKey}-${phrase}`}>{phrase}</p>
       </div>
 
-      {scene === 3 && (
-        <div className="day-six-progress" aria-label={`Árbol al ${progressPercent} por ciento`}>
-          <span style={{ width: `${progressPercent}%` }} />
-        </div>
-      )}
+      <ProgressRing read={readMemoryIds.length} total={config.recuerdos.length} progress={globalProgress} />
 
-      {hint && scene >= 2 && !paused && (
-        <div className="day-six-hint" aria-hidden="true">✧ Mantén presionado para seguir ✧</div>
+      <div className="day-six-progress-label" aria-live="polite">
+        {progressPercent}% · {readMemoryIds.length} de {config.recuerdos.length} recuerdos
+      </div>
+
+      {hint && scene >= 2 && !paused && !activeMemory && (
+        <div className="day-six-hint" aria-hidden="true">✧ Mantén presionado para seguir · toca las hojas doradas ✧</div>
       )}
 
       <p className="day-six-instruction" key={scene}>{instruction}</p>
       {paused && <div className="day-six-paused">EN PAUSA</div>}
-      <span className="day-six-scene-index" aria-hidden="true">DÍA 06 · {String(scene).padStart(2, '0')}/03</span>
+      <span className="day-six-scene-index" aria-hidden="true">DÍA 06 · {String(scene).padStart(2, '0')}/05</span>
+
+      {finalMessage && (
+        <div className="day-six-final-ready" role="status">
+          <span>✧</span>
+          <p>{config.frases.final}</p>
+        </div>
+      )}
+
+      {activeMemory && (
+        <div className="day-six-memory-backdrop" onClick={closeMemory}>
+          <div
+            ref={cardRef}
+            className="day-six-memory-card"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Recuerdo: ${activeMemory.titulo}`}
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button ref={closeCardRef} type="button" className="day-six-memory-close" onClick={closeMemory} aria-label="Cerrar recuerdo">
+              <X size={17} />
+            </button>
+            <div className="day-six-memory-paper">
+              {activeMemory.foto && (
+                <figure className="day-six-memory-photo">
+                  <img src={activeMemory.foto} alt={`Fotografía del recuerdo: ${activeMemory.titulo}`} />
+                </figure>
+              )}
+              <h2>{activeMemory.titulo}</h2>
+              <time>{activeMemory.fecha}</time>
+              <p className="day-six-memory-copy">{activeMemory.texto}</p>
+              <span className="day-six-memory-ornament" aria-hidden="true">✧</span>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 
