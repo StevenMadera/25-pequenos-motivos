@@ -79,7 +79,6 @@ export class TreeCanvas {
   private held = false
   private pointerX = 0.5
   private pointerY = 0.5
-  private idleSeconds = 0
   private elapsed = 0
   private lastTime = 0
   private paused = false
@@ -266,7 +265,6 @@ export class TreeCanvas {
   pointerDown(x: number, y: number) {
     this.pointerX = x / this.width
     this.pointerY = y / this.height
-    this.idleSeconds = 0
     if (this.scene === 1) {
       const dx = this.pointerX - 0.5
       const dy = this.pointerY - 0.805
@@ -334,7 +332,6 @@ export class TreeCanvas {
     const dt = this.lastTime ? Math.min((time - this.lastTime) / 1000, 0.033) : 0.016
     this.lastTime = time
     this.elapsed += dt
-    this.idleSeconds += dt
     this.seedGlow = Math.max(0, this.seedGlow - dt * 0.4)
 
     if (this.held && this.scene >= 2) {
