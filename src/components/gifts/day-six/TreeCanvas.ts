@@ -373,7 +373,7 @@ export class TreeCanvas {
     const starAlpha = 1 - clamp(this.progress / 0.38, 0, 1)
     for (let i = 0; i < this.stars.length; i += 1) {
       const star = this.stars[i]
-      const twinkle = 0.45 + Math.sin(this.elapsed * star.speed + star.phase) * 0.3
+      const twinkle = this.reducedMotion ? 0.7 : 0.45 + Math.sin(this.elapsed * star.speed + star.phase) * 0.3
       ctx.globalAlpha = starAlpha * twinkle
       ctx.fillStyle = '#f5e9e0'
       ctx.beginPath()
@@ -385,9 +385,9 @@ export class TreeCanvas {
     const fireflyCount = Math.min(this.fireflies.length, 5 + Math.floor(this.progress * 22))
     for (let i = 0; i < fireflyCount; i += 1) {
       const fly = this.fireflies[i]
-      const x = (fly.x + Math.sin(this.elapsed * fly.speed + fly.phase) * 0.018) * w
-      const y = (fly.y + Math.cos(this.elapsed * fly.speed * 0.8 + fly.phase) * 0.025) * h
-      const alpha = 0.35 + (Math.sin(this.elapsed * 2 + fly.phase) + 1) * 0.3
+      const x = (fly.x + (this.reducedMotion ? 0 : Math.sin(this.elapsed * fly.speed + fly.phase) * 0.018)) * w
+      const y = (fly.y + (this.reducedMotion ? 0 : Math.cos(this.elapsed * fly.speed * 0.8 + fly.phase) * 0.025)) * h
+      const alpha = this.reducedMotion ? 0.55 : 0.35 + (Math.sin(this.elapsed * 2 + fly.phase) + 1) * 0.3
       ctx.globalAlpha = alpha
       ctx.shadowColor = '#ffd88a'
       ctx.shadowBlur = 13
@@ -421,7 +421,7 @@ export class TreeCanvas {
     for (let i = 0; i < this.grass.length; i += 1) {
       const blade = this.grass[i]
       const x = blade.x * w
-      const sway = Math.sin(this.elapsed * 1.1 + blade.phase) * (2 + blade.height * 0.12)
+      const sway = this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.1 + blade.phase) * (2 + blade.height * 0.12)
       ctx.strokeStyle = i % 3 === 0 ? 'rgba(143,173,112,.48)' : 'rgba(108,145,103,.42)'
       ctx.lineWidth = 1
       ctx.beginPath()
@@ -461,8 +461,8 @@ export class TreeCanvas {
     ctx.stroke()
     ctx.restore()
     for (let i = 0; i < 5; i += 1) {
-      const angle = this.elapsed * 0.7 + (i / 5) * TAU
-      ctx.globalAlpha = 0.55 + Math.sin(this.elapsed * 2 + i) * 0.25
+      const angle = (this.reducedMotion ? 0 : this.elapsed * 0.7) + (i / 5) * TAU
+      ctx.globalAlpha = this.reducedMotion ? 0.65 : 0.55 + Math.sin(this.elapsed * 2 + i) * 0.25
       ctx.fillStyle = '#ffe2a4'
       ctx.beginPath()
       ctx.arc(x + Math.cos(angle) * 25, y + Math.sin(angle) * 15, 1.5, 0, TAU)
@@ -511,7 +511,7 @@ export class TreeCanvas {
       const endX = lerp(branch.x0, branch.x1, local)
       const endY = lerp(branch.y0, branch.y1, local)
       const sway = wind * (branch.depth / 7) * w
-      const controlX = (branch.x0 + endX) * 0.5 + sway + Math.sin(this.elapsed + branch.seed) * branch.depth * 0.35
+      const controlX = (branch.x0 + endX) * 0.5 * w + sway + (this.reducedMotion ? 0 : Math.sin(this.elapsed + branch.seed) * branch.depth * 0.35)
       const controlY = (branch.y0 + endY) * 0.5
       const x0 = centerX + branch.x0 * w
       const y0 = baseY - (0.81 - branch.y0) * h
