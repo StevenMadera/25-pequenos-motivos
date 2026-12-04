@@ -138,6 +138,12 @@ export class TreeCanvas {
     if (this.progress >= TREE_START_PROGRESS) {
       getCrossedMemoryThresholds(0, this.progress).forEach((threshold) => this.spawnMemoryLeaf(threshold.memoryId, threshold.index))
     }
+    if (this.readMemoryIds.size >= config.recuerdos.length && this.progress >= TREE_END_PROGRESS) {
+      this.finalReadySent = true
+      this.scene = 5
+      this.onScene(5, this.progress)
+      this.onFinalReady()
+    }
     this.resize()
     this.start()
   }
