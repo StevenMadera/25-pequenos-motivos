@@ -47,3 +47,51 @@ button:focus-visible {
   background: #efd0d9;
   color: #603e4b;
 }
+
+
+.admin-day-four-reasons-editor {
+  display: grid;
+  gap: 18px;
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #eadbd3;
+  border-radius: 14px;
+  background: #fffaf7;
+}
+
+.admin-day-four-reasons-editor > .admin-panel-heading {
+  margin-bottom: 0;
+}
+
+.admin-day-four-category {
+  display: grid;
+  gap: 12px;
+  padding-top: 15px;
+  border-top: 1px solid #eee2dc;
+}
+
+.admin-day-four-category h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #684f54;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.admin-day-four-category h4 > span {
+  width: 13px;
+  height: 13px;
+  border: 1px solid rgba(90, 70, 65, .12);
+  border-radius: 50%;
+}
+
+.admin-day-four-category h4 small {
+  margin-left: auto;
+  color: #a58e88;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+}

@@ -60,9 +60,18 @@ interface AnalyticsPayload {
   metadata?: AnalyticsMetadata
 }
 
+export function isAnalyticsDisabled(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.location.origin === 'http://localhost:5173'
+  )
+}
+
 export async function sendAnalytics(
   payload: AnalyticsPayload,
 ): Promise<boolean> {
+  if (isAnalyticsDisabled()) return true
+
   try {
     const { error } = await supabase.functions.invoke(
       'track-advent-analytics',
