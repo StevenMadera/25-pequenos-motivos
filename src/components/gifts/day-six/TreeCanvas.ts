@@ -10,8 +10,9 @@ interface Branch {
   y0: number
   x1: number
   y1: number
-  width: number
-  depth: number
+  grosor: number
+  profundidad: number
+  progreso: number
   seed: number
 }
 
@@ -154,7 +155,7 @@ export class TreeCanvas {
       const finalAngle = angle + bend
       const x1 = x + Math.sin(finalAngle) * length
       const y1 = y - Math.cos(finalAngle) * length
-      this.branches.push({ x0: x, y0: y, x1, y1, width, depth, seed: random() * TAU })
+      this.branches.push({ x0: x, y0: y, x1, y1, grosor: width, profundidad: depth, progreso: 0, seed: random() * TAU })
       const spread = (15 + random() * 20) * Math.PI / 180
       const nextLength = length * (0.72 + random() * 0.08)
       const nextWidth = width * (0.65 + random() * 0.1)
@@ -504,14 +505,14 @@ export class TreeCanvas {
     bark.addColorStop(1, '#986b4b')
     for (let i = 0; i < this.branches.length; i += 1) {
       const branch = this.branches[i]
-      const levelStart = branch.depth * 0.105
+      const levelStart = branch.profundidad * 0.105
       const levelSpan = 0.23
-      const local = easeOut((treeProgress - levelStart + 0.06) / levelSpan)
-      if (local <= 0) continue
-      const endX = lerp(branch.x0, branch.x1, local)
-      const endY = lerp(branch.y0, branch.y1, local)
-      const sway = wind * (branch.depth / 7) * w
-      const controlX = (branch.x0 + endX) * 0.5 * w + sway + (this.reducedMotion ? 0 : Math.sin(this.elapsed + branch.seed) * branch.depth * 0.35)
+      branch.progreso = easeOut((treeProgress - levelStart + 0.06) / levelSpan)
+      if (branch.progreso <= 0) continue
+      const endX = lerp(branch.x0, branch.x1, branch.progreso)
+      const endY = lerp(branch.y0, branch.y1, branch.progreso)
+      const sway = wind * (branch.profundidad / 7) * w
+      const controlX = (branch.x0 + endX) * 0.5 * w + sway + (this.reducedMotion ? 0 : Math.sin(this.elapsed + branch.seed) * branch.profundidad * 0.35)
       const controlY = (branch.y0 + endY) * 0.5
       const x0 = centerX + branch.x0 * w
       const y0 = baseY - (0.81 - branch.y0) * h
@@ -519,17 +520,17 @@ export class TreeCanvas {
       const y1 = baseY - (0.81 - endY) * h
       const cx = centerX + controlX
       const cy = baseY - (0.81 - controlY) * h
-      const width = Math.max(0.7, branch.width * (1 - branch.depth * 0.105))
+      const width = Math.max(0.7, branch.grosor * (1 - branch.profundidad * 0.105))
       ctx.strokeStyle = bark
       ctx.lineWidth = width
       ctx.shadowColor = 'rgba(255,208,155,.26)'
-      ctx.shadowBlur = branch.depth === 0 ? 5 : 0
+      ctx.shadowBlur = branch.profundidad === 0 ? 5 : 0
       ctx.beginPath()
       ctx.moveTo(x0, y0)
       ctx.quadraticCurveTo(cx, cy, x1, y1)
       ctx.stroke()
       ctx.shadowBlur = 0
-      if (branch.depth < 2 && local > 0.8) {
+      if (branch.profundidad < 2 && branch.progreso > 0.8) {
         ctx.strokeStyle = 'rgba(218,170,127,.22)'
         ctx.lineWidth = 0.65
         ctx.beginPath()
