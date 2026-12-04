@@ -353,9 +353,6 @@ export class TreeCanvas {
         this.growth = 0
         this.onScene(3, this.progress)
       }
-    } else if (this.scene === 3 && !this.held && this.idleSeconds > 0.25) {
-      this.hintPulse = this.reducedMotion ? 0 : Math.sin(this.elapsed * 2.2) * 0.5 + 0.5
-    }
 
     if (this.dirtyLayer) this.drawStaticLayer()
     this.draw(dt)
