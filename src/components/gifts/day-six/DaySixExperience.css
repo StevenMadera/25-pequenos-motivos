@@ -55,6 +55,16 @@
 .day-six-icon-button:hover { background: rgba(255,255,255,.12); border-color: rgba(245,233,224,.65); }
 .day-six-icon-button:active { transform: scale(.94); }
 .day-six-close { margin-left: auto; }
+.day-six-brand {
+  position: absolute;
+  z-index: 3;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  color: rgba(245,233,224,.7);
+  font: 25px/1 'Pinyon Script', cursive;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
 .day-six-heading {
   position: absolute;
   z-index: 3;
