@@ -66,7 +66,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const closeCardRef = useRef<HTMLButtonElement>(null)
   const memoryOpenTimerRef = useRef<number | null>(null)
-  const [scene, setScene] = useState<Scene>(storedRef.current.wateringProgress >= 0.15 ? 3 : 1)
+  const [scene, setScene] = useState<Scene>(storedRef.current.wateringProgress >= 0.15 ? 3 : storedRef.current.wateringProgress >= 0.035 ? 2 : 1)
   const [progress, setProgress] = useState(storedRef.current.wateringProgress)
   const [readMemoryIds, setReadMemoryIds] = useState<string[]>(storedRef.current.readMemoryIds)
   const [paused, setPaused] = useState(false)
