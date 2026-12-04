@@ -22,6 +22,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const [fullscreen, setFullscreen] = useState(false)
   const [hint, setHint] = useState(false)
   const [interactionKey, setInteractionKey] = useState(0)
+  const [holding, setHolding] = useState(false)
   const [phraseKey, setPhraseKey] = useState(0)
 
   const handleThreshold = useCallback((memoryId: string, index: number, threshold: number) => {
@@ -70,10 +71,10 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   }, [paused])
 
   useEffect(() => {
-    if (scene < 2 || paused) return
+    if (scene < 2 || paused || holding) return
     const timer = window.setTimeout(() => setHint(true), 6000)
     return () => window.clearTimeout(timer)
-  }, [scene, paused, interactionKey])
+  }, [scene, paused, interactionKey, holding])
 
   const handleClose = async () => {
     if (document.fullscreenElement && document.exitFullscreen) {
@@ -86,6 +87,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     event.preventDefault()
     setHint(false)
     setInteractionKey((current) => current + 1)
+    setHolding(true)
     event.currentTarget.setPointerCapture(event.pointerId)
     const rect = event.currentTarget.getBoundingClientRect()
     engineRef.current?.pointerDown(event.clientX - rect.left, event.clientY - rect.top)
@@ -100,6 +102,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
+    setHolding(false)
     engineRef.current?.pointerUp()
   }
 
@@ -147,7 +150,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
-        onLostPointerCapture={() => engineRef.current?.pointerUp()}
+        onLostPointerCapture={() => { setHolding(false); engineRef.current?.pointerUp() }}
       />
 
       <div className="day-six-top-controls">
@@ -174,7 +177,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
         </div>
       )}
 
-      {hint && scene === 3 && !paused && (
+      {hint && scene >= 2 && !paused && (
         <div className="day-six-hint" aria-hidden="true">✧ Mantén presionado para seguir ✧</div>
       )}
 
