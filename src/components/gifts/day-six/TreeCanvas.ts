@@ -505,6 +505,7 @@ export class TreeCanvas {
     }
     if (this.scene === 1) this.drawSeed(ctx, w, h)
     if (this.scene >= 2) this.drawTree(ctx, w, h, dt)
+    this.drawMemoryLeaves(ctx, w, h)
     this.drawParticles(ctx, dt)
   }
 
