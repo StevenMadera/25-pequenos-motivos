@@ -716,7 +716,6 @@ export class TreeCanvas {
         x = inverse * inverse * startX + 2 * inverse * travel * controlX + travel * travel * centerX
         y = inverse * inverse * startY + 2 * inverse * travel * controlY + travel * travel * h * 0.49
         detachedAlpha = 1 - travel
-        if (travel >= 1) leaf.state = 'caida'
       }
       const born = clamp((this.elapsed - leaf.bornAt) / 0.62, 0, 1)
       const pop = this.reducedMotion ? 1 : Math.sin(Math.min(1, born) * Math.PI * 0.5) * (1 + Math.sin(Math.min(1, born) * Math.PI * 3) * 0.13)
