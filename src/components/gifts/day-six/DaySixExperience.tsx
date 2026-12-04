@@ -48,6 +48,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const engineRef = useRef<TreeCanvas | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const closeCardRef = useRef<HTMLButtonElement>(null)
+  const memoryOpenTimerRef = useRef<number | null>(null)
   const [scene, setScene] = useState<Scene>(storedRef.current.wateringProgress >= 0.15 ? 3 : 1)
   const [progress, setProgress] = useState(storedRef.current.wateringProgress)
   const [readMemoryIds, setReadMemoryIds] = useState<string[]>(storedRef.current.readMemoryIds)
@@ -60,6 +61,8 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const [activeMemory, setActiveMemory] = useState<TreeMemory | null>(null)
   const [finalMessage, setFinalMessage] = useState(false)
 
+  useEffect(() => () => { if (memoryOpenTimerRef.current !== null) window.clearTimeout(memoryOpenTimerRef.current) }, [])
+
   const handleThreshold = useCallback((memoryId: string, index: number, threshold: number) => {
     console.info('[Árbol de recuerdos] Brota una hoja-recuerdo', {
       memoryId, index, progress: Number(threshold.toFixed(4)),
@@ -70,7 +73,8 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     const memory = config.recuerdos.find((item) => item.id === memoryId)
     if (memory) {
       setHint(false)
-      setActiveMemory(memory)
+      if (memoryOpenTimerRef.current !== null) window.clearTimeout(memoryOpenTimerRef.current)
+      memoryOpenTimerRef.current = window.setTimeout(() => setActiveMemory(memory), 520)
     }
   }, [])
 
