@@ -81,7 +81,6 @@ export class TreeCanvas {
   private pointerY = 0.5
   private idleSeconds = 0
   private elapsed = 0
-  private frame = 0
   private lastTime = 0
   private paused = false
   private raf = 0
@@ -94,7 +93,6 @@ export class TreeCanvas {
   private readonly grass: { x: number; height: number; phase: number }[] = []
   private readonly seedRandom = mulberry32(20261206)
   private seedGlow = 0
-  private hintPulse = 0
   private previousProgress = 0
   private readonly onFrame = (time: number) => this.tick(time)
 
@@ -183,7 +181,7 @@ export class TreeCanvas {
         }
       }
     }
-    grow(0.5, 0.81, 0, 0.27, 18, 0)
+    grow(0, 0.81, 0, 0.27, 18, 0)
   }
 
   resize() {
@@ -280,6 +278,17 @@ export class TreeCanvas {
     }
     this.held = true
     this.idleSeconds = 0
+    if (this.scene === 3) {
+      const previous = this.progress
+      this.progress = Math.min(TREE_END_PROGRESS, this.progress + 0.0035)
+      this.growth = clamp((this.progress - TREE_START_PROGRESS) / (TREE_END_PROGRESS - TREE_START_PROGRESS), 0, 1)
+      this.onProgress(this.progress)
+      getCrossedMemoryThresholds(previous, this.progress).forEach((threshold) =>
+        this.onThreshold(threshold.memoryId, threshold.index, threshold.progress),
+      )
+      this.previousProgress = this.progress
+      this.dirtyLayer = true
+    }
   }
 
   pointerMove(x: number, y: number) {
@@ -320,7 +329,6 @@ export class TreeCanvas {
     const dt = this.lastTime ? Math.min((time - this.lastTime) / 1000, 0.033) : 0.016
     this.lastTime = time
     this.elapsed += dt
-    this.frame += 1
     this.idleSeconds += dt
     this.seedGlow = Math.max(0, this.seedGlow - dt * 0.4)
 
@@ -342,6 +350,7 @@ export class TreeCanvas {
       if (this.scene === 2 && this.progress >= TREE_START_PROGRESS) {
         this.scene = 3
         this.held = false
+        this.growth = 0
         this.onScene(3, this.progress)
       }
     } else if (this.scene === 3 && !this.held && this.idleSeconds > 0.25) {
@@ -358,7 +367,6 @@ export class TreeCanvas {
     const w = this.width
     const h = this.height
     ctx.drawImage(this.layer, 0, 0, w, h)
-    const warmth = clamp((this.progress - 0.12) / 0.58, 0, 1)
     const starAlpha = 1 - clamp(this.progress / 0.38, 0, 1)
     for (let i = 0; i < this.stars.length; i += 1) {
       const star = this.stars[i]
@@ -389,6 +397,16 @@ export class TreeCanvas {
     ctx.globalAlpha = 1
 
     this.drawGrass(ctx, w, h)
+    if (this.seedGlow > 0) {
+      const ringProgress = 1 - this.seedGlow
+      ctx.globalAlpha = this.seedGlow * 0.8
+      ctx.strokeStyle = '#ffe1a5'
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.arc(w * 0.5, h * 0.81, 10 + ringProgress * Math.min(w, h) * 0.16, 0, TAU)
+      ctx.stroke()
+      ctx.globalAlpha = 1
+    }
     if (this.scene === 1) this.drawSeed(ctx, w, h)
     if (this.scene >= 2) this.drawTree(ctx, w, h, dt)
     this.drawParticles(ctx, dt)
@@ -475,9 +493,7 @@ export class TreeCanvas {
         ctx.fill()
         ctx.restore()
       }
-      const droplets = this.held ? 1 : 0
-      if (droplets) this.emit(this.pointerX * w, this.pointerY * h, 1, 2)
-      return
+        return
     }
 
     const treeProgress = this.growth
@@ -487,7 +503,7 @@ export class TreeCanvas {
       const branch = this.branches[i]
       const levelStart = branch.depth * 0.105
       const levelSpan = 0.23
-      const local = easeOut((treeProgress - levelStart) / levelSpan)
+      const local = easeOut((treeProgress - levelStart + 0.06) / levelSpan)
       if (local <= 0) continue
       const endX = lerp(branch.x0, branch.x1, local)
       const endY = lerp(branch.y0, branch.y1, local)
@@ -553,7 +569,6 @@ export class TreeCanvas {
       ctx.stroke()
       ctx.restore()
     }
-    if (this.scene === 3 && this.progress >= TREE_END_PROGRESS) this.onProgress(TREE_END_PROGRESS)
     void dt
   }
 
