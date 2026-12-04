@@ -1,9 +1,13 @@
 import { TREE_END_PROGRESS, TREE_START_PROGRESS, getCrossedMemoryThresholds } from './timeline'
+import { config } from './config'
 
-type Scene = 1 | 2 | 3
+type Scene = 1 | 2 | 3 | 4 | 5
 type SceneChange = (scene: Scene, progress: number) => void
 type ProgressChange = (progress: number) => void
 type ThresholdChange = (memoryId: string, index: number, progress: number) => void
+type MemorySelect = (memoryId: string, index: number) => void
+type MemoryLeafState = 'oculta' | 'brotando' | 'viva' | 'desprendida' | 'caida' | 'desvanecida'
+interface MemoryLeaf { memoryId: string; index: number; branchIndex: number; state: MemoryLeafState; bornAt: number; phase: number; read: boolean }
 
 interface Branch {
   x0: number
@@ -77,7 +81,7 @@ export class TreeCanvas {
   private scene: Scene = 1
   private progress = 0
   private growth = 0
-  private held = false
+  private held = false\n  private pressPending = false\n  private pressStartedAt = 0\n  private pressX = 0\n  private pressY = 0\n  private readonly memoryLeaves: MemoryLeaf[] = []\n  private readonly readMemoryIds = new Set<string>()\n  private growthBonus = 0
   private pointerX = 0.5
   private pointerY = 0.5
   private elapsed = 0
@@ -98,7 +102,7 @@ export class TreeCanvas {
 
   constructor(
     canvas: HTMLCanvasElement,
-    callbacks: { onScene: SceneChange; onProgress: ProgressChange; onThreshold: ThresholdChange },
+    callbacks: { onScene: SceneChange; onProgress: ProgressChange; onThreshold: ThresholdChange; onMemorySelect: MemorySelect; initialProgress?: number; readMemoryIds?: string[] },
   ) {
     const ctx = canvas.getContext('2d', { alpha: false })
     const layer = document.createElement('canvas')
@@ -280,18 +284,57 @@ export class TreeCanvas {
       }
       return
     }
-    this.held = true
-    if (this.scene === 3) {
-      const previous = this.progress
-      this.progress = Math.min(TREE_END_PROGRESS, this.progress + 0.0035)
-      this.growth = clamp((this.progress - TREE_START_PROGRESS) / (TREE_END_PROGRESS - TREE_START_PROGRESS), 0, 1)
-      this.onProgress(this.progress)
-      getCrossedMemoryThresholds(previous, this.progress).forEach((threshold) =>
-        this.onThreshold(threshold.memoryId, threshold.index, threshold.progress),
-      )
-      this.previousProgress = this.progress
-      this.dirtyLayer = true
+    const hit = this.findMemoryLeaf(x, y)
+    if (hit) {
+      hit.state = 'desprendida'
+      this.onMemorySelect(hit.memoryId, hit.index)
+      return
     }
+    this.pressPending = true
+    this.pressStartedAt = this.elapsed
+    this.pressX = x
+    this.pressY = y
+  }
+
+  private findMemoryLeaf(x: number, y: number): MemoryLeaf | undefined {
+    let winner: MemoryLeaf | undefined
+    let nearest = Number.POSITIVE_INFINITY
+    const centerX = this.width * 0.5
+    const baseY = this.height * 0.81
+    for (const leaf of this.memoryLeaves) {
+      if (leaf.state === 'oculta' || leaf.state === 'desprendida' || leaf.state === 'caida' || leaf.state === 'desvanecida') continue
+      const branch = this.branches[leaf.branchIndex]
+      if (!branch) continue
+      const sway = Math.sin(this.elapsed * 0.65 + branch.seed) * (branch.profundidad / 7) * this.width * 0.025
+      const lx = centerX + branch.x1 * this.width + sway
+      const ly = baseY - (0.81 - branch.y1) * this.height
+      const distance = Math.hypot(x - lx, y - ly)
+      if (distance <= 28 && distance < nearest) { winner = leaf; nearest = distance }
+    }
+    return winner
+  }
+
+  markMemoryRead(memoryId: string) {
+    this.readMemoryIds.add(memoryId)
+    const leaf = this.memoryLeaves.find((item) => item.memoryId === memoryId)
+    if (leaf) { leaf.read = true; leaf.state = 'viva' }
+    this.growthBonus = Math.min(0.12, this.growthBonus + 0.018)
+    this.emit(this.width * 0.5, this.height * 0.42, 26, 1)
+    this.dirtyLayer = true
+  }
+
+  private spawnMemoryLeaf(memoryId: string, index: number) {
+    if (this.memoryLeaves.some((leaf) => leaf.memoryId === memoryId)) return
+    const terminals = this.branches.map((branch, branchIndex) => ({ branch, branchIndex }))
+      .filter(({ branch }) => branch.profundidad === 7)
+      .sort((a, b) => a.branch.x1 - b.branch.x1)
+    if (!terminals.length) return
+    const slot = Math.round(((index + 0.5) / Math.max(1, config.recuerdos.length)) * (terminals.length - 1))
+    const selected = terminals[slot]
+    this.memoryLeaves.push({ memoryId, index, branchIndex: selected.branchIndex, state: 'brotando', bornAt: this.elapsed, phase: this.seedRandom() * TAU, read: this.readMemoryIds.has(memoryId) })
+    this.emit(this.width * 0.5 + selected.branch.x1 * this.width, this.height * 0.81 - (0.81 - selected.branch.y1) * this.height, 18, 1)
+    this.scene = 4
+    this.dirtyLayer = true
   }
 
   pointerMove(x: number, y: number) {
@@ -346,7 +389,7 @@ export class TreeCanvas {
       if (this.progress !== oldProgress) {
         this.onProgress(this.progress)
         const crossed = getCrossedMemoryThresholds(this.previousProgress, this.progress)
-        crossed.forEach((threshold) => this.onThreshold(threshold.memoryId, threshold.index, threshold.progress))
+        crossed.forEach((threshold) => { this.spawnMemoryLeaf(threshold.memoryId, threshold.index); this.onThreshold(threshold.memoryId, threshold.index, threshold.progress) })
         this.previousProgress = this.progress
         this.dirtyLayer = true
       }
@@ -571,6 +614,58 @@ export class TreeCanvas {
       ctx.restore()
     }
     void dt
+  }
+
+  private drawMemoryLeaves(ctx: CanvasRenderingContext2D, w: number, h: number) {
+    const centerX = w * 0.5
+    const baseY = h * 0.81
+    this.memoryLeaves.forEach((leaf) => {
+      if (leaf.state === 'oculta' || leaf.state === 'desprendida' || leaf.state === 'caida' || leaf.state === 'desvanecida') return
+      const branch = this.branches[leaf.branchIndex]
+      if (!branch) return
+      const sway = Math.sin(this.elapsed * 0.65 + branch.seed) * (branch.profundidad / 7) * w * 0.025
+      const own = this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.6 + leaf.phase) * 2.5
+      const x = centerX + branch.x1 * w + sway + own
+      const y = baseY - (0.81 - branch.y1) * h + Math.cos(this.elapsed * 1.2 + leaf.phase) * 2
+      const born = clamp((this.elapsed - leaf.bornAt) / 0.62, 0, 1)
+      const pop = this.reducedMotion ? 1 : Math.sin(Math.min(1, born) * Math.PI * 0.5) * (1 + Math.sin(Math.min(1, born) * Math.PI * 3) * 0.13)
+      const pulse = this.reducedMotion ? 1 : 0.82 + (Math.sin(this.elapsed * TAU / 1.8 + leaf.phase) + 1) * 0.17
+      const scale = (10 + Math.min(w, h) * 0.012) * Math.max(0.1, pop)
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(Math.sin(this.elapsed * 0.7 + leaf.phase) * 0.16)
+      if (!leaf.read) {
+        ctx.shadowColor = '#ffd77d'
+        ctx.shadowBlur = 13 * pulse
+        ctx.globalAlpha = 0.45 + pulse * 0.35
+        ctx.fillStyle = '#ffdf91'
+        ctx.beginPath()
+        ctx.arc(0, 0, scale * 1.45, 0, TAU)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+      ctx.shadowColor = leaf.read ? 'rgba(255,177,112,.28)' : '#ffd77d'
+      ctx.shadowBlur = leaf.read ? 3 : 8 * pulse
+      ctx.fillStyle = leaf.read ? '#d89a62' : '#f5c96e'
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.bezierCurveTo(scale * 0.8, -scale * 1.2, scale * 2.1, -scale * 0.9, scale * 2.15, 0)
+      ctx.bezierCurveTo(scale * 1.8, scale * 1.1, scale * 0.6, scale * 1.1, 0, 0)
+      ctx.fill()
+      ctx.shadowBlur = 0
+      ctx.strokeStyle = 'rgba(255,250,220,.8)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(1, 0)
+      ctx.quadraticCurveTo(scale, -1, scale * 1.9, 0)
+      ctx.stroke()
+      if (!leaf.read && Math.sin(this.elapsed * 4 + leaf.phase) > 0.35) {
+        ctx.fillStyle = '#fff4c8'
+        ctx.font = 'bold 12px Georgia'
+        ctx.fillText('✦', scale * 1.3, -scale * 0.8)
+      }
+      ctx.restore()
+    })
   }
 
   private drawParticles(ctx: CanvasRenderingContext2D, dt: number) {
