@@ -498,6 +498,10 @@ export class TreeCanvas {
     const treeProgress = this.growth
     const wind = this.reducedMotion ? 0 : Math.sin(this.elapsed * 0.65) * 0.025 + Math.sin(this.elapsed * 1.3 + 2) * 0.012
     ctx.lineCap = 'round'
+    const bark = ctx.createLinearGradient(centerX, baseY, centerX, baseY - h * 0.72)
+    bark.addColorStop(0, '#5a3a2a')
+    bark.addColorStop(0.55, '#7a5238')
+    bark.addColorStop(1, '#986b4b')
     for (let i = 0; i < this.branches.length; i += 1) {
       const branch = this.branches[i]
       const levelStart = branch.depth * 0.105
@@ -516,14 +520,10 @@ export class TreeCanvas {
       const cx = centerX + controlX
       const cy = baseY - (0.81 - controlY) * h
       const width = Math.max(0.7, branch.width * (1 - branch.depth * 0.105))
-      const bark = ctx.createLinearGradient(x0, y0, x1, y1)
-      bark.addColorStop(0, '#5a3a2a')
-      bark.addColorStop(0.55, '#7a5238')
-      bark.addColorStop(1, '#986b4b')
       ctx.strokeStyle = bark
       ctx.lineWidth = width
       ctx.shadowColor = 'rgba(255,208,155,.26)'
-      ctx.shadowBlur = branch.depth < 2 ? 5 : 1
+      ctx.shadowBlur = branch.depth === 0 ? 5 : 0
       ctx.beginPath()
       ctx.moveTo(x0, y0)
       ctx.quadraticCurveTo(cx, cy, x1, y1)
