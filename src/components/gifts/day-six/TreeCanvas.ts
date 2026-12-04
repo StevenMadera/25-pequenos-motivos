@@ -6,7 +6,8 @@ type SceneChange = (scene: Scene, progress: number) => void
 type ProgressChange = (progress: number) => void
 type ThresholdChange = (memoryId: string, index: number, progress: number) => void
 type MemorySelect = (memoryId: string, index: number) => void
-type FinalReady = () => void
+export type TreeEvent = 'FINAL_READY'
+type FinalReady = (event: TreeEvent) => void
 type MemoryLeafState = 'oculta' | 'brotando' | 'viva' | 'desprendida' | 'caida' | 'desvanecida'
 interface MemoryLeaf { memoryId: string; index: number; branchIndex: number; state: MemoryLeafState; bornAt: number; phase: number; read: boolean; detachedAt?: number }
 
@@ -142,7 +143,7 @@ export class TreeCanvas {
       this.finalReadySent = true
       this.scene = 5
       this.onScene(5, this.progress)
-      this.onFinalReady()
+      this.onFinalReady('FINAL_READY')
     }
     this.resize()
     this.start()
