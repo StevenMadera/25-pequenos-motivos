@@ -21,6 +21,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const [paused, setPaused] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const [hint, setHint] = useState(false)
+  const [interactionKey, setInteractionKey] = useState(0)
   const [phraseKey, setPhraseKey] = useState(0)
 
   const handleThreshold = useCallback((memoryId: string, index: number, threshold: number) => {
@@ -72,7 +73,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     if (scene < 2 || paused) return
     const timer = window.setTimeout(() => setHint(true), 6000)
     return () => window.clearTimeout(timer)
-  }, [scene, paused])
+  }, [scene, paused, interactionKey])
 
   const handleClose = async () => {
     if (document.fullscreenElement && document.exitFullscreen) {
@@ -83,6 +84,8 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     event.preventDefault()
+    setHint(false)
+    setInteractionKey((current) => current + 1)
     event.currentTarget.setPointerCapture(event.pointerId)
     const rect = event.currentTarget.getBoundingClientRect()
     engineRef.current?.pointerDown(event.clientX - rect.left, event.clientY - rect.top)
