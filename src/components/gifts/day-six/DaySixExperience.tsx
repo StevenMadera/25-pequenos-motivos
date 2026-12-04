@@ -74,6 +74,13 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     return () => window.clearTimeout(timer)
   }, [scene, paused])
 
+  const handleClose = async () => {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      try { await document.exitFullscreen() } catch { /* El cierre del regalo no depende del modo pantalla completa. */ }
+    }
+    onClose()
+  }
+
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -144,12 +151,14 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
         <button type="button" className="day-six-icon-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}>
           {fullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         </button>
-        <button type="button" className="day-six-icon-button" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Reanudar animación' : 'Pausar animación'}>
-          {paused ? <Play size={16} /> : <Pause size={16} />}
-        </button>
-        <button type="button" className="day-six-icon-button day-six-close" onClick={onClose} aria-label="Volver al calendario">
-          <X size={16} />
-        </button>
+        <div className="day-six-controls-right">
+          <button type="button" className="day-six-icon-button" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Reanudar animación' : 'Pausar animación'}>
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
+          <button type="button" className="day-six-icon-button day-six-close" onClick={() => void handleClose()} aria-label="Volver al calendario">
+            <X size={16} />
+          </button>
+        </div>
       </div>
 
       <div className="day-six-heading" aria-live="polite">
