@@ -213,6 +213,7 @@ const handleTrapSelect = () => {
                   previewDayTwo={import.meta.env.DEV}
                   previewDayFour={import.meta.env.DEV}
                   previewDayFive={import.meta.env.DEV}
+                  previewDaySix={import.meta.env.DEV}
                 />
               )}
             </section>
