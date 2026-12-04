@@ -394,6 +394,12 @@ export class TreeCanvas {
         this.previousProgress = this.progress
         this.dirtyLayer = true
       }
+      if (this.readMemoryIds.size >= config.recuerdos.length && this.progress >= TREE_END_PROGRESS && !this.finalReadySent) {
+        this.finalReadySent = true
+        this.scene = 5
+        this.onScene(5, this.progress)
+        this.onFinalReady()
+      }
       if (this.scene === 2 && this.progress >= TREE_START_PROGRESS) {
         this.scene = 3
         this.held = false
@@ -427,9 +433,15 @@ export class TreeCanvas {
     const fireflyCount = Math.min(this.fireflies.length, 5 + Math.floor(this.progress * 22))
     for (let i = 0; i < fireflyCount; i += 1) {
       const fly = this.fireflies[i]
-      const x = (fly.x + (this.reducedMotion ? 0 : Math.sin(this.elapsed * fly.speed + fly.phase) * 0.018)) * w
-      const y = (fly.y + (this.reducedMotion ? 0 : Math.cos(this.elapsed * fly.speed * 0.8 + fly.phase) * 0.025)) * h
-      const alpha = this.reducedMotion ? 0.55 : 0.35 + (Math.sin(this.elapsed * 2 + fly.phase) + 1) * 0.3
+      const lastMemory = this.readMemoryIds.size === config.recuerdos.length - 1
+        ? this.memoryLeaves.find((leaf) => !leaf.read && leaf.state !== 'oculta')
+        : undefined
+      const targetBranch = lastMemory ? this.branches[lastMemory.branchIndex] : undefined
+      const targetX = targetBranch ? 0.5 + targetBranch.x1 : fly.x
+      const targetY = targetBranch ? 0.81 - (0.81 - targetBranch.y1) : fly.y
+      const x = (lastMemory ? lerp(fly.x, targetX, 0.72) : fly.x + (this.reducedMotion ? 0 : Math.sin(this.elapsed * fly.speed + fly.phase) * 0.018)) * w
+      const y = (lastMemory ? lerp(fly.y, targetY, 0.72) : fly.y + (this.reducedMotion ? 0 : Math.cos(this.elapsed * fly.speed * 0.8 + fly.phase) * 0.025)) * h
+      const alpha = lastMemory ? 0.62 + Math.sin(this.elapsed * 3 + fly.phase) * 0.24 : this.reducedMotion ? 0.55 : 0.35 + (Math.sin(this.elapsed * 2 + fly.phase) + 1) * 0.3
       ctx.globalAlpha = alpha
       ctx.shadowColor = '#ffd88a'
       ctx.shadowBlur = 13
@@ -541,7 +553,7 @@ export class TreeCanvas {
         return
     }
 
-    const treeProgress = this.growth
+    const treeProgress = clamp(this.growth + this.growthBonus, 0, 1)
     const wind = this.reducedMotion ? 0 : Math.sin(this.elapsed * 0.65) * 0.025 + Math.sin(this.elapsed * 1.3 + 2) * 0.012
     ctx.lineCap = 'round'
     const bark = ctx.createLinearGradient(centerX, baseY, centerX, baseY - h * 0.72)
@@ -630,14 +642,14 @@ export class TreeCanvas {
       const y = baseY - (0.81 - branch.y1) * h + Math.cos(this.elapsed * 1.2 + leaf.phase) * 2
       const born = clamp((this.elapsed - leaf.bornAt) / 0.62, 0, 1)
       const pop = this.reducedMotion ? 1 : Math.sin(Math.min(1, born) * Math.PI * 0.5) * (1 + Math.sin(Math.min(1, born) * Math.PI * 3) * 0.13)
-      const pulse = this.reducedMotion ? 1 : 0.82 + (Math.sin(this.elapsed * TAU / 1.8 + leaf.phase) + 1) * 0.17
+      const isLast = this.readMemoryIds.size === config.recuerdos.length - 1 && !leaf.read\n      const pulse = this.reducedMotion ? 1 : (isLast ? 1.7 : 0.82) + (Math.sin(this.elapsed * TAU / 1.8 + leaf.phase) + 1) * (isLast ? 0.35 : 0.17)
       const scale = (10 + Math.min(w, h) * 0.012) * Math.max(0.1, pop)
       ctx.save()
       ctx.translate(x, y)
       ctx.rotate(Math.sin(this.elapsed * 0.7 + leaf.phase) * 0.16)
       if (!leaf.read) {
         ctx.shadowColor = '#ffd77d'
-        ctx.shadowBlur = 13 * pulse
+        ctx.shadowBlur = (isLast ? 24 : 13) * pulse
         ctx.globalAlpha = 0.45 + pulse * 0.35
         ctx.fillStyle = '#ffdf91'
         ctx.beginPath()
