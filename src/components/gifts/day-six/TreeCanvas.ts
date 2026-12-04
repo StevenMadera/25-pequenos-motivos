@@ -82,7 +82,14 @@ export class TreeCanvas {
   private scene: Scene = 1
   private progress = 0
   private growth = 0
-  private held = false\n  private pressPending = false\n  private pressStartedAt = 0\n  private pressX = 0\n  private pressY = 0\n  private readonly memoryLeaves: MemoryLeaf[] = []\n  private readonly readMemoryIds = new Set<string>()\n  private growthBonus = 0
+  private held = false
+  private pressPending = false
+  private pressStartedAt = 0
+  private pressX = 0
+  private pressY = 0
+  private readonly memoryLeaves: MemoryLeaf[] = []
+  private readonly readMemoryIds = new Set<string>()
+  private growthBonus = 0
   private pointerX = 0.5
   private pointerY = 0.5
   private elapsed = 0
@@ -642,7 +649,8 @@ export class TreeCanvas {
       const y = baseY - (0.81 - branch.y1) * h + Math.cos(this.elapsed * 1.2 + leaf.phase) * 2
       const born = clamp((this.elapsed - leaf.bornAt) / 0.62, 0, 1)
       const pop = this.reducedMotion ? 1 : Math.sin(Math.min(1, born) * Math.PI * 0.5) * (1 + Math.sin(Math.min(1, born) * Math.PI * 3) * 0.13)
-      const isLast = this.readMemoryIds.size === config.recuerdos.length - 1 && !leaf.read\n      const pulse = this.reducedMotion ? 1 : (isLast ? 1.7 : 0.82) + (Math.sin(this.elapsed * TAU / 1.8 + leaf.phase) + 1) * (isLast ? 0.35 : 0.17)
+      const isLast = this.readMemoryIds.size === config.recuerdos.length - 1 && !leaf.read
+      const pulse = this.reducedMotion ? 1 : (isLast ? 1.7 : 0.82) + (Math.sin(this.elapsed * TAU / 1.8 + leaf.phase) + 1) * (isLast ? 0.35 : 0.17)
       const scale = (10 + Math.min(w, h) * 0.012) * Math.max(0.1, pop)
       ctx.save()
       ctx.translate(x, y)
