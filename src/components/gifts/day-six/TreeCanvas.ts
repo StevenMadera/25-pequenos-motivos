@@ -76,6 +76,9 @@ export class TreeCanvas {
   private readonly onScene: SceneChange
   private readonly onProgress: ProgressChange
   private readonly onThreshold: ThresholdChange
+  private readonly onMemorySelect: MemorySelect
+  private readonly onFinalReady: FinalReady
+  private finalReadySent = false
   private readonly reducedMotion: boolean
   private width = 0
   private height = 0
