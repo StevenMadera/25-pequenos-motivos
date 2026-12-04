@@ -8,6 +8,7 @@ import DayTwoCouponsExperience from './DayTwoCouponsExperience'
 import DayThreeExperience from './DayThreeExperience'
 import DayFourExperience from './day-four/DayFourExperience'
 import DayFiveExperience from './day-five/DayFiveExperience'
+import DaySixExperience from './day-six/DaySixExperience'
 import type {
   AnalyticsMetadata,
   GiftKey,
