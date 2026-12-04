@@ -339,8 +339,15 @@ export class TreeCanvas {
     const leaf = this.memoryLeaves.find((item) => item.memoryId === memoryId)
     if (leaf) { leaf.read = true; leaf.state = 'viva' }
     this.growthBonus = Math.min(0.12, this.growthBonus + 0.018)
+    this.leaves.forEach((item) => { item.reveal = Math.max(0.35, item.reveal - 0.025) })
     this.emit(this.width * 0.5, this.height * 0.42, 26, 1)
     this.dirtyLayer = true
+    if (this.readMemoryIds.size >= config.recuerdos.length && this.progress >= TREE_END_PROGRESS && !this.finalReadySent) {
+      this.finalReadySent = true
+      this.scene = 5
+      this.onScene(5, this.progress)
+      this.onFinalReady()
+    }
   }
 
   private spawnMemoryLeaf(memoryId: string, index: number) {
@@ -354,6 +361,7 @@ export class TreeCanvas {
     this.memoryLeaves.push({ memoryId, index, branchIndex: selected.branchIndex, state: 'brotando', bornAt: this.elapsed, phase: this.seedRandom() * TAU, read: this.readMemoryIds.has(memoryId) })
     this.emit(this.width * 0.5 + selected.branch.x1 * this.width, this.height * 0.81 - (0.81 - selected.branch.y1) * this.height, 18, 1)
     this.scene = 4
+    this.onScene(4, this.progress)
     this.dirtyLayer = true
   }
 
@@ -364,12 +372,14 @@ export class TreeCanvas {
 
   pointerUp() {
     this.held = false
+    this.pressPending = false
   }
 
   togglePause(paused: boolean) {
     this.paused = paused
     if (paused) {
       this.held = false
+      this.pressPending = false
       cancelAnimationFrame(this.raf)
       this.raf = 0
       this.lastTime = 0
@@ -388,6 +398,7 @@ export class TreeCanvas {
     cancelAnimationFrame(this.raf)
     this.raf = 0
     this.held = false
+    this.pressPending = false
   }
 
   private tick(time: number) {
@@ -397,6 +408,15 @@ export class TreeCanvas {
     this.lastTime = time
     this.elapsed += dt
     this.seedGlow = Math.max(0, this.seedGlow - dt * 0.4)
+    if (this.pressPending && this.elapsed - this.pressStartedAt >= 0.25) {
+      this.pressPending = false
+      this.held = true
+      this.pointerX = this.pressX / this.width
+      this.pointerY = this.pressY / this.height
+    }
+    this.memoryLeaves.forEach((leaf) => {
+      if (leaf.state === 'brotando' && this.elapsed - leaf.bornAt >= 0.62) leaf.state = 'viva'
+    })
 
     if (this.held && this.scene >= 2) {
       const oldProgress = this.progress
