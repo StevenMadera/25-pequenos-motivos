@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Maximize2, Minimize2, Pause, Play, X } from 'lucide-react'
 
@@ -41,7 +42,11 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
         setPhraseKey((current) => current + 1)
         setHint(false)
       },
-      onProgress: (nextProgress) => setProgress(nextProgress),
+      onProgress: (nextProgress) => setProgress((current) =>
+        Math.abs(nextProgress - current) >= 0.003 || nextProgress >= 0.7
+          ? nextProgress
+          : current,
+      ),
       onThreshold: handleThreshold,
     })
     engineRef.current = engine
@@ -69,19 +74,19 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     return () => window.clearTimeout(timer)
   }, [scene, paused])
 
-  const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
     const rect = event.currentTarget.getBoundingClientRect()
     engineRef.current?.pointerDown(event.clientX - rect.left, event.clientY - rect.top)
   }
 
-  const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
     engineRef.current?.pointerMove(event.clientX - rect.left, event.clientY - rect.top)
   }
 
-  const handlePointerEnd = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerEnd = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
