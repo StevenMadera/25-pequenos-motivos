@@ -138,6 +138,13 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     return () => window.clearTimeout(timer)
   }, [scene, paused, interactionKey, holding, activeMemory])
 
+  const closeMemory = useCallback(() => {
+    if (!activeMemory) return
+    engineRef.current?.markMemoryRead(activeMemory.id)
+    setReadMemoryIds((current) => current.includes(activeMemory.id) ? current : [...current, activeMemory.id])
+    setActiveMemory(null)
+  }, [activeMemory])
+
   useEffect(() => {
     if (!activeMemory) return
     closeCardRef.current?.focus()
@@ -164,7 +171,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [activeMemory])
+  }, [activeMemory, closeMemory])
 
   useEffect(() => {
     if (!finalMessage) return
