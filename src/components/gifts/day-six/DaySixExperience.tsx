@@ -42,6 +42,23 @@ export function resetProgress() {
   try { window.localStorage.removeItem(STORAGE_KEY) } catch { /* La experiencia sigue funcionando sin almacenamiento. */ }
 }
 
+function splitMemoryText(value: string): string[] {
+  const words = value.trim().split(/\s+/)
+  const lines: string[] = []
+  let line = ''
+  words.forEach((word) => {
+    const next = line ? `${line} ${word}` : word
+    if (next.length > 54 && line) {
+      lines.push(line)
+      line = word
+    } else {
+      line = next
+    }
+  })
+  if (line) lines.push(line)
+  return lines
+}
+
 export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const storedRef = useRef<StoredTreeProgress>(readStoredProgress())
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -147,6 +164,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     engineRef.current?.markMemoryRead(activeMemory.id)
     setReadMemoryIds((current) => current.includes(activeMemory.id) ? current : [...current, activeMemory.id])
     setActiveMemory(null)
+    window.requestAnimationFrame(() => canvasRef.current?.focus())
   }, [activeMemory])
 
   useEffect(() => {
@@ -256,6 +274,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     <main className="day-six-experience" aria-label="Árbol de recuerdos">
       <canvas
         ref={canvasRef}
+        tabIndex={0}
         className="day-six-canvas"
         aria-label="Paisaje interactivo. Toca la semilla y mantén presionado para hacer crecer el árbol. Toca las hojas doradas para abrir recuerdos."
         onPointerDown={handlePointerDown}
@@ -328,7 +347,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
               )}
               <h2>{activeMemory.titulo}</h2>
               <time>{activeMemory.fecha}</time>
-              <p className="day-six-memory-copy">{activeMemory.texto}</p>
+              <p className="day-six-memory-copy">{splitMemoryText(activeMemory.texto).map((line, index) => <span key={index} style={{ animationDelay: `${0.42 + index * 0.18}s` }}>{line}</span>)}</p>
               <span className="day-six-memory-ornament" aria-hidden="true">✧</span>
             </div>
           </div>
