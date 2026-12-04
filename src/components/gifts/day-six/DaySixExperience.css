@@ -348,3 +348,16 @@
   opacity: 0;
   animation: day-six-line-in .62s ease both;
 }
+
+.day-six-memory-backdrop.is-closing {
+  animation: day-six-backdrop-out .65s ease both;
+}
+.day-six-memory-card.is-closing {
+  animation: day-six-card-return .65s cubic-bezier(.55,.05,.8,.35) both;
+  pointer-events: none;
+}
+@keyframes day-six-backdrop-out { to { opacity: 0; } }
+@keyframes day-six-card-return {
+  from { opacity: 1; transform: translateY(0) scale(1) rotateX(0); }
+  to { opacity: 0; transform: translateY(48px) scale(.32) rotateX(-18deg) rotateZ(3deg); }
+}
