@@ -127,11 +127,13 @@ export class TreeCanvas {
     this.onMemorySelect = callbacks.onMemorySelect
     this.onFinalReady = callbacks.onFinalReady
     ;(callbacks.readMemoryIds ?? []).forEach((id) => this.readMemoryIds.add(id))
-    if (callbacks.initialProgress && callbacks.initialProgress >= TREE_START_PROGRESS) {
+    if (callbacks.initialProgress && callbacks.initialProgress >= 0.035) {
       this.progress = Math.min(TREE_END_PROGRESS, callbacks.initialProgress)
       this.previousProgress = this.progress
-      this.scene = 3
-      this.growth = clamp((this.progress - TREE_START_PROGRESS) / (TREE_END_PROGRESS - TREE_START_PROGRESS), 0, 1)
+      this.scene = this.progress >= TREE_START_PROGRESS ? 3 : 2
+      this.growth = this.scene === 2
+        ? clamp((this.progress - 0.035) / (TREE_START_PROGRESS - 0.035), 0, 1)
+        : clamp((this.progress - TREE_START_PROGRESS) / (TREE_END_PROGRESS - TREE_START_PROGRESS), 0, 1)
     }
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.createAmbient()
