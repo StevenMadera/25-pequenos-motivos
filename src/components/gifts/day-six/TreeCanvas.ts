@@ -89,6 +89,7 @@ export class TreeCanvas {
   private pressX = 0
   private pressY = 0
   private readonly memoryLeaves: MemoryLeaf[] = []
+  private pendingMemoryId: string | null = null
   private readonly readMemoryIds = new Set<string>()
   private growthBonus = 0
   private pointerX = 0.5
@@ -313,8 +314,10 @@ export class TreeCanvas {
       }
       return
     }
+    if (this.pendingMemoryId) return
     const hit = this.findMemoryLeaf(x, y)
     if (hit) {
+      this.pendingMemoryId = hit.memoryId
       hit.state = 'desprendida'
       hit.detachedAt = this.elapsed
       this.onMemorySelect(hit.memoryId, hit.index)
