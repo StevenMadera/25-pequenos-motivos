@@ -146,6 +146,10 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
 
   useEffect(() => {
     const reset = () => {
+      if (memoryOpenTimerRef.current !== null) window.clearTimeout(memoryOpenTimerRef.current)
+      if (memoryCloseTimerRef.current !== null) window.clearTimeout(memoryCloseTimerRef.current)
+      memoryOpenTimerRef.current = null
+      memoryCloseTimerRef.current = null
       engineRef.current?.resetProgress()
       setProgress(0)
       setReadMemoryIds([])
