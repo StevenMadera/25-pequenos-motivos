@@ -36,6 +36,7 @@
   align-items: center;
   pointer-events: none;
 }
+.day-six-controls-right { display: flex; align-items: center; gap: 8px; }
 .day-six-icon-button {
   display: grid;
   width: 36px;
