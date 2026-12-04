@@ -64,10 +64,10 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   }, [paused])
 
   useEffect(() => {
-    if (scene !== 3 || paused) return
+    if (scene < 2 || paused) return
     const timer = window.setTimeout(() => setHint(true), 6000)
     return () => window.clearTimeout(timer)
-  }, [scene, paused, progress])
+  }, [scene, paused])
 
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     event.preventDefault()
