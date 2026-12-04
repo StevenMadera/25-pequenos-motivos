@@ -647,7 +647,6 @@ export class TreeCanvas {
       const y = baseY - (0.81 - leaf.y) * h
       const scale = bounce * leaf.scale * Math.min(w, h) * 0.028
       ctx.save()
-      ctx.globalAlpha = detachedAlpha
       ctx.translate(x, y)
       ctx.rotate(leaf.angle + (this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.3 + leaf.phase) * 0.12))
       ctx.scale(scale / 10, scale / 10)
@@ -701,18 +700,19 @@ export class TreeCanvas {
       const pulse = this.reducedMotion ? 1 : (isLast ? 1.7 : 0.82) + (Math.sin(this.elapsed * TAU / 1.8 + leaf.phase) + 1) * (isLast ? 0.35 : 0.17)
       const scale = (10 + Math.min(w, h) * 0.012) * Math.max(0.1, pop)
       ctx.save()
+      ctx.globalAlpha = detachedAlpha
       ctx.translate(x, y)
       ctx.rotate(Math.sin(this.elapsed * 0.7 + leaf.phase) * 0.16)
       if (!leaf.read) {
         ctx.shadowColor = '#ffd77d'
         ctx.shadowBlur = (isLast ? 24 : 13) * pulse
-        ctx.globalAlpha = 0.45 + pulse * 0.35
+        ctx.globalAlpha = detachedAlpha * (0.45 + pulse * 0.35)
         ctx.fillStyle = '#ffdf91'
         ctx.beginPath()
         ctx.arc(0, 0, scale * 1.45, 0, TAU)
         ctx.fill()
       }
-      ctx.globalAlpha = 1
+      ctx.globalAlpha = detachedAlpha
       ctx.shadowColor = leaf.read ? 'rgba(255,177,112,.28)' : '#ffd77d'
       ctx.shadowBlur = leaf.read ? 3 : 8 * pulse
       ctx.fillStyle = leaf.read ? '#d89a62' : '#f5c96e'
