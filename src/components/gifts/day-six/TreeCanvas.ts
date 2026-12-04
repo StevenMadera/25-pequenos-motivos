@@ -249,8 +249,13 @@ export class TreeCanvas {
       const speed = 14 + this.seedRandom() * 48
       particle.x = x
       particle.y = y
-      particle.vx = Math.cos(angle) * speed
-      particle.vy = Math.sin(angle) * speed - (kind === 1 ? 24 : 0)
+      if (kind === 2 && this.scene === 2) {
+        particle.vx = (this.width * 0.5 - x) * 0.72 + (this.seedRandom() - 0.5) * 16
+        particle.vy = (this.height * 0.78 - y) * 0.72 - 10 + this.seedRandom() * 12
+      } else {
+        particle.vx = Math.cos(angle) * speed
+        particle.vy = Math.sin(angle) * speed - (kind === 1 ? 24 : 0)
+      }
       particle.life = particle.maxLife = 0.6 + this.seedRandom() * 1.15
       particle.size = 1 + this.seedRandom() * 3.1
       particle.kind = kind
@@ -353,6 +358,7 @@ export class TreeCanvas {
         this.growth = 0
         this.onScene(3, this.progress)
       }
+    }
 
     if (this.dirtyLayer) this.drawStaticLayer()
     this.draw(dt)
