@@ -115,7 +115,9 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     ? config.frases.intro
     : scene === 2
       ? config.frases.regar
-      : config.frases.crecer
+      : progress >= 0.65
+        ? config.frases.casi
+        : config.frases.crecer
 
   const instruction = scene === 1
     ? config.instrucciones.sembrar
