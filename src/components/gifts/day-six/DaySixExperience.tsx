@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Maximize2, Minimize2, Pause, Play, X } from 'lucide-react'
 
@@ -171,13 +171,6 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     const timer = window.setTimeout(() => setFinalMessage(false), 4200)
     return () => window.clearTimeout(timer)
   }, [finalMessage])
-
-  const closeMemory = useCallback(() => {
-    if (!activeMemory) return
-    engineRef.current?.markMemoryRead(activeMemory.id)
-    setReadMemoryIds((current) => current.includes(activeMemory.id) ? current : [...current, activeMemory.id])
-    setActiveMemory(null)
-  }, [activeMemory])
 
   const handleClose = async () => {
     if (document.fullscreenElement && document.exitFullscreen) {
