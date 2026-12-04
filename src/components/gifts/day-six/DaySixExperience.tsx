@@ -40,6 +40,7 @@ function readStoredProgress(): StoredTreeProgress {
 
 export function resetProgress() {
   try { window.localStorage.removeItem(STORAGE_KEY) } catch { /* La experiencia sigue funcionando sin almacenamiento. */ }
+  try { window.dispatchEvent(new Event('day-six:reset-progress')) } catch { /* El estado persistido ya quedó limpio. */ }
 }
 
 function splitMemoryText(value: string): string[] {
@@ -142,6 +143,20 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
       engineRef.current = null
     }
   }, [handleThreshold, handleMemorySelect, handleFinalReady])
+
+  useEffect(() => {
+    const reset = () => {
+      engineRef.current?.resetProgress()
+      setProgress(0)
+      setReadMemoryIds([])
+      setScene(1)
+      setFinalMessage(false)
+      setActiveMemory(null)
+      setClosingMemory(false)
+    }
+    window.addEventListener('day-six:reset-progress', reset)
+    return () => window.removeEventListener('day-six:reset-progress', reset)
+  }, [])
 
   useEffect(() => {
     engineRef.current?.togglePause(paused)
