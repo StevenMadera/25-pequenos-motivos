@@ -85,6 +85,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     event.preventDefault()
+    if (paused) return
     setHint(false)
     setInteractionKey((current) => current + 1)
     setHolding(true)
@@ -158,7 +159,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
           {fullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         </button>
         <div className="day-six-controls-right">
-          <button type="button" className="day-six-icon-button" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Reanudar animación' : 'Pausar animación'}>
+          <button type="button" className="day-six-icon-button" onClick={() => { setHolding(false); engineRef.current?.pointerUp(); setPaused((value) => !value) }} aria-label={paused ? 'Reanudar animación' : 'Pausar animación'}>
             {paused ? <Play size={16} /> : <Pause size={16} />}
           </button>
           <button type="button" className="day-six-icon-button day-six-close" onClick={() => void handleClose()} aria-label="Volver al calendario">
