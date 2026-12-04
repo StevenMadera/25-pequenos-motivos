@@ -8,6 +8,7 @@ import DayTwoCouponsExperience from './DayTwoCouponsExperience'
 import DayThreeExperience from './DayThreeExperience'
 import DayFourExperience from './day-four/DayFourExperience'
 import DayFiveExperience from './day-five/DayFiveExperience'
+import DaySixExperience from './day-six/DaySixExperience'
 import type {
   AnalyticsMetadata,
   GiftKey,
@@ -46,6 +47,10 @@ export default function GiftOpening({
     if (day?.id === 1) onTrack('day1_experience_close', 1, {}, 'day_01')
     if (day?.id === 3) onTrack('day3_experience_close', 3, {}, 'day_03')
     onClose()
+  }
+
+  if (day?.id === 6) {
+    return <DaySixExperience onClose={handleClose} />
   }
 
   return (
