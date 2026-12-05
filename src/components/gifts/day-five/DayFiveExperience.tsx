@@ -8,9 +8,9 @@ type RopePoint = { x: number; y: number; oldX: number; oldY: number; restX: numb
 
 const RECIPIENT = 'mi amor'
 const photos = [
-  '/images/day-05/foto-01-nosotros.jpg',
-  '/images/day-05/foto-02-mi-pelirroja.jpg',
-  '/images/day-05/foto-03-un-recuerdo.jpg',
+  `${import.meta.env.BASE_URL}images/day-05/foto-01-nosotros.jpg`,
+  `${import.meta.env.BASE_URL}images/day-05/foto-02-mi-pelirroja.jpg`,
+  `${import.meta.env.BASE_URL}images/day-05/foto-03-un-recuerdo.jpg`,
 ]
 const photoCaptions = ['nosotros', 'mi pelirroja', 'un recuerdo']
 const paragraphs = [
