@@ -718,7 +718,7 @@ export class TreeCanvas {
       ctx.shadowColor = 'rgba(255,229,176,.35)'
       ctx.shadowBlur = 3
       const finalPalette = config.estacionFinal === 'otoño' ? ['#f4a259', '#d1495b', '#edae49'] : ['#6fbf83', '#f18fae', '#a8d98d']
-      const bloom = this.finalReadySent ? clamp((this.elapsed - this.finaleStartedAt - (1 - leaf.depth / 7) * 0.95) / 1.3, 0, 1) : 0
+      const bloom = this.finalReadySent ? clamp((this.elapsed - this.finaleStartedAt - (leaf.depth / 7) * 0.95) / 1.3, 0, 1) : 0
       ctx.fillStyle = bloom > 0 ? colorMix(LEAF_COLORS[leaf.color], finalPalette[leaf.color % finalPalette.length], bloom) : LEAF_COLORS[leaf.color]
       ctx.beginPath()
       ctx.moveTo(0, 0)
@@ -786,7 +786,7 @@ export class TreeCanvas {
       ctx.shadowColor = leaf.read ? 'rgba(255,177,112,.28)' : '#ffd77d'
       ctx.shadowBlur = leaf.read ? 3 : 8 * pulse
       const memoryPalette = config.estacionFinal === 'otoño' ? ['#f4a259', '#d1495b', '#edae49'] : ['#6fbf83', '#f18fae', '#a8d98d']
-      const memoryBloom = this.finalReadySent ? clamp((this.elapsed - this.finaleStartedAt - (1 - branch.profundidad / 7) * 0.95) / 1.3, 0, 1) : 0
+      const memoryBloom = this.finalReadySent ? clamp((this.elapsed - this.finaleStartedAt - (branch.profundidad / 7) * 0.95) / 1.3, 0, 1) : 0
       ctx.fillStyle = memoryBloom > 0 ? colorMix(leaf.read ? '#d89a62' : '#f5c96e', memoryPalette[leaf.index % memoryPalette.length], memoryBloom) : leaf.read ? '#d89a62' : '#f5c96e'
       ctx.beginPath()
       ctx.moveTo(0, 0)
