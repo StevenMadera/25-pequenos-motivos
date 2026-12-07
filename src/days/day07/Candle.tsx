@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
+import type { CSSProperties } from 'react'
 
-interface CandleProps { style?: React.CSSProperties; className?: string }
+interface CandleProps { style?: CSSProperties; className?: string }
 export default function Candle({ style, className = '' }: CandleProps) {
   return <motion.div className={`d7-candle-wrap ${className}`} style={style} aria-label="Una vela encendida">
     <svg className="d7-candle" viewBox="0 0 110 240" role="img" aria-hidden="true">
