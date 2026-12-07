@@ -21,10 +21,7 @@ export const memoryThresholds: TimelineThreshold[] = config.recuerdos.map(
   (memory, index) => ({
     memoryId: memory.id,
     index,
-    progress:
-      TREE_START_PROGRESS +
-      ((TREE_END_PROGRESS - TREE_START_PROGRESS) * (index + 1)) /
-        (config.recuerdos.length + 1),
+    progress: TREE_END_PROGRESS,
   }),
 )
 
