@@ -31,19 +31,10 @@ function resolvePublicAsset(path: string) {
 }
 
 function readStoredProgress(): StoredTreeProgress {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { wateringProgress: 0, readMemoryIds: [] }
-    const parsed = JSON.parse(raw) as Partial<StoredTreeProgress>
-    return {
-      wateringProgress: Math.max(0, Math.min(0.7, Number(parsed.wateringProgress) || 0)),
-      readMemoryIds: Array.isArray(parsed.readMemoryIds)
-        ? parsed.readMemoryIds.filter((id): id is string => typeof id === 'string' && config.recuerdos.some((memory) => memory.id === id))
-        : [],
-    }
-  } catch {
-    return { wateringProgress: 0, readMemoryIds: [] }
-  }
+  // El Día 6 es una experiencia para recorrer desde cero en cada visita o recarga.
+  // También elimina el progreso guardado por versiones anteriores.
+  try { window.localStorage.removeItem(STORAGE_KEY) } catch { /* Sin almacenamiento, se inicia igualmente desde cero. */ }
+  return { wateringProgress: 0, readMemoryIds: [] }
 }
 
 export function resetProgress() {
@@ -192,17 +183,6 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   useEffect(() => {
     engineRef.current?.togglePause(paused)
   }, [paused])
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        wateringProgress: progress,
-        readMemoryIds,
-      }))
-    } catch {
-      // El guardado es opcional: nunca bloquea el árbol.
-    }
-  }, [progress, readMemoryIds])
 
   useEffect(() => {
     if (scene < 2 || paused || holding || activeMemory) return
