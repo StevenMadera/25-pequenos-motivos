@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react'
 import Candle from './Candle'
@@ -9,6 +10,7 @@ import WishButton from './WishButton'
 import { useCandleDrag } from './useCandleDrag'
 import { day07 } from './day07.config'
 import { TIMELINE } from './engine/timeline'
+import { THEME } from './engine/theme'
 import './day07.css'
 
 type Phase = 'ignite' | 'message' | 'transition' | 'explore' | 'finale' | 'wish'
@@ -23,6 +25,8 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   const [remembered, setRemembered] = useState<boolean[]>(day07.carta.parrafos.map(() => false))
   const memoryTime = useRef(day07.carta.parrafos.map(() => 0))
   const lastActivity = useRef(Date.now())
+  const lastProgressAt = useRef(Date.now())
+  const lastProgressPercent = useRef(0)
   const [hint, setHint] = useState(false)
   const [lightAllVisible, setLightAllVisible] = useState(false)
   const [allLit, setAllLit] = useState(false)
@@ -43,9 +47,11 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     }
   }, [radius])
   const onProgress = useCallback((percent: number) => {
+    if (percent > lastProgressPercent.current) { lastProgressPercent.current = percent; lastProgressAt.current = Date.now() }
     const milestone = percent >= 100 ? 100 : percent >= 75 ? 75 : percent >= 50 ? 50 : percent >= 25 ? 25 : 0
     if (milestone && !progressMilestones.current.has(milestone)) {
       progressMilestones.current.add(milestone)
+      lastProgressAt.current = Date.now()
       onTrack?.('day7_letter_progress', 7, { interaction: String(milestone) })
     }
   }, [onTrack])
@@ -83,10 +89,13 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   }, [phase])
   useEffect(() => {
     if (phase !== 'explore') return
+    lastActivity.current = Date.now()
+    lastProgressAt.current = Date.now()
     const timer = window.setInterval(() => {
       const idle = Date.now() - lastActivity.current
+      const noProgress = Date.now() - lastProgressAt.current
       if (idle > TIMELINE.hintAfterMs) setHint(true)
-      if (idle > TIMELINE.illuminateAllAfterMs) setLightAllVisible(true)
+      if (noProgress > TIMELINE.illuminateAllAfterMs) setLightAllVisible(true)
     }, 800)
     return () => clearInterval(timer)
   }, [phase])
@@ -128,11 +137,12 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   const mediaOpen = () => onTrack?.('day7_media_open', 7)
   const wish = () => { setWishDone(true); onTrack?.('day7_wish', 7) }
   const visibleWords = wordCount >= allWords.length ? allWords : allWords.slice(0, wordCount)
+  const themeStyle = { '--d7-wine': THEME.wine, '--d7-rose': THEME.rose, '--d7-cream': THEME.cream, '--d7-gold': THEME.gold, '--d7-gold2': THEME.goldLight } as CSSProperties
   const candleStyle = phase === 'message' || phase === 'ignite'
     ? { left: '50%', top: '68%', transform: 'translate(-50%,-50%)' }
     : phase === 'transition' ? { left: '50%', top: '82%', transform: 'translate(-50%,-50%) scale(.58)' }
     : phase === 'finale' || phase === 'wish' ? { left: '50%', top: '84%', transform: 'translate(-50%,-50%) scale(.58)' } : { left: position.x || '50%', top: position.y || '76%', transform: 'translate(-50%,-50%) scale(.64)' }
-  return <main ref={stage} className={`day07-experience d7-phase-${phase}`} aria-label="Una velita que encendí pensando en ti" role="dialog" aria-modal="true"
+  return <main ref={stage} className={`day07-experience d7-phase-${phase}`} aria-label="Una velita que encendí pensando en ti" role="dialog" aria-modal="true" style={themeStyle}
     onClick={() => {
       if (phase === 'message' && !messageDone) {
         setWordCount(allWords.length); setMessageDone(true); setLitCount(27)
