@@ -31,4 +31,4 @@ export const day07 = {
   },
   deseoFinal: 'Deseo pedido. Esta llama se queda encendida pensando en ti.',
   audio: null as string | null,
-} as const
+}
