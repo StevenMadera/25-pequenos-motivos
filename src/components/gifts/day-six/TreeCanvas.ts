@@ -682,7 +682,7 @@ export class TreeCanvas {
       const x1 = centerX + endX * w * this.treeScale
       const y1 = baseY - (0.81 - endY) * h * this.treeScale
       const cx = centerX + controlX * this.treeScale
-      const cy = baseY - (0.81 - controlY) * h
+      const cy = baseY - (0.81 - controlY) * h * this.treeScale
       const width = Math.max(0.7, branch.grosor * (1 - branch.profundidad * 0.105))
       ctx.strokeStyle = bark
       ctx.lineWidth = width
