@@ -381,3 +381,4 @@
 @media(prefers-reduced-motion:reduce) {
   .day-six-replay-fade { animation-duration:.01ms; }
 }
+.day-six-top-controls.is-final { z-index:40; }
