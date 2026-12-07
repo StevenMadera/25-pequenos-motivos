@@ -114,7 +114,7 @@ export class TreeCanvas {
   private previousProgress = 0
   private readonly onFrame = (time: number) => this.tick(time)
 
-  private get treeScale() { return clamp(Math.min(1, this.width / 480, this.height / 820), 0.72, 1) }
+  private get treeScale() { return clamp(Math.min(1, this.width / 500, this.height / 850), 0.72, 1) }
 
   constructor(
     canvas: HTMLCanvasElement,
