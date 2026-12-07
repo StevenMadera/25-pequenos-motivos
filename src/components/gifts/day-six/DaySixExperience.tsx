@@ -27,7 +27,7 @@ const STORAGE_KEY = '25-pequenos-motivos:day-six:progress'
 
 function resolvePublicAsset(path: string) {
   if (/^(https?:|data:|blob:)/i.test(path)) return path
-  return `${import.meta.env.BASE_URL}${path.replace(/^\\/+/, '')}`
+  return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
 }
 
 function readStoredProgress(): StoredTreeProgress {
