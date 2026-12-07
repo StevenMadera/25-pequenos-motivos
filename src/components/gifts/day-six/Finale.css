@@ -1,0 +1,44 @@
+
+.day-six-falling-canvas { position:absolute; z-index:2; inset:0; width:100%; height:100%; pointer-events:none; }
+.day-six-letter-backdrop {
+  position:absolute; z-index:30; inset:0; display:grid; place-items:center;
+  padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+  background:rgba(7,9,20,.56); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+  animation:day-six-letter-dim .9s ease both;
+}
+.day-six-final-letter {
+  position:relative; width:min(85vw,420px); max-height:84dvh; min-height:min(360px,72dvh);
+  overflow:hidden; border-radius:5px; color:#3b2a26; background:#f3e6d3;
+  box-shadow:0 26px 90px rgba(0,0,0,.48),0 4px 18px rgba(54,34,25,.22);
+  animation:day-six-letter-rise .9s cubic-bezier(.18,.82,.22,1) both;
+}
+.day-six-final-letter::before {
+  content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.2;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.16'/%3E%3C/svg%3E");
+}
+.day-six-letter-scroll { position:relative; z-index:1; max-height:84dvh; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:38px clamp(22px,6vw,34px) 34px; text-align:center; }
+.day-six-letter-scroll::-webkit-scrollbar { display:none; }
+.day-six-letter-scroll h2 { margin:0; color:#9b2335; font:clamp(32px,8vw,38px)/1.12 'Pinyon Script',cursive; overflow-wrap:anywhere; text-decoration:underline wavy #c9a77c; text-decoration-thickness:1px; text-underline-offset:8px; }
+.day-six-letter-divider { display:flex; align-items:center; justify-content:center; gap:12px; margin:14px auto 24px; max-width:220px; color:#b58b56; }
+.day-six-letter-divider span { height:1px; flex:1; background:#c9a77c; position:relative; }
+.day-six-letter-divider span:first-child::after,.day-six-letter-divider span:last-child::before { content:''; position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:#c9a77c; }
+.day-six-letter-divider span:first-child::after { right:0; } .day-six-letter-divider span:last-child::before { left:0; }
+.day-six-letter-divider b { font-size:13px; font-weight:400; }
+.day-six-letter-paragraphs p { margin:0 0 17px; color:#49352e; font:20px/1.58 'Cormorant Garamond',Georgia,serif; white-space:pre-wrap; overflow-wrap:anywhere; opacity:0; animation:day-six-letter-copy .8s ease both; }
+.day-six-letter-signature { margin:28px 0 8px; color:#9b2335; text-align:right; font:32px/1.1 'Pinyon Script',cursive; overflow-wrap:anywhere; }
+.day-six-letter-replay { display:inline-block; margin:16px 0 0; padding:4px 2px; color:#806c60; border:0; border-bottom:1px solid rgba(128,108,96,.5); background:transparent; font:italic 14px 'Cormorant Garamond',Georgia,serif; cursor:pointer; }
+.day-six-letter-replay:focus-visible { outline:2px solid #9b2335; outline-offset:4px; }
+.day-six-letter-chevron { position:absolute; z-index:2; bottom:8px; left:50%; color:rgba(128,108,96,.7); font:28px/1 Georgia,serif; transform:translateX(-50%); animation:day-six-chevron 1.4s ease-in-out infinite; pointer-events:none; }
+@keyframes day-six-letter-rise { from { opacity:0; transform:translateY(90px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes day-six-letter-dim { from { opacity:0; } to { opacity:1; } }
+@keyframes day-six-letter-copy { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes day-six-chevron { 0%,100% { opacity:.25; transform:translate(-50%,0); } 50% { opacity:.8; transform:translate(-50%,5px); } }
+.day-six-letter-backdrop.is-paused *, .day-six-letter-backdrop.is-paused *::before { animation-play-state:paused !important; }
+@media(max-width:380px) {
+  .day-six-final-letter { width:88vw; max-height:82dvh; }
+  .day-six-letter-scroll { padding:30px 20px 28px; }
+  .day-six-letter-paragraphs p { font-size:18px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .day-six-letter-backdrop,.day-six-final-letter,.day-six-letter-paragraphs p,.day-six-letter-chevron { animation:none; opacity:1; }
+}
