@@ -12,7 +12,7 @@ export default function MediaFrame({ lit, onOpen }: MediaFrameProps) {
     {day07.media.tipo === 'foto' ? <img src={src} alt="Una fotografía para recordar esta noche" onError={() => setFailed(true)} /> :
       <div className="d7-video-shell">
         <video src={src} poster={poster} playsInline preload="metadata" muted={!playing}
-          controls={playing} onError={() => setFailed(true)} onPlay={() => { setPlaying(true); onOpen() }} />
+          controls={playing} onError={() => setFailed(true)} onPlay={() => setPlaying(true)} />
         {lit && !playing && <button type="button" className="d7-video-play" onClick={(event) => {
           const video = event.currentTarget.parentElement?.querySelector('video')
           if (video) void video.play().catch(() => setFailed(true))
