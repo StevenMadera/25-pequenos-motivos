@@ -425,14 +425,17 @@ export class TreeCanvas {
     if (this.memoryLeaves.some((leaf) => leaf.memoryId === memoryId)) return
     if (this.growth < 1 || this.progress < TREE_END_PROGRESS) return
     const usedBranches = new Set(this.memoryLeaves.map((leaf) => leaf.branchIndex))
+    // Repartir los recuerdos entre ramas exteriores de varios niveles.
+    // Limitarse a las puntas del nivel 7 concentraba hojas y podía dejar recuerdos solapados.
     const terminals = this.branches.map((branch, branchIndex) => ({ branch, branchIndex }))
       .filter(({ branch, branchIndex }) =>
-        branch.profundidad === clamp(Math.floor(this.growth * 7) + 1, 1, 7) &&
-        !usedBranches.has(branchIndex),
+        branch.profundidad >= 5 && !usedBranches.has(branchIndex),
       )
       .sort((a, b) => a.branch.x1 - b.branch.x1)
     if (!terminals.length) return
-    const slot = Math.round(((index + 0.5) / Math.max(1, config.recuerdos.length)) * (terminals.length - 1))
+    const slot = Math.round(
+      (index / Math.max(1, config.recuerdos.length - 1)) * (terminals.length - 1),
+    )
     const selected = terminals[clamp(slot, 0, terminals.length - 1)]
     this.memoryLeaves.push({ memoryId, index, branchIndex: selected.branchIndex, state: 'brotando', bornAt: this.elapsed, phase: this.seedRandom() * TAU, read: this.readMemoryIds.has(memoryId) })
     this.emit(this.width * 0.5 + selected.branch.x1 * this.width * this.treeScale, this.height * 0.81 - (0.81 - selected.branch.y1) * this.height * this.treeScale, 18, 1)
@@ -498,7 +501,8 @@ export class TreeCanvas {
 
     if (this.held && this.scene >= 2) {
       const oldProgress = this.progress
-      const rate = this.scene === 2 ? 0.032 : 0.027
+      // Acelerar la segunda mitad para que el tramo final no se sienta interminable.
+      const rate = this.scene === 2 ? 0.04 : 0.05
       this.progress = Math.min(this.scene === 2 ? TREE_START_PROGRESS : TREE_END_PROGRESS, this.progress + dt * rate)
       this.growth = this.scene === 2
         ? clamp((this.progress - 0.035) / (TREE_START_PROGRESS - 0.035), 0, 1)
