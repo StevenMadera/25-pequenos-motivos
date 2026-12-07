@@ -8,6 +8,8 @@ interface LetterProps {
 export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, onProgress, onMemory }: LetterProps) {
   const ref = useRef<HTMLDivElement>(null)
   const previous = useRef(0)
+  const latest = useRef({ x, y, radius, remembered, allLit, onMemory, onProgress })
+  latest.current = { x, y, radius, remembered, allLit, onMemory, onProgress }
   const items = useMemo(() => day07.carta.parrafos, [])
   useEffect(() => {
     const node = ref.current
@@ -15,25 +17,30 @@ export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, 
     const tick = (now: number) => {
       const dt = previous.current ? Math.min((now - previous.current) / 1000, .033) : 0
       previous.current = now
+      const current = latest.current
+      const stageBounds = node.parentElement?.getBoundingClientRect() ?? node.getBoundingClientRect()
       const bounds = node.getBoundingClientRect()
-      const px = bounds.left + x, py = bounds.top + y
+      const px = stageBounds.left + current.x, py = stageBounds.top + current.y
       let litCount = 0
       const paragraphs = node.querySelectorAll<HTMLElement>('[data-letter-index]')
       paragraphs.forEach((paragraph, index) => {
         const rect = paragraph.getBoundingClientRect()
         const distance = Math.hypot(rect.left + rect.width / 2 - px, rect.top + rect.height / 2 - py)
         onMemory(index, dt, distance)
-        if (remembered[index] || allLit || distance < radius) litCount++
+        const isRemembered = current.remembered[index] || current.allLit
+        paragraph.style.opacity = isRemembered ? (distance < current.radius ? '1' : '.48') : distance < current.radius ? '1' : '.035'
+        paragraph.style.filter = distance < current.radius ? 'blur(0)' : isRemembered ? 'blur(.35px)' : 'blur(3px)'
+        if (isRemembered || distance < current.radius) litCount++
       })
       const percent = Math.round((litCount / Math.max(1, paragraphs.length)) * 100)
       onProgress(percent)
-      if (!allLit && py > bounds.bottom - 100 && node.scrollTop < node.scrollHeight - node.clientHeight) node.scrollTop += Math.min(8, (py - (bounds.bottom - 100)) * .05)
-      if (!allLit && py < bounds.top + 100 && node.scrollTop > 0) node.scrollTop -= Math.min(8, (bounds.top + 100 - py) * .05)
+      if (!current.allLit && py > stageBounds.bottom - 100 && node.scrollTop < node.scrollHeight - node.clientHeight) node.scrollTop += Math.min(8, (py - (stageBounds.bottom - 100)) * .05)
+      if (!current.allLit && py < stageBounds.top + 100 && node.scrollTop > 0) node.scrollTop -= Math.min(8, (stageBounds.top + 100 - py) * .05)
       raf = requestAnimationFrame(tick)
     }
     let raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [x, y, radius, remembered, allLit, onMemory, onProgress])
+  }, [])
   const paperRect = ref.current?.getBoundingClientRect()
   const localX = paperRect ? x - paperRect.left : x
   const localY = paperRect ? y - paperRect.top : y
