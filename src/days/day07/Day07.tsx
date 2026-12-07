@@ -131,7 +131,15 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     const timer = window.setTimeout(() => setPhase('wish'), TIMELINE.finaleMs + 3000)
     return () => clearTimeout(timer)
   }, [phase])
-  useEffect(() => { if (audio.current) { if (sound) void audio.current.play().catch(() => setSound(false)); else audio.current.pause() } }, [sound])
+  const toggleSound = () => {
+    const next = !sound
+    setSound(next)
+    if (audio.current) {
+      audio.current.volume = 0.16
+      if (next) void audio.current.play().catch(() => setSound(false))
+      else audio.current.pause()
+    }
+  }
   const close = () => { onTrack?.('day7_complete', 7); onComplete?.(); onClose?.() }
   const revealAll = () => { setAllLit(true); setRemembered(day07.carta.parrafos.map(() => true)); setLightAllVisible(false); onTrack?.('day7_light_all', 7) }
   const mediaOpen = () => onTrack?.('day7_media_open', 7)
@@ -154,7 +162,7 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     <DistantCandles lit={litCount} highlight={phase === 'wish' || phase === 'finale'} reduced={reduced}/>
     <div className="d7-background-glow" />
     <button className="d7-close" type="button" onClick={close} aria-label="Cerrar experiencia"><ArrowLeft size={18}/></button>
-    {day07.audio && <button className="d7-sound" type="button" onClick={() => setSound((v) => !v)} aria-label={sound ? 'Desactivar sonido' : 'Activar sonido'}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>}
+    {day07.audio && <button className="d7-sound" type="button" onClick={toggleSound} aria-label={sound ? 'Desactivar sonido' : 'Activar sonido'}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>}
     {day07.audio && <audio ref={audio} src={day07.audio.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${day07.audio}` : day07.audio} loop preload="none"/>}
     <AnimatePresence mode="wait">
       {phase === 'message' && <motion.section key="message" className="d7-message" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
