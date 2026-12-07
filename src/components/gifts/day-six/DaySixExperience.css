@@ -361,3 +361,23 @@
   from { opacity: 1; transform: translateY(0) scale(1) rotateX(0); }
   to { opacity: 0; transform: translateY(48px) scale(.32) rotateX(-18deg) rotateZ(3deg); }
 }
+
+.day-six-experience { min-height:100dvh; padding-bottom:env(safe-area-inset-bottom); }
+.day-six-replay-fade { position:absolute; z-index:100; inset:0; background:#05060c; animation:day-six-replay-fade .9s ease both; pointer-events:none; }
+@keyframes day-six-replay-fade { 0% { opacity:0; } 18%,78% { opacity:1; } 100% { opacity:0; } }
+@media(max-width:380px) {
+  .day-six-brand { top:max(10px,env(safe-area-inset-top)); font-size:22px; }
+  .day-six-heading { top:12%; }
+  .day-six-heading p { font-size:clamp(19px,5.7vw,23px); line-height:1.22; }
+  .day-six-progress-label { font-size:8px; }
+  .day-six-scene-index { bottom:max(9px,env(safe-area-inset-bottom)); }
+}
+@media(orientation:landscape) and (max-height:520px) {
+  .day-six-heading { top:15%; }
+  .day-six-heading p { font-size:clamp(18px,3vw,25px); }
+  .day-six-instruction { bottom:max(4%,env(safe-area-inset-bottom)); }
+  .day-six-progress-ring { transform:scale(.82); transform-origin:bottom right; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .day-six-replay-fade { animation-duration:.01ms; }
+}
