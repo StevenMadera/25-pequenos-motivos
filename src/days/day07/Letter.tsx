@@ -34,8 +34,11 @@ export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, 
     let raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [x, y, radius, remembered, allLit, onMemory, onProgress])
+  const paperRect = ref.current?.getBoundingClientRect()
+  const localX = paperRect ? x - paperRect.left : x
+  const localY = paperRect ? y - paperRect.top : y
   return <div className="d7-letter-stage">
-    <div className="d7-letter-paper" ref={ref} style={{ ['--light-x' as string]: `${x}px`, ['--light-y' as string]: `${y}px`, ['--light-r' as string]: `${radius}px` }}>
+    <div className="d7-letter-paper" ref={ref} style={{ ['--light-x' as string]: `${localX}px`, ['--light-y' as string]: `${localY}px`, ['--light-r' as string]: `${radius}px` }}>
       <div className={`d7-letter-darkness ${allLit ? 'is-open' : ''}`} />
       <article className="d7-letter-content">
         <span className="d7-letter-kicker">UNA CARTA PARA TI · 07.12</span>
