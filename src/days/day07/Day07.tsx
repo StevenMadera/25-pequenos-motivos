@@ -191,7 +191,7 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     {phase === 'wish' && <motion.section className="d7-wish-scene" initial={{opacity:0}} animate={{opacity:1}}>
       <WishButton label={day07.instrucciones.deseo} onComplete={wish}/>
       {wishDone && <motion.div className="d7-wish-result" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}}>
-        <motion.span className="d7-wish-star" initial={{opacity:0,y:90,x:-10,scale:.4}} animate={{opacity:1,y:-36,x:12,scale:1}} transition={{duration:1.7,ease:[.2,.8,.2,1]}}>✦</motion.span><p>{day07.deseoFinal}</p>
+        <motion.span className="d7-wish-star" initial={{opacity:0,y:90,x:-10,scale:.4}} animate={{opacity:[0,1,1],y:[90,-80,-290],x:[-10,25,70],scale:[.4,1.35,1]}} transition={{duration:2.5,ease:[.2,.8,.2,1]}}>✦</motion.span><p>{day07.deseoFinal}</p>
         <button type="button" onClick={() => { setPhase('explore'); setAllLit(false); setWishDone(false); setRemembered(day07.carta.parrafos.map(() => false)); memoryTime.current = day07.carta.parrafos.map(() => 0) }}>Volver a leer</button>
         <button type="button" onClick={close}>Cerrar</button>
       </motion.div>}
