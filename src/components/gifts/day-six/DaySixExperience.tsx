@@ -420,7 +420,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
             <div className="day-six-memory-paper">
               {activeMemory.foto && (
                 <figure className="day-six-memory-photo">
-                  <img src={activeMemory.foto} alt={`Fotografía del recuerdo: ${activeMemory.titulo}`} />
+                  <img src={activeMemory.foto} alt={`Fotografía del recuerdo: ${activeMemory.titulo}`} onError={(event) => { event.currentTarget.style.display = "none" }} />
                 </figure>
               )}
               <h2>{activeMemory.titulo}</h2>
