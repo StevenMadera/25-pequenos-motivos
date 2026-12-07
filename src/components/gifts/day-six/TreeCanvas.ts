@@ -332,6 +332,14 @@ export class TreeCanvas {
       return
     }
     if (this.pendingMemoryId) return
+    // Las hojas-recuerdo solo se pueden tocar cuando el árbol llegó al 100%.
+    if (this.growth < 1 || this.progress < TREE_END_PROGRESS) {
+      this.pressPending = true
+      this.pressStartedAt = this.elapsed
+      this.pressX = x
+      this.pressY = y
+      return
+    }
     const hit = this.findMemoryLeaf(x, y)
     if (hit) {
       this.pendingMemoryId = hit.memoryId
@@ -395,6 +403,8 @@ export class TreeCanvas {
   }
 
   markMemoryRead(memoryId: string) {
+    // Liberar siempre el bloqueo de selección permite seguir explorando y regando.
+    if (this.pendingMemoryId === memoryId) this.pendingMemoryId = null
     this.readMemoryIds.add(memoryId)
     const leaf = this.memoryLeaves.find((item) => item.memoryId === memoryId)
     if (leaf) { leaf.read = true; leaf.state = 'viva' }
@@ -413,6 +423,7 @@ export class TreeCanvas {
 
   private spawnMemoryLeaf(memoryId: string, index: number) {
     if (this.memoryLeaves.some((leaf) => leaf.memoryId === memoryId)) return
+    if (this.growth < 1 || this.progress < TREE_END_PROGRESS) return
     const usedBranches = new Set(this.memoryLeaves.map((leaf) => leaf.branchIndex))
     const terminals = this.branches.map((branch, branchIndex) => ({ branch, branchIndex }))
       .filter(({ branch, branchIndex }) =>
@@ -425,8 +436,10 @@ export class TreeCanvas {
     const selected = terminals[clamp(slot, 0, terminals.length - 1)]
     this.memoryLeaves.push({ memoryId, index, branchIndex: selected.branchIndex, state: 'brotando', bornAt: this.elapsed, phase: this.seedRandom() * TAU, read: this.readMemoryIds.has(memoryId) })
     this.emit(this.width * 0.5 + selected.branch.x1 * this.width * this.treeScale, this.height * 0.81 - (0.81 - selected.branch.y1) * this.height * this.treeScale, 18, 1)
-    this.scene = 4
-    this.onScene(4, this.progress)
+    if (this.scene < 4) {
+      this.scene = 4
+      this.onScene(4, this.progress)
+    }
     this.dirtyLayer = true
   }
 
@@ -740,6 +753,7 @@ export class TreeCanvas {
   private drawMemoryLeaves(ctx: CanvasRenderingContext2D, w: number, h: number) {
     const centerX = w * 0.5
     const baseY = h * 0.81
+    if (this.growth < 1 || this.progress < TREE_END_PROGRESS) return
     this.memoryLeaves.forEach((leaf) => {
       if (leaf.state === 'oculta' || leaf.state === 'caída' || leaf.state === 'desvanecida') return
       const branch = this.branches[leaf.branchIndex]
