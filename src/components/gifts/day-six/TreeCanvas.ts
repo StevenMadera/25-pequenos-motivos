@@ -79,6 +79,7 @@ export class TreeCanvas {
   private readonly onMemorySelect: MemorySelect
   private readonly onFinalReady: FinalReady
   private finalReadySent = false
+  private finaleStartedAt = 0
   private readonly reducedMotion: boolean
   private width = 0
   private height = 0
@@ -112,6 +113,8 @@ export class TreeCanvas {
   private seedGlow = 0
   private previousProgress = 0
   private readonly onFrame = (time: number) => this.tick(time)
+
+  private get treeScale() { return clamp(Math.min(1, this.width / 480, this.height / 820), 0.72, 1) }
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -147,6 +150,7 @@ export class TreeCanvas {
     }
     if (this.readMemoryIds.size >= config.recuerdos.length && this.progress >= TREE_END_PROGRESS) {
       this.finalReadySent = true
+      this.finaleStartedAt = this.elapsed
       this.scene = 5
       this.onScene(5, this.progress)
       this.onFinalReady('FINAL_READY')
@@ -254,6 +258,16 @@ export class TreeCanvas {
     ctx.fillStyle = sky
     ctx.fillRect(0, 0, w, h)
 
+    if (this.finalReadySent) {
+      const sunX = w * 0.5, sunY = h * 0.59, sunR = Math.min(w, h) * 0.19
+      const rays = ctx.createRadialGradient(sunX, sunY, sunR * 0.55, sunX, sunY, sunR * 1.65)
+      rays.addColorStop(0, 'rgba(255,218,166,.34)')
+      rays.addColorStop(1, 'rgba(255,218,166,0)')
+      ctx.fillStyle = rays
+      ctx.fillRect(sunX - sunR * 1.7, sunY - sunR * 1.7, sunR * 3.4, sunR * 3.4)
+      ctx.fillStyle = 'rgba(255,222,176,.34)'
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, TAU); ctx.fill()
+    }
     const hillTop = h * 0.77
     const hill = ctx.createLinearGradient(0, hillTop, 0, h)
     hill.addColorStop(0, '#332c36')
@@ -364,6 +378,11 @@ export class TreeCanvas {
     this.pressPending = false
     this.pendingMemoryId = null
     this.finalReadySent = false
+    this.finaleStartedAt = 0
+    this.elapsed = 0
+    this.lastTime = 0
+    this.particles.forEach((particle) => { particle.life = 0 })
+    this.branches.forEach((branch) => { branch.progreso = 0 })
     this.memoryLeaves.splice(0, this.memoryLeaves.length)
     this.readMemoryIds.clear()
     this.onScene(1, 0)
@@ -476,6 +495,7 @@ export class TreeCanvas {
       }
       if (this.readMemoryIds.size >= config.recuerdos.length && this.progress >= TREE_END_PROGRESS && !this.finalReadySent) {
         this.finalReadySent = true
+        this.finaleStartedAt = this.elapsed
         this.scene = 5
         this.onScene(5, this.progress)
         this.onFinalReady('FINAL_READY')
@@ -521,11 +541,11 @@ export class TreeCanvas {
       const targetY = targetBranch ? 0.81 - (0.81 - targetBranch.y1) : fly.y
       const x = (lastMemory ? lerp(fly.x, targetX, 0.72) : fly.x + (this.reducedMotion ? 0 : Math.sin(this.elapsed * fly.speed + fly.phase) * 0.018)) * w
       const y = (lastMemory ? lerp(fly.y, targetY, 0.72) : fly.y + (this.reducedMotion ? 0 : Math.cos(this.elapsed * fly.speed * 0.8 + fly.phase) * 0.025)) * h
-      const alpha = lastMemory ? 0.62 + Math.sin(this.elapsed * 3 + fly.phase) * 0.24 : this.reducedMotion ? 0.55 : 0.35 + (Math.sin(this.elapsed * 2 + fly.phase) + 1) * 0.3
+      const alpha = this.finalReadySent ? 0.38 + (Math.sin(this.elapsed * 2.2 + fly.phase) + 1) * 0.18 : lastMemory ? 0.62 + Math.sin(this.elapsed * 3 + fly.phase) * 0.24 : this.reducedMotion ? 0.55 : 0.35 + (Math.sin(this.elapsed * 2 + fly.phase) + 1) * 0.3
       ctx.globalAlpha = alpha
       ctx.shadowColor = '#ffd88a'
-      ctx.shadowBlur = 13
-      ctx.fillStyle = '#ffe4a3'
+      ctx.shadowBlur = this.finalReadySent ? 7 : 13
+      ctx.fillStyle = this.finalReadySent ? '#e9b85f' : '#ffe4a3'
       ctx.beginPath()
       ctx.arc(x, y, fly.radius, 0, TAU)
       ctx.fill()
@@ -652,11 +672,11 @@ export class TreeCanvas {
       const sway = wind * (branch.profundidad / 7) * w
       const controlX = (branch.x0 + endX) * 0.5 * w + sway + (this.reducedMotion ? 0 : Math.sin(this.elapsed + branch.seed) * branch.profundidad * 0.35)
       const controlY = (branch.y0 + endY) * 0.5
-      const x0 = centerX + branch.x0 * w
-      const y0 = baseY - (0.81 - branch.y0) * h
-      const x1 = centerX + endX * w
-      const y1 = baseY - (0.81 - endY) * h
-      const cx = centerX + controlX
+      const x0 = centerX + branch.x0 * w * this.treeScale
+      const y0 = baseY - (0.81 - branch.y0) * h * this.treeScale
+      const x1 = centerX + endX * w * this.treeScale
+      const y1 = baseY - (0.81 - endY) * h * this.treeScale
+      const cx = centerX + controlX * this.treeScale
       const cy = baseY - (0.81 - controlY) * h
       const width = Math.max(0.7, branch.grosor * (1 - branch.profundidad * 0.105))
       ctx.strokeStyle = bark
@@ -683,8 +703,8 @@ export class TreeCanvas {
       const reveal = clamp((treeProgress - leaf.reveal) / 0.09, 0, 1)
       if (reveal <= 0) continue
       const bounce = this.reducedMotion ? 1 : Math.min(1.15, reveal * 1.35) - Math.max(0, reveal - 0.78) * 0.68
-      const x = centerX + leaf.x * w + wind * leaf.depth * 9
-      const y = baseY - (0.81 - leaf.y) * h
+      const x = centerX + leaf.x * w * this.treeScale + wind * leaf.depth * 9 * this.treeScale
+      const y = baseY - (0.81 - leaf.y) * h * this.treeScale
       const scale = bounce * leaf.scale * Math.min(w, h) * 0.028
       ctx.save()
       ctx.translate(x, y)
@@ -692,7 +712,9 @@ export class TreeCanvas {
       ctx.scale(scale / 10, scale / 10)
       ctx.shadowColor = 'rgba(255,229,176,.35)'
       ctx.shadowBlur = 3
-      ctx.fillStyle = LEAF_COLORS[leaf.color]
+      const finalPalette = config.estacionFinal === 'otoño' ? ['#f4a259', '#d1495b', '#edae49'] : ['#6fbf83', '#f18fae', '#a8d98d']
+      const bloom = this.finalReadySent ? clamp((this.elapsed - this.finaleStartedAt - (1 - leaf.depth / 7) * 0.95) / 1.3, 0, 1) : 0
+      ctx.fillStyle = bloom > 0 ? colorMix(LEAF_COLORS[leaf.color], finalPalette[leaf.color % finalPalette.length], bloom) : LEAF_COLORS[leaf.color]
       ctx.beginPath()
       ctx.moveTo(0, 0)
       ctx.bezierCurveTo(12, -13, 25, -11, 25, 0)
@@ -723,8 +745,8 @@ export class TreeCanvas {
       if (branchT <= 0) return
       const branchX = lerp(branch.x0, branch.x1, branchT)
       const branchY = lerp(branch.y0, branch.y1, branchT)
-      let x = centerX + branchX * w + sway + own
-      let y = baseY - (0.81 - branchY) * h + Math.cos(this.elapsed * 1.2 + leaf.phase) * 2
+      let x = centerX + branchX * w * this.treeScale + sway + own
+      let y = baseY - (0.81 - branchY) * h * this.treeScale + Math.cos(this.elapsed * 1.2 + leaf.phase) * 2
       let detachedAlpha = 1
       if (leaf.state === 'desprendida') {
         const travel = clamp((this.elapsed - (leaf.detachedAt ?? this.elapsed)) / 0.7, 0, 1)
