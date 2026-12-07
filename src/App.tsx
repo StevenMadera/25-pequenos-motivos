@@ -122,7 +122,7 @@ const handleTrapSelect = () => {
   useEffect(() => {
     if (
       selectedGift &&
-      !(import.meta.env.DEV && [2, 3, 4, 5, 6].includes(selectedGift.id))
+      !(import.meta.env.DEV && [2, 3, 4, 5, 6, 7].includes(selectedGift.id))
     ) {
       track('gift_open', selectedGift.id)
     }
