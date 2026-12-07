@@ -14,6 +14,7 @@ export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, 
   useEffect(() => {
     const node = ref.current
     if (!node) return
+    const paragraphs = node.querySelectorAll<HTMLElement>('[data-letter-index]')
     const tick = (now: number) => {
       const dt = previous.current ? Math.min((now - previous.current) / 1000, .033) : 0
       previous.current = now
@@ -21,8 +22,8 @@ export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, 
       const stageBounds = node.parentElement?.getBoundingClientRect() ?? node.getBoundingClientRect()
       const px = stageBounds.left + current.x, py = stageBounds.top + current.y
       let litCount = 0
-      const paragraphs = node.querySelectorAll<HTMLElement>('[data-letter-index]')
-      paragraphs.forEach((paragraph) => {
+      for (let paragraphIndex = 0; paragraphIndex < paragraphs.length; paragraphIndex++) {
+        const paragraph = paragraphs[paragraphIndex]
         const index = Number(paragraph.dataset.letterIndex)
         const rect = paragraph.getBoundingClientRect()
         const distance = Math.hypot(rect.left + rect.width / 2 - px, rect.top + rect.height / 2 - py)
@@ -31,7 +32,7 @@ export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, 
         paragraph.style.opacity = isRemembered ? (distance < current.radius ? '1' : '.48') : distance < current.radius ? '1' : '.035'
         paragraph.style.filter = distance < current.radius ? 'blur(0)' : isRemembered ? 'blur(.35px)' : 'blur(3px)'
         if (isRemembered || distance < current.radius) litCount++
-      })
+      }
       const percent = Math.round((litCount / Math.max(1, paragraphs.length)) * 100)
       onProgress(percent)
       if (!current.allLit && py > stageBounds.bottom - 100 && node.scrollTop < node.scrollHeight - node.clientHeight) node.scrollTop += Math.min(8, (py - (stageBounds.bottom - 100)) * .05)
