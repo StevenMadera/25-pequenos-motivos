@@ -9,7 +9,7 @@ interface FallingLeaf {
   x: number; y: number; vx: number; vy: number; rotation: number
   spin: number; phase: number; size: number; color: string
   delay: number; state: 'waiting' | 'falling' | 'resting' | 'fading' | 'target'
-  age: number; targetX: number; targetY: number; targetAt: number
+  age: number; landedAt?: number; targetX: number; targetY: number; targetAt: number
 }
 
 const COLORS = ['#f4a259', '#d1495b', '#edae49', '#f7c879', '#b85c55']
@@ -60,8 +60,8 @@ export class FallingLeavesEngine {
     for (let i = 0; i < total; i += 1) {
       const target = this.targets[i % Math.max(1, this.targets.length)]
       this.leaves.push({
-        x: this.random() * this.width,
-        y: -this.random() * this.height * 0.8,
+        x: this.width * (0.3 + this.random() * 0.4),
+        y: this.height * (0.48 + this.random() * 0.16),
         vx: (this.random() - 0.5) * 26,
         vy: 34 + this.random() * 68,
         rotation: this.random() * Math.PI * 2,
@@ -194,10 +194,11 @@ export class FallingLeavesEngine {
         leaf.x += (this.reducedMotion ? 0 : Math.sin(this.elapsed * 2 + leaf.phase) * 5) * dt
         if (leaf.y > this.height * 0.83) {
           leaf.state = 'resting'
+          leaf.landedAt = this.elapsed
           leaf.y = this.height * 0.83
           leaf.age = Math.max(leaf.age, 0)
         }
-        if (leaf.state === 'resting' && leaf.age > 2.4) leaf.state = 'fading'
+        if (leaf.state === 'resting' && this.elapsed - (leaf.landedAt ?? this.elapsed) > 2.4) leaf.state = 'fading'
       }
 
       let alpha = leaf.state === 'fading' ? clamp(1 - (leaf.age - 2.4) / 1.2, 0, 1) : 1
