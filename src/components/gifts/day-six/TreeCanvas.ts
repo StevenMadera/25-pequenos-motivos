@@ -360,7 +360,7 @@ export class TreeCanvas {
       if (branchT <= 0) continue
       const branchX = lerp(branch.x0, branch.x1, branchT)
       const branchY = lerp(branch.y0, branch.y1, branchT)
-      const lx = centerX + branchX * this.width + sway
+      const lx = centerX + branchX * this.width * this.treeScale + sway
       const ly = baseY - (0.81 - branchY) * this.height
       const distance = Math.hypot(x - lx, y - ly)
       if (distance <= 28 && distance < nearest) { winner = leaf; nearest = distance }
@@ -384,6 +384,10 @@ export class TreeCanvas {
     this.particles.forEach((particle) => { particle.life = 0 })
     this.branches.forEach((branch) => { branch.progreso = 0 })
     this.memoryLeaves.splice(0, this.memoryLeaves.length)
+    this.branches.splice(0, this.branches.length)
+    this.leaves.splice(0, this.leaves.length)
+    this.createTree()
+    this.seedGlow = 0
     this.readMemoryIds.clear()
     this.onScene(1, 0)
     this.onProgress(0)
@@ -400,6 +404,7 @@ export class TreeCanvas {
     this.dirtyLayer = true
     if (this.readMemoryIds.size >= config.recuerdos.length && this.progress >= TREE_END_PROGRESS && !this.finalReadySent) {
       this.finalReadySent = true
+      this.finaleStartedAt = this.elapsed
       this.scene = 5
       this.onScene(5, this.progress)
       this.onFinalReady('FINAL_READY')
@@ -419,7 +424,7 @@ export class TreeCanvas {
     const slot = Math.round(((index + 0.5) / Math.max(1, config.recuerdos.length)) * (terminals.length - 1))
     const selected = terminals[clamp(slot, 0, terminals.length - 1)]
     this.memoryLeaves.push({ memoryId, index, branchIndex: selected.branchIndex, state: 'brotando', bornAt: this.elapsed, phase: this.seedRandom() * TAU, read: this.readMemoryIds.has(memoryId) })
-    this.emit(this.width * 0.5 + selected.branch.x1 * this.width, this.height * 0.81 - (0.81 - selected.branch.y1) * this.height, 18, 1)
+    this.emit(this.width * 0.5 + selected.branch.x1 * this.width * this.treeScale, this.height * 0.81 - (0.81 - selected.branch.y1) * this.height * this.treeScale, 18, 1)
     this.scene = 4
     this.onScene(4, this.progress)
     this.dirtyLayer = true
