@@ -132,7 +132,7 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     ? { left: '50%', top: '68%', transform: 'translate(-50%,-50%)' }
     : phase === 'transition' ? { left: '50%', top: '82%', transform: 'translate(-50%,-50%) scale(.58)' }
     : phase === 'finale' || phase === 'wish' ? { left: '50%', top: '84%', transform: 'translate(-50%,-50%) scale(.58)' } : { left: position.x || '50%', top: position.y || '76%', transform: 'translate(-50%,-50%) scale(.64)' }
-  return <main ref={stage} className={`day07-experience d7-phase-${phase}`} aria-label="Una velita que encendí pensando en ti"
+  return <main ref={stage} className={`day07-experience d7-phase-${phase}`} aria-label="Una velita que encendí pensando en ti" role="dialog" aria-modal="true"
     onClick={() => {
       if (phase === 'message' && !messageDone) {
         setWordCount(allWords.length); setMessageDone(true); setLitCount(27)
