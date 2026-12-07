@@ -1,0 +1,51 @@
+import { useEffect, useMemo, useRef } from 'react'
+import MediaFrame from './MediaFrame'
+import { day07 } from './day07.config'
+interface LetterProps {
+  x: number; y: number; radius: number; remembered: boolean[]; allLit: boolean
+  onMediaOpen: () => void; onProgress: (percent: number) => void; onMemory: (index: number, dt: number, distance: number) => void
+}
+export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, onProgress, onMemory }: LetterProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const previous = useRef(0)
+  const items = useMemo(() => day07.carta.parrafos, [])
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const tick = (now: number) => {
+      const dt = previous.current ? Math.min((now - previous.current) / 1000, .033) : 0
+      previous.current = now
+      const bounds = node.getBoundingClientRect()
+      const px = bounds.left + x, py = bounds.top + y
+      let litCount = 0
+      const paragraphs = node.querySelectorAll<HTMLElement>('[data-letter-index]')
+      paragraphs.forEach((paragraph, index) => {
+        const rect = paragraph.getBoundingClientRect()
+        const distance = Math.hypot(rect.left + rect.width / 2 - px, rect.top + rect.height / 2 - py)
+        onMemory(index, dt, distance)
+        if (remembered[index] || allLit || distance < radius) litCount++
+      })
+      const percent = Math.round((litCount / Math.max(1, paragraphs.length)) * 100)
+      onProgress(percent)
+      if (!allLit && py > bounds.bottom - 100 && node.scrollTop < node.scrollHeight - node.clientHeight) node.scrollTop += Math.min(8, (py - (bounds.bottom - 100)) * .05)
+      if (!allLit && py < bounds.top + 100 && node.scrollTop > 0) node.scrollTop -= Math.min(8, (bounds.top + 100 - py) * .05)
+      raf = requestAnimationFrame(tick)
+    }
+    let raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [x, y, radius, remembered, allLit, onMemory, onProgress])
+  return <div className="d7-letter-stage">
+    <div className="d7-letter-paper" ref={ref} style={{ ['--light-x' as string]: `${x}px`, ['--light-y' as string]: `${y}px`, ['--light-r' as string]: `${radius}px` }}>
+      <div className={`d7-letter-darkness ${allLit ? 'is-open' : ''}`} />
+      <article className="d7-letter-content">
+        <span className="d7-letter-kicker">UNA CARTA PARA TI · 07.12</span>
+        <h2>Para Paula</h2>
+        {items.map((item, index) => item && typeof item === 'object' && 'media' in item ?
+          <div key={index} data-letter-index={index} className={`d7-letter-paragraph d7-letter-media ${remembered[index] || allLit ? 'is-remembered' : ''}`}><MediaFrame lit={remembered[index] || allLit} onOpen={onMediaOpen} /></div> :
+          <p key={index} data-letter-index={index} className={`d7-letter-paragraph ${remembered[index] || allLit ? 'is-remembered' : ''}`}>{item as string}</p>)}
+        <div className="d7-letter-signoff"><span>{day07.carta.cierre}</span><strong>{day07.carta.firma}</strong></div>
+      </article>
+    </div>
+    <div className="d7-light-mask" style={{ ['--x' as string]: `${x}px`, ['--y' as string]: `${y}px`, ['--r' as string]: `${radius}px` }} />
+  </div>
+}
