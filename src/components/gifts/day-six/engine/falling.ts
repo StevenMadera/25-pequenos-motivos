@@ -8,7 +8,7 @@ export interface FallingLeavesOptions {
 interface FallingLeaf {
   x: number; y: number; vx: number; vy: number; rotation: number
   spin: number; phase: number; size: number; color: string
-  delay: number; state: 'waiting' | 'falling' | 'resting' | 'fading' | 'target'
+  delay: number; state: 'oculta' | 'desprendida' | 'caída' | 'desvanecida' | 'formando'
   age: number; landedAt?: number; targetX: number; targetY: number; targetAt: number
 }
 
@@ -70,7 +70,7 @@ export class FallingLeavesEngine {
         size: 5 + this.random() * 7,
         color: COLORS[Math.floor(this.random() * COLORS.length)],
         delay: this.random() * 4.6,
-        state: 'waiting',
+        state: 'oculta',
         age: 0,
         targetX: target?.x ?? this.width * 0.5,
         targetY: target?.y ?? this.height * 0.84,
@@ -179,30 +179,32 @@ export class FallingLeavesEngine {
       const local = this.elapsed - leaf.delay
       if (local < 0) continue
       leaf.age += dt
-      if (this.elapsed >= leaf.targetAt && this.targets.length) leaf.state = 'target'
-      if (leaf.state === 'target') {
+      if (leaf.state === 'oculta') leaf.state = 'desprendida'
+      if (leaf.state === 'desprendida' && leaf.age >= 0.18) leaf.state = 'caída'
+      if (this.elapsed >= leaf.targetAt && this.targets.length) leaf.state = 'formando'
+      if (leaf.state === 'formando') {
         const t = easeOut(Math.min(1, dt * 1.8 + 0.018))
         leaf.x += (leaf.targetX - leaf.x) * t
         leaf.y += (leaf.targetY - leaf.y) * t
         leaf.rotation += (0 - leaf.rotation) * t
       } else {
-        leaf.state = 'falling'
+        if (leaf.state !== 'desprendida') leaf.state = 'caída'
         const wind = this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.25 + leaf.phase) * 22
         leaf.x += (leaf.vx + wind) * dt
         leaf.y += leaf.vy * dt
         leaf.rotation += leaf.spin * dt
         leaf.x += (this.reducedMotion ? 0 : Math.sin(this.elapsed * 2 + leaf.phase) * 5) * dt
         if (leaf.y > this.height * 0.83) {
-          leaf.state = 'resting'
-          leaf.landedAt = this.elapsed
+          leaf.state = 'caída'
+          leaf.landedAt ??= this.elapsed
           leaf.y = this.height * 0.83
           leaf.age = Math.max(leaf.age, 0)
         }
-        if (leaf.state === 'resting' && this.elapsed - (leaf.landedAt ?? this.elapsed) > 2.4) leaf.state = 'fading'
+        if (leaf.landedAt !== undefined && this.elapsed - leaf.landedAt > 2.4) leaf.state = 'desvanecida'
       }
 
-      let alpha = leaf.state === 'fading' ? clamp(1 - (leaf.age - 2.4) / 1.2, 0, 1) : 1
-      if (leaf.state === 'target') alpha = 0.96
+      let alpha = leaf.state === 'desvanecida' ? clamp(1 - ((this.elapsed - (leaf.landedAt ?? this.elapsed)) - 2.4) / 1.2, 0, 1) : 1
+      if (leaf.state === 'formando') alpha = 0.96
       if (alpha <= 0) continue
       const flip = this.reducedMotion ? 0.9 : 0.12 + Math.sin(this.elapsed * 3.2 + leaf.phase) * 0.88
       ctx.save()
@@ -211,7 +213,7 @@ export class FallingLeavesEngine {
       ctx.rotate(leaf.rotation)
       ctx.scale(flip, 1)
       ctx.shadowColor = leaf.color
-      ctx.shadowBlur = leaf.state === 'target' ? 10 : 3
+      ctx.shadowBlur = leaf.state === 'formando' ? 10 : 3
       ctx.fillStyle = leaf.color
       ctx.beginPath()
       ctx.moveTo(0, 0)
