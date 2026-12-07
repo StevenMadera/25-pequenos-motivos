@@ -259,6 +259,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
+    audio.volume = 0.22
     if (paused) audio.pause()
     else if (musicStartedRef.current) void audio.play().catch(() => undefined)
   }, [paused])
@@ -271,7 +272,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const handleReplay = useCallback(() => {
     setReplaying(true)
     const audio = audioRef.current
-    if (audio) { audio.pause(); audio.currentTime = 0 }
+    if (audio) { audio.pause(); audio.currentTime = 0; audio.volume = 0.22 }
     musicStartedRef.current = Boolean(config.musica)
     if (audio && config.musica) void audio.play().catch(() => { musicStartedRef.current = false })
     resetProgress()
@@ -290,6 +291,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     if (paused || activeMemory || finaleActive || showFinalLetter) return
     if (config.musica && audioRef.current && !musicStartedRef.current) {
       musicStartedRef.current = true
+      audioRef.current.volume = 0.22
       void audioRef.current.play().catch(() => { musicStartedRef.current = false })
     }
     setHint(false)
