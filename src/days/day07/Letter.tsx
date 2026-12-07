@@ -19,7 +19,6 @@ export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, 
       previous.current = now
       const current = latest.current
       const stageBounds = node.parentElement?.getBoundingClientRect() ?? node.getBoundingClientRect()
-      const bounds = node.getBoundingClientRect()
       const px = stageBounds.left + current.x, py = stageBounds.top + current.y
       let litCount = 0
       const paragraphs = node.querySelectorAll<HTMLElement>('[data-letter-index]')
