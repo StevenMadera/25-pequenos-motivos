@@ -109,9 +109,8 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [phase, drag.tick])
-  const mediaNeeded = day07.media.tipo !== 'ninguno'
-  const mediaIndex = day07.carta.parrafos.findIndex((p) => typeof p === 'object' && 'media' in p)
-  const complete = remembered.every(Boolean) && (!mediaNeeded || remembered[mediaIndex])
+  const requiredIndices = day07.carta.parrafos.map((paragraph, index) => typeof paragraph === 'string' ? index : day07.media.tipo === 'ninguno' ? -1 : index).filter((index) => index >= 0)
+  const complete = requiredIndices.every((index) => remembered[index])
   useEffect(() => {
     if (phase === 'explore' && (complete || allLit)) {
       setAllLit(true)
