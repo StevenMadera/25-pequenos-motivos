@@ -25,11 +25,11 @@ Edita únicamente `src/components/gifts/day-six/config.ts`.
 - `recuerdos`: agrega, elimina o edita objetos con `id`, `titulo`, `fecha`, `texto` y `foto`.
 - `cartaFinal`: título, párrafos, firma y texto de “Ver otra vez”.
 - `estacionFinal`: `'primavera'` u `'otoño'`.
-- `musica`: URL de audio o `null`. Empieza tras la primera interacción; pausa y reanuda con el control de la experiencia.
+- `musica`: ruta como `'/audio/tema.mp3'` (archivo dentro de `public/audio/`), URL externa o `null`. La ruta local también se adapta al prefijo de despliegue. Empieza tras la primera interacción; pausa y reanuda con el control de la experiencia.
 
 ### Fotografías
 
-Guarda las imágenes dentro de `public/fotos/` y usa una ruta pública desde la raíz en el campo `foto`:
+Guarda las imágenes dentro de `public/fotos/` y usa una ruta pública desde la raíz en el campo `foto`. La aplicación añade automáticamente el prefijo correcto de GitHub Pages o Vercel:
 
 ```ts
 foto: '/fotos/nuestro-recuerdo.jpg'
