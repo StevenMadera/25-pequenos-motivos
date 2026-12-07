@@ -33,7 +33,7 @@ function readStoredProgress(): StoredTreeProgress {
     return {
       wateringProgress: Math.max(0, Math.min(0.7, Number(parsed.wateringProgress) || 0)),
       readMemoryIds: Array.isArray(parsed.readMemoryIds)
-        ? parsed.readMemoryIds.filter((id): id is string => typeof id === 'string')
+        ? parsed.readMemoryIds.filter((id): id is string => typeof id === 'string' && config.recuerdos.some((memory) => memory.id === id))
         : [],
     }
   } catch {
