@@ -46,7 +46,7 @@ export default function FlameCanvas({ movement = 0, intensity = 1, reduced = fal
       const frame = getFlameFrame(elapsed, movementRef.current)
       const power = frame.flicker * intensityRef.current
       const cx = width * .5, cy = height * .73
-      const scale = reduced ? 1 : frame.scale
+      const scale = reduced ? 1 : frame.scale * (intensityRef.current > 1 ? 1.3 : 1)
       ctx.save()
       ctx.globalAlpha = power
       ctx.drawImage(halo, cx - 112 * scale, cy - 176 * scale, 224 * scale, 224 * scale)
