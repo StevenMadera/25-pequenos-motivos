@@ -3,8 +3,8 @@ export type Day07MediaType = 'foto' | 'video' | 'ninguno'
 export const day07 = {
   titulo: 'Una velita que encendí pensando en ti',
   mensaje: [
-    'Mientras tú enciendes las tuyas, yo quería encender una aquí también.',
-    'Aunque no estemos compartiendo exactamente el mismo momento, quería que supieras que estoy pensando en ti.',
+    'Esta noche, entre tantas lucecitas de Bogotá, quise encender una que tuviera tu nombre.',
+    'Tal vez no estemos mirando la misma llama, pero me gusta imaginar que por un instante nuestras noches se parecen un poquito.',
   ],
   instrucciones: {
     arrastrar: 'ARRASTRA LA VELA PARA LEER LA CARTA',
@@ -14,13 +14,13 @@ export const day07 = {
   },
   carta: {
     parrafos: [
-      'Paula, hoy es una noche de luces pequeñas. Cada velita que se enciende lleva un deseo, un recuerdo o a alguien en quien no dejamos de pensar. La mía es para ti.',
-      'No es una vela cualquiera. La encendí pensando en cómo me haces sentir en casa, incluso cuando no estamos en el mismo lugar.',
+      'Paula, hoy las calles se llenan de velitas y de pequeños deseos. Yo encendí la mía pensando en ti; en tu sonrisa, en tu forma de hacer especiales hasta los días más normales y en lo bonito que es tenerte presente.',
+      'Me habría encantado compartir esta noche contigo, escoger juntos dónde poner cada lucecita y quedarnos un rato mirando cómo tiembla la llama. Como hoy no puedo hacerlo, quise regalarte este pedacito de mi noche.',
       { media: true },
-      'Quizá esta llama no alcance a iluminarlo todo, pero sí lo suficiente para recordarte que, en la noche más larga, siempre hay una luz que se queda a tu lado.',
-      'Si hoy pides un deseo, ojalá en algún rincón de él quepa un poquito de nosotros. Yo ya pedí el mío.',
+      'Dicen que cada vela guarda un deseo. La mía guarda uno sencillo: que nunca te falten motivos para sonreír, personas que te quieran bonito y razones para sentirte acompañada.',
+      'Y si hoy cierras los ojos para pedir el tuyo, ojalá se te cumpla eso que llevas guardado en el corazón. Yo ya pedí el mío, y por ahora lo voy a dejar entre nosotros y esta llamita.',
     ] as Array<string | { media: true }>,
-    cierre: 'Feliz Día de las Velitas, Paula.',
+    cierre: 'Feliz Día de las Velitas, mi Paula.',
     firma: 'Steven',
   },
   media: {
