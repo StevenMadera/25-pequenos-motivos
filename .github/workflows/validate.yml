@@ -1,6 +1,9 @@
 name: Validate pull request
 
 on:
+  push:
+    branches:
+      - feat/day-06-memory-tree-phase-2
   pull_request:
     branches:
       - main
