@@ -20,7 +20,7 @@ export default function FlameCanvas({ movement = 0, intensity = 1, reduced = fal
       <filter id="d7-flame-soft"><feGaussianBlur stdDeviation="2.2"/></filter>
     </defs>
     <ellipse cx="17" cy="28" rx="15" ry="24" fill="url(#d7-flame-aura)" filter="url(#d7-flame-soft)"/>
-    <g className="d7-flame-shape" style={{transform:`rotate(${lean}deg)`}}>
+    <g className="d7-flame-shape" style={{['--flame-lean' as string]: `${lean}deg`}}>
       <path d="M17 2 C20 9 29 18 25 33 C23 42 20 48 17 50 C12 48 8 42 8 34 C6 23 11 12 17 2Z" fill="url(#d7-flame-outer)"/>
       <path d="M17 13 C20 20 23 26 21 35 C20 41 18 44 17 45 C13 42 12 37 13 31 C13 24 15 18 17 13Z" fill="url(#d7-flame-core)"/>
       <path d="M17 27 C18.5 32 18.5 37 17 41 C15.5 37 15.5 32 17 27Z" fill="#fffdf0" opacity=".9"/>
