@@ -44,7 +44,7 @@ export default function FlameCanvas({ movement = 0, intensity = 1, reduced = fal
       last = now; elapsed += dt
       ctx.clearRect(0, 0, width, height)
       const frame = getFlameFrame(elapsed, movementRef.current)
-      const power = frame.flicker * intensityRef.current
+      const power = (reduced ? 0.98 : frame.flicker) * intensityRef.current
       const cx = width * .5, cy = height * .73
       const scale = reduced ? 1 : frame.scale * (intensityRef.current > 1 ? 1.3 : 1)
       ctx.save()
