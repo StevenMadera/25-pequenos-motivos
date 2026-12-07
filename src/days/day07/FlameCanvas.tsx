@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getFlameFrame } from './engine/flame'
 import { TIMELINE } from './engine/timeline'
 
 interface FlameCanvasProps { movement?: number; intensity?: number; reduced?: boolean }
 export default function FlameCanvas({ movement = 0, intensity = 1, reduced = false }: FlameCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const [canvasFailed, setCanvasFailed] = useState(false)
   const movementRef = useRef(movement)
   const intensityRef = useRef(intensity)
   useEffect(() => { movementRef.current = movement }, [movement])
@@ -12,7 +13,8 @@ export default function FlameCanvas({ movement = 0, intensity = 1, reduced = fal
   useEffect(() => {
     const canvas = ref.current
     const ctx = canvas?.getContext('2d', { alpha: true })
-    if (!canvas || !ctx) return
+    if (!canvas || !ctx) { setCanvasFailed(true); return }
+    setCanvasFailed(false)
     let raf = 0, width = 0, height = 0, last = 0, elapsed = 0
     let hidden = document.hidden
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -86,5 +88,11 @@ export default function FlameCanvas({ movement = 0, intensity = 1, reduced = fal
     if (!hidden) raf = requestAnimationFrame(draw)
     return () => { cancelAnimationFrame(raf); observer.disconnect(); document.removeEventListener('visibilitychange', visibility) }
   }, [reduced])
-  return <canvas ref={ref} className="d7-flame-canvas" aria-hidden="true" />
+  return <>
+    <canvas ref={ref} className="d7-flame-canvas" aria-hidden="true" />
+    {canvasFailed && <svg className="d7-flame-fallback" viewBox="0 0 60 100" aria-hidden="true">
+      <defs><radialGradient id="d7-fallback-flame"><stop stopColor="#fff4d6"/><stop offset=".5" stopColor="#ffd27a"/><stop offset="1" stopColor="#d88a39" stopOpacity="0"/></radialGradient></defs>
+      <path d="M30 2 C49 26 52 43 42 62 C37 73 22 78 14 63 C3 43 17 22 30 2Z" fill="url(#d7-fallback-flame)"/>
+    </svg>}
+  </>
 }
