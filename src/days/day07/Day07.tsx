@@ -30,6 +30,7 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   const [sound, setSound] = useState(false)
   const [reduced, setReduced] = useState(false)
   const [wishDone, setWishDone] = useState(false)
+  const progressMilestones = useRef(new Set<number>())
   const stage = useRef<HTMLElement>(null)
   const audio = useRef<HTMLAudioElement>(null)
   const drag = useCandleDrag({ x: 210, y: 660 })
@@ -43,10 +44,11 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     }
   }, [radius])
   const onProgress = useCallback((percent: number) => {
-    if (percent >= 25 && percent < 50) onTrack?.('day7_letter_progress', 7, { interaction: '25' })
-    else if (percent >= 50 && percent < 75) onTrack?.('day7_letter_progress', 7, { interaction: '50' })
-    else if (percent >= 75 && percent < 100) onTrack?.('day7_letter_progress', 7, { interaction: '75' })
-    else if (percent === 100) onTrack?.('day7_letter_progress', 7, { interaction: '100' })
+    const milestone = percent >= 100 ? 100 : percent >= 75 ? 75 : percent >= 50 ? 50 : percent >= 25 ? 25 : 0
+    if (milestone && !progressMilestones.current.has(milestone)) {
+      progressMilestones.current.add(milestone)
+      onTrack?.('day7_letter_progress', 7, { interaction: String(milestone) })
+    }
   }, [onTrack])
   useEffect(() => {
     onTrack?.('day7_open', 7)
@@ -137,6 +139,12 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     : phase === 'transition' ? { left: '50%', top: '82%', transform: 'translate(-50%,-50%) scale(.58)' }
     : { left: position.x || '50%', top: position.y || '76%', transform: 'translate(-50%,-50%) scale(.64)' }
   return <main ref={stage} className={`day07-experience d7-phase-${phase}`} aria-label="Una velita que encendí pensando en ti"
+    onClick={() => {
+      if (phase === 'message' && !messageDone) {
+        setWordCount(allWords.length); setMessageDone(true); setLitCount(27)
+        onTrack?.('day7_message_complete', 7); setPhase('transition')
+      }
+    }}
     onPointerMove={() => { lastActivity.current = Date.now(); setHint(false) }}>
     <div className="d7-vignette" /><div className="d7-grain" />
     <DistantCandles lit={litCount} highlight={phase === 'wish' || phase === 'finale'} reduced={reduced}/>
@@ -145,8 +153,12 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     <button className="d7-sound" type="button" onClick={() => setSound((v) => !v)} aria-label={sound ? 'Desactivar sonido' : 'Activar sonido'}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
     {day07.audio && <audio ref={audio} src={day07.audio.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${day07.audio}` : day07.audio} loop preload="none"/>}
     <AnimatePresence mode="wait">
-      {phase === 'message' && <motion.section key="message" className="d7-message" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={() => { setWordCount(allWords.length); setMessageDone(true); setLitCount(27); setPhase('transition'); onTrack?.('day7_message_complete',7) }}>
-        <p>{visibleWords.map((word, i) => <span key={i} className="d7-word">{word}{i < visibleWords.length - 1 ? ' ' : ''}</span>)}</p>
+      {phase === 'message' && <motion.section key="message" className="d7-message" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
+        {words.map((line, lineIndex) => {
+          const start = words.slice(0, lineIndex).reduce((sum, part) => sum + part.length, 0)
+          const lineVisible = visibleWords.slice(start, start + line.length)
+          return <p key={lineIndex}>{lineVisible.map((word, i) => <span key={i} className="d7-word">{word}{i < lineVisible.length - 1 ? ' ' : ''}</span>)}</p>
+        })}
         {messageDone && <motion.h1 initial={{opacity:0,y:10}} animate={{opacity:1,y:0}}>{day07.titulo}</motion.h1>}
         <small>TU LUZ TAMBIÉN ESTÁ AQUÍ</small>
       </motion.section>}
