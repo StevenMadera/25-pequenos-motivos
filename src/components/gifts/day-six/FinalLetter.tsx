@@ -9,7 +9,10 @@ interface FinalLetterProps {
 
 export default function FinalLetter({ carta, paused, onReplay }: FinalLetterProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const replayRef = useRef<HTMLButtonElement>(null)
   const [showChevron, setShowChevron] = useState(false)
+
+  useEffect(() => { replayRef.current?.focus() }, [])
 
   useEffect(() => {
     const element = scrollRef.current
@@ -27,7 +30,7 @@ export default function FinalLetter({ carta, paused, onReplay }: FinalLetterProp
 
   return (
     <div className={`day-six-letter-backdrop ${paused ? 'is-paused' : ''}`} role="presentation">
-      <article className="day-six-final-letter" role="dialog" aria-modal="true" aria-labelledby="day-six-letter-title">
+      <article className="day-six-final-letter" role="dialog" aria-modal="true" aria-labelledby="day-six-letter-title" tabIndex={-1}>
         <div className="day-six-letter-scroll" ref={scrollRef}>
           <h2 id="day-six-letter-title">{carta.titulo}</h2>
           <div className="day-six-letter-divider" aria-hidden="true"><span /><b>♥</b><span /></div>
@@ -37,7 +40,7 @@ export default function FinalLetter({ carta, paused, onReplay }: FinalLetterProp
             ))}
           </div>
           <p className="day-six-letter-signature">{carta.firma}</p>
-          <button type="button" className="day-six-letter-replay" onClick={onReplay}>{carta.verOtraVez}</button>
+          <button ref={replayRef} type="button" className="day-six-letter-replay" onClick={onReplay}>{carta.verOtraVez}</button>
         </div>
         {showChevron && <span className="day-six-letter-chevron" aria-hidden="true">⌄</span>}
       </article>
