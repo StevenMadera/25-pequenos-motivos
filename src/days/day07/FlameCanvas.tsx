@@ -38,6 +38,20 @@ export default function FlameCanvas({ movement = 0, intensity = 1, reduced = fal
     resize()
     const observer = new ResizeObserver(resize); observer.observe(canvas)
     const sparks = Array.from({ length: 5 }, (_, i) => ({ x: 0.45 + i * .025, y: .55, life: 0, phase: i * 2.3 }))
+    let centerX = 0, centerY = 0, flameLean = 0, flameScale = 1, flameTime = 0
+    const drawDrop = (w: number, h: number, color: string, offset: number, alpha = 1) => {
+      ctx.save(); ctx.translate(centerX + flameLean * 28, centerY + offset); ctx.scale(flameScale, flameScale)
+      ctx.globalAlpha = alpha
+      ctx.beginPath()
+      const sway = reduced ? 0 : Math.sin(flameTime * 2.2 + offset) * 3 + Math.sin(flameTime * 3.7) * 1.7
+      ctx.moveTo(0, -h)
+      ctx.bezierCurveTo(w * .78 + sway, -h * .45, w * .92, h * .35, 0, h)
+      ctx.bezierCurveTo(-w * .88, h * .36, -w * .78 - sway, -h * .48, 0, -h)
+      ctx.closePath()
+      ctx.globalCompositeOperation = 'lighter'
+      ctx.fillStyle = color; ctx.fill()
+      ctx.restore()
+    }
     const draw = (now: number) => {
       if (hidden) return
       const dt = last ? Math.min((now - last) / 1000, TIMELINE.maxDelta) : 0
@@ -52,19 +66,7 @@ export default function FlameCanvas({ movement = 0, intensity = 1, reduced = fal
       ctx.globalAlpha = power
       ctx.drawImage(halo, cx - 112 * scale, cy - 176 * scale, 224 * scale, 224 * scale)
       ctx.restore()
-      const drawDrop = (w: number, h: number, color: string, offset: number, alpha = 1) => {
-        ctx.save(); ctx.translate(cx + frame.lean * 28, cy + offset); ctx.scale(scale, scale)
-        ctx.globalAlpha = alpha
-        ctx.beginPath()
-        const sway = reduced ? 0 : Math.sin(elapsed * 2.2 + offset) * 3 + Math.sin(elapsed * 3.7) * 1.7
-        ctx.moveTo(0, -h)
-        ctx.bezierCurveTo(w * .78 + sway, -h * .45, w * .92, h * .35, 0, h)
-        ctx.bezierCurveTo(-w * .88, h * .36, -w * .78 - sway, -h * .48, 0, -h)
-        ctx.closePath()
-        ctx.globalCompositeOperation = 'lighter'
-        ctx.fillStyle = color; ctx.fill()
-        ctx.restore()
-      }
+      centerX = cx; centerY = cy; flameLean = frame.lean; flameScale = scale; flameTime = elapsed
       drawDrop(17, 39, 'rgba(255,170,60,.70)', -27, .85)
       drawDrop(11, 29, 'rgba(255,210,110,.88)', -25, .95)
       drawDrop(5, 17, 'rgba(255,244,214,.98)', -17, 1)
