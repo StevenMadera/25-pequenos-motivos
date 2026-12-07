@@ -1,32 +1,70 @@
-# React + TypeScript + Vite
+# 25 pequeños motivos para sonreír
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Experiencia web romántica construida con React, TypeScript, Vite y Supabase. El Día 6 contiene el Árbol de recuerdos con siete escenas: semilla, riego, crecimiento, recuerdos, progreso final, floración/lluvia y carta.
 
-Currently, two official plugins are available:
+## Requisitos y ejecución
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 22 o superior.
+- npm.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
+npm run build
+npm run preview
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+El comando de compilación ejecuta TypeScript y Vite. No publiques si `npm run build` falla.
+
+## Personalizar el Árbol de recuerdos
+
+Edita únicamente `src/components/gifts/day-six/config.ts`.
+
+- `nombre`: nombre o palabra que las hojas forman al final.
+- `frases` e `instrucciones`: textos de cada etapa.
+- `recuerdos`: agrega, elimina o edita objetos con `id`, `titulo`, `fecha`, `texto` y `foto`.
+- `cartaFinal`: título, párrafos, firma y texto de “Ver otra vez”.
+- `estacionFinal`: `'primavera'` u `'otoño'`.
+- `musica`: URL de audio o `null`. Empieza tras la primera interacción; pausa y reanuda con el control de la experiencia.
+
+### Fotografías
+
+Guarda las imágenes dentro de `public/fotos/` y usa una ruta pública desde la raíz en el campo `foto`:
+
+```ts
+foto: '/fotos/nuestro-recuerdo.jpg'
+```
+
+Una cadena vacía omite la Polaroid. Si la imagen falla, se oculta sin romper la tarjeta. JPG, PNG y WebP son compatibles; optimiza el peso para móvil.
+
+Los umbrales de crecimiento se calculan a partir de la cantidad de recuerdos. Si cambias la lista durante pruebas, borra el progreso local del Día 6 para comenzar una partida limpia.
+
+## GitHub Pages
+
+El repositorio incluye `.github/workflows/deploy.yml`: cada push a `main` compila y publica. En **Settings → Pages**, selecciona **GitHub Actions** como fuente.
+
+`vite.config.ts` selecciona el subdirectorio del repositorio solo en el workflow:
+
+```ts
+base: process.env.GITHUB_PAGES === 'true'
+  ? '/25-pequenos-motivos/'
+  : '/'
+```
+
+Para publicar:
+
+```bash
+git add .
+git commit -m "feat: actualizar experiencia"
+git push origin main
+```
+
+Verifica **Actions → Deploy to GitHub Pages**. Configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` como secrets si la aplicación usa Supabase.
+
+## Vercel
+
+Importa el repositorio en Vercel con preset **Vite**, build `npm run build` y directorio `dist`. No definas `GITHUB_PAGES=true`; la base será `/`. El archivo `vercel.json` incluye el fallback para React Router. Configura las variables de Supabase.
+
+## Accesibilidad y rendimiento
+
+La escena respeta `prefers-reduced-motion`, limita la lluvia de hojas, detiene motores y audio al pausar y limpia observadores/animaciones al desmontar. El árbol adapta su escala a pantallas estrechas y cambios de orientación; la interfaz contempla áreas seguras de iOS.
