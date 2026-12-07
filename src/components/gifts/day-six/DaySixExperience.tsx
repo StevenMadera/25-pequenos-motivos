@@ -166,6 +166,9 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
       engineRef.current?.resetProgress()
       setProgress(0)
       setReadMemoryIds([])
+      setPaused(false)
+      setHolding(false)
+      setHint(false)
       setScene(1)
       setFinaleActive(false)
       setNameFormed(false)
@@ -264,7 +267,8 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     setReplaying(true)
     const audio = audioRef.current
     if (audio) { audio.pause(); audio.currentTime = 0 }
-    musicStartedRef.current = false
+    musicStartedRef.current = Boolean(config.musica)
+    if (audio && config.musica) void audio.play().catch(() => { musicStartedRef.current = false })
     resetProgress()
     window.setTimeout(() => setReplaying(false), 900)
   }, [])
