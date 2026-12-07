@@ -14,7 +14,7 @@ npm run build
 npm run preview
 ```
 
-El comando de compilación ejecuta TypeScript y Vite. No publiques si `npm run build` falla.
+El comando de compilación ejecuta TypeScript y Vite. No publiques si `npm run build` falla. El workflow de validación también ejecuta este mismo build en cada actualización del pull request.
 
 ## Personalizar el Árbol de recuerdos
 
