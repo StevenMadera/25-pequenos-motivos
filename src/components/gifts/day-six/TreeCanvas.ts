@@ -361,7 +361,7 @@ export class TreeCanvas {
       const branchX = lerp(branch.x0, branch.x1, branchT)
       const branchY = lerp(branch.y0, branch.y1, branchT)
       const lx = centerX + branchX * this.width * this.treeScale + sway
-      const ly = baseY - (0.81 - branchY) * this.height
+      const ly = baseY - (0.81 - branchY) * this.height * this.treeScale
       const distance = Math.hypot(x - lx, y - ly)
       if (distance <= 28 && distance < nearest) { winner = leaf; nearest = distance }
     }
