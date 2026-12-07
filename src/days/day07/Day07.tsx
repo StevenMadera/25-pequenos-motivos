@@ -9,7 +9,7 @@ import WishButton from './WishButton'
 import { useCandleDrag } from './useCandleDrag'
 import { day07 } from './day07.config'
 import { TIMELINE } from './engine/timeline'
-import './day07.module.css'
+import './day07.css'
 
 type Phase = 'ignite' | 'message' | 'transition' | 'explore' | 'finale' | 'wish'
 interface Day07Props { onClose?: () => void; onComplete?: () => void; onTrack?: (event: string, day: number, metadata?: { interaction?: string; durationSeconds?: number }) => void }
