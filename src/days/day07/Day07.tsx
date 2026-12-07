@@ -20,7 +20,7 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   const [messageDone, setMessageDone] = useState(false)
   const [wordCount, setWordCount] = useState(0)
   const [position, setPosition] = useState({ x: 0, y: 0 })
-  const [radius, setRadius] = useState(TIMELINE.lightRadius)
+  const [radius] = useState(TIMELINE.lightRadius)
   const [remembered, setRemembered] = useState<boolean[]>(day07.carta.parrafos.map(() => false))
   const memoryTime = useRef(day07.carta.parrafos.map(() => 0))
   const lastActivity = useRef(Date.now())
@@ -67,7 +67,6 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   }, [])
   useEffect(() => {
     if (phase !== 'message') return
-    const start = Date.now()
     let index = 0
     const timer = window.setInterval(() => {
       index += 1; setWordCount(index); setLitCount(Math.min(27, Math.floor(index / Math.max(1, allWords.length) * 27)))
@@ -133,7 +132,6 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   const mediaOpen = () => onTrack?.('day7_media_open', 7)
   const wish = () => { setWishDone(true); onTrack?.('day7_wish', 7) }
   const visibleWords = wordCount >= allWords.length ? allWords : allWords.slice(0, wordCount)
-  const firstCount = words[0].length
   const candleStyle = phase === 'message' || phase === 'ignite'
     ? { left: '50%', top: '68%', transform: 'translate(-50%,-50%)' }
     : phase === 'transition' ? { left: '50%', top: '82%', transform: 'translate(-50%,-50%) scale(.58)' }
