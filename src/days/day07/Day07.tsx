@@ -176,6 +176,9 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
       {lightAllVisible && <button type="button" className="d7-light-all" onClick={revealAll}>{day07.instrucciones.iluminarTodo}</button>}
     </div>}
 
+    {(phase === 'finale' || phase === 'wish') && <motion.div className="d7-finale-greeting" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}}>
+      <p>{day07.carta.cierre}</p><strong>{day07.carta.firma}</strong>
+    </motion.div>}
     {phase === 'wish' && <motion.section className="d7-wish-scene" initial={{opacity:0}} animate={{opacity:1}}>
       <WishButton label={day07.instrucciones.deseo} onComplete={wish}/>
       {wishDone && <motion.div className="d7-wish-result" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}}>
