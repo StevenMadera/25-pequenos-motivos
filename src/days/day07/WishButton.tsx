@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Flame, Sparkles } from 'lucide-react'
 import { TIMELINE } from './engine/timeline'
-interface WishButtonProps { onComplete: () => void }
-export default function WishButton({ onComplete }: WishButtonProps) {
+interface WishButtonProps { onComplete: () => void; label: string }
+export default function WishButton({ onComplete, label }: WishButtonProps) {
   const [progress, setProgress] = useState(0)
   const [done, setDone] = useState(false)
   const start = useRef(0), raf = useRef(0)
@@ -18,6 +18,6 @@ export default function WishButton({ onComplete }: WishButtonProps) {
     onPointerDown={down} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}
     aria-label="Mantén presionado para pedir un deseo">
     <span className="d7-wish-ring" style={{ ['--wish-progress' as string]: progress }}><Flame size={22} /></span>
-    <span>{done ? 'Deseo pedido' : 'Mantén presionado para pedir un deseo'}</span><Sparkles size={15}/>
+    <span>{done ? 'Deseo pedido' : label}</span><Sparkles size={15}/>
   </button>
 }
