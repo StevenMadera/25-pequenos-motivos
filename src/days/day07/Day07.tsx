@@ -115,7 +115,6 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     if (phase === 'explore' && (complete || allLit)) {
       setAllLit(true)
       setPhase('finale')
-      onTrack?.('day7_letter_progress', 7, { interaction: '100' })
     }
   }, [phase, complete, allLit, onTrack])
   useEffect(() => {
