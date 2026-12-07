@@ -18,7 +18,7 @@
 }
 .day-six-letter-scroll { position:relative; z-index:1; max-height:84dvh; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:38px clamp(22px,6vw,34px) 34px; text-align:center; }
 .day-six-letter-scroll::-webkit-scrollbar { display:none; }
-.day-six-letter-scroll h2 { margin:0; color:#9b2335; font:clamp(32px,8vw,38px)/1.12 'Pinyon Script',cursive; overflow-wrap:anywhere; }
+.day-six-letter-scroll h2 { margin:0; color:#9b2335; font:clamp(32px,8vw,38px)/1.12 'Pinyon Script',cursive; overflow-wrap:anywhere; text-decoration:underline wavy #c9a77c; text-decoration-thickness:1px; text-underline-offset:8px; }
 .day-six-letter-divider { display:flex; align-items:center; justify-content:center; gap:12px; margin:14px auto 24px; max-width:220px; color:#b58b56; }
 .day-six-letter-divider span { height:1px; flex:1; background:#c9a77c; position:relative; }
 .day-six-letter-divider span:first-child::after,.day-six-letter-divider span:last-child::before { content:''; position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:#c9a77c; }
