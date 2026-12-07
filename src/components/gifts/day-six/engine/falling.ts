@@ -204,7 +204,7 @@ export class FallingLeavesEngine {
       let alpha = leaf.state === 'fading' ? clamp(1 - (leaf.age - 2.4) / 1.2, 0, 1) : 1
       if (leaf.state === 'target') alpha = 0.96
       if (alpha <= 0) continue
-      const flip = this.reducedMotion ? 0.9 : 0.25 + Math.abs(Math.sin(this.elapsed * 3.2 + leaf.phase)) * 0.75
+      const flip = this.reducedMotion ? 0.9 : 0.12 + Math.sin(this.elapsed * 3.2 + leaf.phase) * 0.88
       ctx.save()
       ctx.globalAlpha = alpha
       ctx.translate(leaf.x, leaf.y)
