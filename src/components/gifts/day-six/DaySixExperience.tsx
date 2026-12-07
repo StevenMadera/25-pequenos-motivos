@@ -360,7 +360,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
         onLostPointerCapture={() => { setHolding(false); engineRef.current?.pointerUp() }}
       />
 
-      <div className="day-six-top-controls">
+      <div className={`day-six-top-controls ${showFinalLetter ? "is-final" : ""}`}>
         <button type="button" className="day-six-icon-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}>
           {fullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         </button>
