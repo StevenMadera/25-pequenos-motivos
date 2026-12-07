@@ -25,6 +25,11 @@ interface DaySixExperienceProps {
 
 const STORAGE_KEY = '25-pequenos-motivos:day-six:progress'
 
+function resolvePublicAsset(path: string) {
+  if (/^(https?:|data:|blob:)/i.test(path)) return path
+  return `${import.meta.env.BASE_URL}${path.replace(/^\\/+/, '')}`
+}
+
 function readStoredProgress(): StoredTreeProgress {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
@@ -347,6 +352,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
       ? config.instrucciones.hojas
       : config.instrucciones.regar
 
+  const musicSource = config.musica ? resolvePublicAsset(config.musica) : undefined
   const globalProgress = getGlobalProgress(progress, readMemoryIds.length, config.recuerdos.length)
   const progressPercent = Math.round(globalProgress * 100)
 
@@ -405,7 +411,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
         <FinalLetter carta={config.cartaFinal} paused={paused} onReplay={handleReplay} />
       )}
       {replaying && <div className="day-six-replay-fade" aria-hidden="true" />}
-      {config.musica && <audio ref={audioRef} src={config.musica} loop preload="none" />}
+      {musicSource && <audio ref={audioRef} src={musicSource} loop preload="none" /> }
 
       {activeMemory && (
         <div className={`day-six-memory-backdrop ${closingMemory ? "is-closing" : ""}`} onClick={closeMemory}>
@@ -424,7 +430,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
             <div className="day-six-memory-paper">
               {activeMemory.foto && (
                 <figure className="day-six-memory-photo">
-                  <img src={activeMemory.foto} alt={`Fotografía del recuerdo: ${activeMemory.titulo}`} onError={(event) => { event.currentTarget.style.display = "none" }} />
+                  <img src={resolvePublicAsset(activeMemory.foto)} alt={`Fotografía del recuerdo: ${activeMemory.titulo}`} onError={(event) => { event.currentTarget.style.display = "none" }} />
                 </figure>
               )}
               <h2>{activeMemory.titulo}</h2>
