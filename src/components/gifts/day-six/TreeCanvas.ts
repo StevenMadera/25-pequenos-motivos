@@ -114,7 +114,8 @@ export class TreeCanvas {
   private previousProgress = 0
   private readonly onFrame = (time: number) => this.tick(time)
 
-  private get treeScale() { return clamp(Math.min(1, this.width / 500, this.height / 850), 0.72, 1) }
+  // Mantener la copa compacta y dejar espacio libre para que las hojas-recuerdo respiren.
+  private get treeScale() { return clamp(Math.min(1, this.width / 620, this.height / 1000), 0.62, 0.72) }
 
   constructor(
     canvas: HTMLCanvasElement,
