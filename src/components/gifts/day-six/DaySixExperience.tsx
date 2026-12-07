@@ -7,9 +7,12 @@ import { config, type TreeMemory } from './config'
 import { TreeCanvas } from './TreeCanvas'
 import { getGlobalProgress } from './timeline'
 import ProgressRing from './ProgressRing'
+import FallingLeaves from './FallingLeaves'
+import FinalLetter from './FinalLetter'
 import './DaySixExperience.css'
+import './Finale.css'
 
-type Scene = 1 | 2 | 3 | 4 | 5
+type Scene = 1 | 2 | 3 | 4 | 5 | 6 | 7
 
 interface StoredTreeProgress {
   wateringProgress: number
@@ -79,7 +82,12 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   const [phraseKey, setPhraseKey] = useState(0)
   const [activeMemory, setActiveMemory] = useState<TreeMemory | null>(null)
   const [closingMemory, setClosingMemory] = useState(false)
-  const [finalMessage, setFinalMessage] = useState(false)
+  const [finaleActive, setFinaleActive] = useState(false)
+  const [nameFormed, setNameFormed] = useState(false)
+  const [showFinalLetter, setShowFinalLetter] = useState(false)
+  const [replaying, setReplaying] = useState(false)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const musicStartedRef = useRef(false)
 
   useEffect(() => () => {
     if (memoryOpenTimerRef.current !== null) window.clearTimeout(memoryOpenTimerRef.current)
@@ -102,9 +110,14 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   }, [])
 
   const handleFinalReady = useCallback(() => {
-    setScene(5)
+    setScene(6)
     setPhraseKey((current) => current + 1)
-    setFinalMessage(true)
+    setFinaleActive(true)
+    setHint(false)
+  }, [])
+
+  const handleNameFormed = useCallback(() => {
+    setNameFormed(true)
   }, [])
 
   useEffect(() => {
@@ -154,7 +167,9 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
       setProgress(0)
       setReadMemoryIds([])
       setScene(1)
-      setFinalMessage(false)
+      setFinaleActive(false)
+      setNameFormed(false)
+      setShowFinalLetter(false)
       setActiveMemory(null)
       setClosingMemory(false)
     }
@@ -225,10 +240,34 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
   }, [activeMemory, closeMemory])
 
   useEffect(() => {
-    if (!finalMessage) return
-    const timer = window.setTimeout(() => setFinalMessage(false), 4200)
+    if (!nameFormed || paused) return
+    const timer = window.setTimeout(() => {
+      setScene(7)
+      setShowFinalLetter(true)
+    }, 3000)
     return () => window.clearTimeout(timer)
-  }, [finalMessage])
+  }, [nameFormed, paused])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (paused) audio.pause()
+    else if (musicStartedRef.current) void audio.play().catch(() => undefined)
+  }, [paused])
+
+  useEffect(() => () => {
+    const audio = audioRef.current
+    if (audio) { audio.pause(); audio.currentTime = 0 }
+  }, [])
+
+  const handleReplay = useCallback(() => {
+    setReplaying(true)
+    const audio = audioRef.current
+    if (audio) { audio.pause(); audio.currentTime = 0 }
+    musicStartedRef.current = false
+    resetProgress()
+    window.setTimeout(() => setReplaying(false), 900)
+  }, [])
 
   const handleClose = async () => {
     if (document.fullscreenElement && document.exitFullscreen) {
@@ -239,7 +278,11 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     event.preventDefault()
-    if (paused || activeMemory) return
+    if (paused || activeMemory || finaleActive || showFinalLetter) return
+    if (config.musica && audioRef.current && !musicStartedRef.current) {
+      musicStartedRef.current = true
+      void audioRef.current.play().catch(() => { musicStartedRef.current = false })
+    }
     setHint(false)
     setInteractionKey((current) => current + 1)
     setHolding(true)
@@ -276,7 +319,9 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     return () => document.removeEventListener('fullscreenchange', update)
   }, [])
 
-  const phrase = scene === 1
+  const phrase = scene >= 6
+    ? config.frases.final
+    : scene === 1
     ? config.frases.intro
     : scene === 2
       ? config.frases.regar
@@ -290,9 +335,11 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
               ? config.frases.casi
               : config.frases.crecer
 
-  const instruction = scene === 1
-    ? config.instrucciones.sembrar
-    : scene >= 4
+  const instruction = scene >= 6
+    ? ''
+    : scene === 1
+      ? config.instrucciones.sembrar
+      : scene >= 4
       ? config.instrucciones.hojas
       : config.instrucciones.regar
 
@@ -345,14 +392,16 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
 
       <p className="day-six-instruction" key={scene}>{instruction}</p>
       {paused && <div className="day-six-paused">EN PAUSA</div>}
-      <span className="day-six-scene-index" aria-hidden="true">DÍA 06 · {String(scene).padStart(2, '0')}/05</span>
+      <span className="day-six-scene-index" aria-hidden="true">DÍA 06 · {String(scene).padStart(2, '0')}/07</span>
 
-      {finalMessage && (
-        <div className="day-six-final-ready" role="status">
-          <span>✧</span>
-          <p>{config.frases.final}</p>
-        </div>
+      {finaleActive && !showFinalLetter && (
+        <FallingLeaves name={config.nombre} paused={paused} onNameFormed={handleNameFormed} />
       )}
+      {showFinalLetter && (
+        <FinalLetter carta={config.cartaFinal} paused={paused} onReplay={handleReplay} />
+      )}
+      {replaying && <div className="day-six-replay-fade" aria-hidden="true" />}
+      {config.musica && <audio ref={audioRef} src={config.musica} loop preload="none" />}
 
       {activeMemory && (
         <div className={`day-six-memory-backdrop ${closingMemory ? "is-closing" : ""}`} onClick={closeMemory}>
