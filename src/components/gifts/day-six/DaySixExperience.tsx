@@ -390,11 +390,11 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
         <p key={`${phraseKey}-${phrase}`}>{phrase}</p>
       </div>
 
-      <ProgressRing read={readMemoryIds.length} total={config.recuerdos.length} progress={globalProgress} />
+      {scene < 6 && <ProgressRing read={readMemoryIds.length} total={config.recuerdos.length} progress={globalProgress} />}
 
-      <div className="day-six-progress-label" aria-live="polite">
+      {scene < 6 && <div className="day-six-progress-label" aria-live="polite">
         {progressPercent}% · {readMemoryIds.length} de {config.recuerdos.length} recuerdos
-      </div>
+      </div>}
 
       {hint && scene >= 2 && !paused && !activeMemory && (
         <div className="day-six-hint" aria-hidden="true">✧ Mantén presionado para seguir · toca las hojas doradas ✧</div>
