@@ -49,8 +49,8 @@ export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, 
       <article className="d7-letter-content">
         <span className="d7-letter-kicker">UNA CARTA PARA TI · 07.12</span>
         <h2>Para Paula</h2>
-        {items.map((item, index) => item && typeof item === 'object' && 'media' in item ?
-          <div key={index} data-letter-index={index} className={`d7-letter-paragraph d7-letter-media ${remembered[index] || allLit ? 'is-remembered' : ''}`}><MediaFrame lit={remembered[index] || allLit} onOpen={onMediaOpen} /></div> :
+        {items.map((item, index) => item && typeof item === 'object' && 'media' in item ? (day07.media.tipo === 'ninguno' ? null :
+          <div key={index} data-letter-index={index} className={`d7-letter-paragraph d7-letter-media ${remembered[index] || allLit ? 'is-remembered' : ''}`}><MediaFrame lit={remembered[index] || allLit} onOpen={onMediaOpen} /></div>) :
           <p key={index} data-letter-index={index} className={`d7-letter-paragraph ${remembered[index] || allLit ? 'is-remembered' : ''}`}>{item as string}</p>)}
         <div className="d7-letter-signoff"><span>{day07.carta.cierre}</span><strong>{day07.carta.firma}</strong></div>
       </article>
