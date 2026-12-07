@@ -785,7 +785,9 @@ export class TreeCanvas {
       ctx.globalAlpha = detachedAlpha
       ctx.shadowColor = leaf.read ? 'rgba(255,177,112,.28)' : '#ffd77d'
       ctx.shadowBlur = leaf.read ? 3 : 8 * pulse
-      ctx.fillStyle = leaf.read ? '#d89a62' : '#f5c96e'
+      const memoryPalette = config.estacionFinal === 'otoño' ? ['#f4a259', '#d1495b', '#edae49'] : ['#6fbf83', '#f18fae', '#a8d98d']
+      const memoryBloom = this.finalReadySent ? clamp((this.elapsed - this.finaleStartedAt - (1 - branch.profundidad / 7) * 0.95) / 1.3, 0, 1) : 0
+      ctx.fillStyle = memoryBloom > 0 ? colorMix(leaf.read ? '#d89a62' : '#f5c96e', memoryPalette[leaf.index % memoryPalette.length], memoryBloom) : leaf.read ? '#d89a62' : '#f5c96e'
       ctx.beginPath()
       ctx.moveTo(0, 0)
       ctx.bezierCurveTo(scale * 0.8, -scale * 1.2, scale * 2.1, -scale * 0.9, scale * 2.15, 0)
