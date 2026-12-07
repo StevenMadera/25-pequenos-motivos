@@ -22,7 +22,8 @@ export default function Letter({ x, y, radius, remembered, allLit, onMediaOpen, 
       const px = stageBounds.left + current.x, py = stageBounds.top + current.y
       let litCount = 0
       const paragraphs = node.querySelectorAll<HTMLElement>('[data-letter-index]')
-      paragraphs.forEach((paragraph, index) => {
+      paragraphs.forEach((paragraph) => {
+        const index = Number(paragraph.dataset.letterIndex)
         const rect = paragraph.getBoundingClientRect()
         const distance = Math.hypot(rect.left + rect.width / 2 - px, rect.top + rect.height / 2 - py)
         onMemory(index, dt, distance)
