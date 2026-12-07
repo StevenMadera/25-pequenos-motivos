@@ -6,13 +6,14 @@ export default function WishButton({ onComplete, label }: WishButtonProps) {
   const [progress, setProgress] = useState(0)
   const [done, setDone] = useState(false)
   const start = useRef(0), raf = useRef(0)
-  const down = () => { start.current = performance.now(); const tick = (now: number) => {
+  const completed = useRef(false)
+  const down = () => { if (completed.current) return; start.current = performance.now(); const tick = (now: number) => {
     const value = Math.min(1, (now - start.current) / TIMELINE.wishHoldMs)
     setProgress(value)
-    if (value >= 1) { setDone(true); onComplete(); return }
+    if (value >= 1) { completed.current = true; setDone(true); onComplete(); return }
     raf.current = requestAnimationFrame(tick)
   }; raf.current = requestAnimationFrame(tick) }
-  const up = () => { cancelAnimationFrame(raf.current); if (!done) setProgress(0) }
+  const up = () => { cancelAnimationFrame(raf.current); if (!completed.current) setProgress(0) }
   useEffect(() => () => cancelAnimationFrame(raf.current), [])
   return <button type="button" className={`d7-wish-button ${done ? 'is-done' : ''}`}
     onPointerDown={down} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}
