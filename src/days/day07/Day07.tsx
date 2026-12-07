@@ -13,7 +13,6 @@ import './day07.css'
 
 type Phase = 'ignite' | 'message' | 'transition' | 'explore' | 'finale' | 'wish'
 interface Day07Props { onClose?: () => void; onComplete?: () => void; onTrack?: (event: string, day: number, metadata?: { interaction?: string; durationSeconds?: number }) => void }
-const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
 export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   const [phase, setPhase] = useState<Phase>('ignite')
   const [litCount, setLitCount] = useState(0)
@@ -75,9 +74,7 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
         window.setTimeout(() => setPhase('transition'), TIMELINE.titleHoldMs)
       }
     }, TIMELINE.messageWordMs)
-    const skip = () => { if (Date.now() - start > 500) { clearInterval(timer); setWordCount(allWords.length); setMessageDone(true); setLitCount(27); onTrack?.('day7_message_complete', 7); setPhase('transition') } }
-    stage.current?.addEventListener('pointerdown', skip, { once: true })
-    return () => { clearInterval(timer); stage.current?.removeEventListener('pointerdown', skip) }
+    return () => { clearInterval(timer) }
   }, [phase, allWords.length, onTrack])
   useEffect(() => {
     if (phase !== 'transition') return
@@ -117,6 +114,7 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   const complete = remembered.every(Boolean) && (!mediaNeeded || remembered[mediaIndex])
   useEffect(() => {
     if (phase === 'explore' && (complete || allLit)) {
+      setAllLit(true)
       setPhase('finale')
       onTrack?.('day7_letter_progress', 7, { interaction: '100' })
     }
@@ -135,7 +133,7 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
   const candleStyle = phase === 'message' || phase === 'ignite'
     ? { left: '50%', top: '68%', transform: 'translate(-50%,-50%)' }
     : phase === 'transition' ? { left: '50%', top: '82%', transform: 'translate(-50%,-50%) scale(.58)' }
-    : { left: position.x || '50%', top: position.y || '76%', transform: 'translate(-50%,-50%) scale(.64)' }
+    : phase === 'finale' || phase === 'wish' ? { left: '50%', top: '84%', transform: 'translate(-50%,-50%) scale(.58)' } : { left: position.x || '50%', top: position.y || '76%', transform: 'translate(-50%,-50%) scale(.64)' }
   return <main ref={stage} className={`day07-experience d7-phase-${phase}`} aria-label="Una velita que encendí pensando en ti"
     onClick={() => {
       if (phase === 'message' && !messageDone) {
@@ -148,7 +146,7 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
     <DistantCandles lit={litCount} highlight={phase === 'wish' || phase === 'finale'} reduced={reduced}/>
     <div className="d7-background-glow" />
     <button className="d7-close" type="button" onClick={close} aria-label="Cerrar experiencia"><ArrowLeft size={18}/></button>
-    <button className="d7-sound" type="button" onClick={() => setSound((v) => !v)} aria-label={sound ? 'Desactivar sonido' : 'Activar sonido'}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
+    {day07.audio && <button className="d7-sound" type="button" onClick={() => setSound((v) => !v)} aria-label={sound ? 'Desactivar sonido' : 'Activar sonido'}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>}
     {day07.audio && <audio ref={audio} src={day07.audio.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${day07.audio}` : day07.audio} loop preload="none"/>}
     <AnimatePresence mode="wait">
       {phase === 'message' && <motion.section key="message" className="d7-message" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
@@ -172,15 +170,13 @@ export default function Day07({ onClose, onComplete, onTrack }: Day07Props) {
         <FlameCanvas movement={movement.current} reduced={reduced} intensity={phase === 'wish' && wishDone ? 1.3 : 1}/>
         <Candle/>
       </div>}
-    {phase === 'explore' && <div className="d7-explore">
+    {(phase === 'explore' || phase === 'finale' || phase === 'wish') && <div className="d7-explore">
       <Letter x={position.x} y={position.y} radius={radius} remembered={remembered} allLit={allLit}
         onMemory={onMemory} onProgress={onProgress} onMediaOpen={mediaOpen}/>
       <p className="d7-instruction">{hint ? day07.instrucciones.pista : day07.instrucciones.arrastrar}</p>
       {lightAllVisible && <button type="button" className="d7-light-all" onClick={revealAll}>{day07.instrucciones.iluminarTodo}</button>}
     </div>}
-    {(phase === 'finale' || phase === 'wish') && <motion.div className="d7-final-letter" initial={{opacity:0}} animate={{opacity:1}}>
-      <div className="d7-final-paper"><p>{day07.carta.cierre}</p><strong>{day07.carta.firma}</strong></div>
-    </motion.div>}
+
     {phase === 'wish' && <motion.section className="d7-wish-scene" initial={{opacity:0}} animate={{opacity:1}}>
       <WishButton onComplete={wish}/>
       {wishDone && <motion.div className="d7-wish-result" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}}>
