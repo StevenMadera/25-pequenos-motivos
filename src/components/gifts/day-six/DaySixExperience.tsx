@@ -110,7 +110,10 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
     if (memory) {
       setHint(false)
       if (memoryOpenTimerRef.current !== null) window.clearTimeout(memoryOpenTimerRef.current)
-      memoryOpenTimerRef.current = window.setTimeout(() => setActiveMemory(memory), 520)
+      memoryOpenTimerRef.current = window.setTimeout(() => {
+        memoryOpenTimerRef.current = null
+        setActiveMemory(memory)
+      }, 520)
     }
   }, [])
 
@@ -180,6 +183,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
       setShowFinalLetter(false)
       setActiveMemory(null)
       setClosingMemory(false)
+      // El motor libera pendingMemoryId en markMemoryRead; el canvas recupera el foco.
     }
     window.addEventListener('day-six:reset-progress', reset)
     return () => window.removeEventListener('day-six:reset-progress', reset)
@@ -288,7 +292,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     event.preventDefault()
-    if (paused || activeMemory || finaleActive || showFinalLetter) return
+    if (paused || activeMemory || closingMemory || finaleActive || showFinalLetter) return
     if (config.musica && audioRef.current && !musicStartedRef.current) {
       musicStartedRef.current = true
       audioRef.current.volume = 0.22
@@ -364,7 +368,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
         ref={canvasRef}
         tabIndex={0}
         className="day-six-canvas"
-        aria-label="Paisaje interactivo. Toca la semilla y mantén presionado para hacer crecer el árbol. Toca las hojas doradas para abrir recuerdos."
+        aria-label="Paisaje interactivo. Toca la semilla y mantén presionado hasta completar el árbol. Cuando termine de crecer, podrás tocar sus hojas para abrir los recuerdos."
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
@@ -399,7 +403,7 @@ export default function DaySixExperience({ onClose }: DaySixExperienceProps) {
       </div>}
 
       {hint && scene >= 2 && !paused && !activeMemory && (
-        <div className="day-six-hint" aria-hidden="true">✧ Mantén presionado para seguir · toca las hojas doradas ✧</div>
+        <div className="day-six-hint" aria-hidden="true">✧ Termina de hacerlo crecer; después podrás abrir cada hoja ✧</div>
       )}
 
       <p className="day-six-instruction" key={scene}>{instruction}</p>
