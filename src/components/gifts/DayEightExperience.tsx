@@ -5,7 +5,7 @@ import { supabase } from '../../services/supabase'
 import { getOrCreateSessionId } from '../../services/session'
 import './day-eight.css'
 
-type Phase = 'intro' | 'editing' | 'sealing' | 'sealed' | 'error'
+type Phase = 'intro' | 'editing' | 'sealing' | 'sealed'
 
 function canChange() {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
@@ -86,7 +86,6 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
         setRevealedCaption(data.caption || '')
         setPhase('sealed')
       } else if (!invokeError && data?.saved) {
-        setSaved(true)
         setPhase('sealed')
       }
     }
@@ -129,7 +128,7 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
       const { data, error: uploadError } = await supabase.functions.invoke('day8-photo', { body: form })
       if (uploadError || !data?.success) throw new Error(data?.error || uploadError?.message || 'No se pudo guardar la foto.')
       setPhase('sealing')
-      window.setTimeout(() => { setSaved(true); setPhase('sealed') }, 7000)
+      window.setTimeout(() => setPhase('sealed'), 7000)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No fue posible guardar la foto.')
     } finally { setBusy(false) }
