@@ -615,6 +615,11 @@ const experienceEventLabels: Record<string, string> = {
     <Ticket size={18} />
     <span>Cupones del día 2</span>
   </Link>
+
+  <Link to="/admin/day-08" className="admin-nav-item">
+    <Eye size={18} />
+    <span>Recuerdo privado · Día 8</span>
+  </Link>
 </nav>
 
         <button

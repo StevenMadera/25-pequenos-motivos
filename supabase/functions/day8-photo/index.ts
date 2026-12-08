@@ -42,9 +42,16 @@ Deno.serve(async (request) => {
         if (signedError) throw signedError
         return json({ saved: true, photoUrl: signed.signedUrl, caption: row.caption, updatedAt: row.updated_at })
       }
-      const { data: row, error } = await admin.from('day8_photo').select('id').eq('id', true).maybeSingle()
+      const { data: row, error } = await admin.from('day8_photo').select('object_path, caption').eq('id', true).maybeSingle()
       if (error) throw error
-      return json({ saved: Boolean(row) })
+      if (!row) return json({ saved: false })
+      const { date } = bogotaDate()
+      if (date >= '2026-12-25') {
+        const { data: signed, error: signedError } = await admin.storage.from('day8-private').createSignedUrl(row.object_path, 60 * 5)
+        if (signedError) throw signedError
+        return json({ saved: true, revealed: true, photoUrl: signed.signedUrl, caption: row.caption })
+      }
+      return json({ saved: true, revealed: false })
     }
 
     const rawLength = Number(request.headers.get('content-length') || 0)
