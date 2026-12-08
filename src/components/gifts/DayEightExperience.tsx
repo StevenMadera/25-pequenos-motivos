@@ -117,6 +117,37 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
     setBusy(true)
     setError('')
     try {
+      // Garantizar que exista una sesión en Supabase,
+      // incluso cuando la analítica esté desactivada en localhost.
+      const { error: sessionError } = await supabase.functions.invoke(
+        'track-advent-analytics',
+        {
+          body: {
+            action: 'start',
+            sessionId: sessionId.current,
+            deviceType: /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent)
+              ? 'mobile'
+              : 'desktop',
+            browserFamily: /Edg\\//i.test(navigator.userAgent)
+              ? 'Edge'
+              : /Chrome\\//i.test(navigator.userAgent)
+                ? 'Chrome'
+                : /Firefox\\//i.test(navigator.userAgent)
+                  ? 'Firefox'
+                  : /Safari\\//i.test(navigator.userAgent)
+                    ? 'Safari'
+                    : 'Other',
+            referrer: document.referrer,
+          },
+        },
+      )
+
+      if (sessionError) {
+        throw new Error(
+          `No fue posible registrar la sesión: ${sessionError.message}`,
+        )
+      }
+
       const form = new FormData()
       const cropped = await cropPhoto(file, zoom, offset)
       form.append('photo', cropped, 'memory.jpg')
