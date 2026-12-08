@@ -43,6 +43,8 @@ const AdminCalendarPage = lazy(
   () => import('./pages/admin/AdminCalendarPage'),
 )
 
+const DayEightAdminPage = lazy(() => import('./pages/admin/DayEightAdminPage'))
+
 const AdminCouponsPage = lazy(
   () => import('./pages/admin/AdminCouponsPage'),
 )
@@ -96,7 +98,7 @@ function PublicApp() {
   const handleSelectDay = (dayId: number) => {
     const selected = days.find((day) => day.id === dayId)
 
-    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7].includes(dayId)
+    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8].includes(dayId)
 
     if (selected?.state !== 'available' && !isLocalPreview) {
       return
@@ -122,7 +124,7 @@ const handleTrapSelect = () => {
   useEffect(() => {
     if (
       selectedGift &&
-      !(import.meta.env.DEV && [2, 3, 4, 5, 6, 7].includes(selectedGift.id))
+      !(import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8].includes(selectedGift.id))
     ) {
       track('gift_open', selectedGift.id)
     }
@@ -215,6 +217,7 @@ const handleTrapSelect = () => {
                   previewDayFive={import.meta.env.DEV}
                   previewDaySix={import.meta.env.DEV}
                   previewDaySeven={import.meta.env.DEV}
+                  previewDayEight={import.meta.env.DEV}
                 />
               )}
             </section>
@@ -233,7 +236,7 @@ const handleTrapSelect = () => {
       <GiftOpening
         day={selectedGift}
         onTrack={track}
-        previewMode={import.meta.env.DEV && [2, 3, 4, 5, 6, 7].includes(selectedGift?.id ?? -1)}
+        previewMode={import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8].includes(selectedGift?.id ?? -1)}
         onClose={() => {
           if (selectedGift) {
             track('gift_close', selectedGift.id)
