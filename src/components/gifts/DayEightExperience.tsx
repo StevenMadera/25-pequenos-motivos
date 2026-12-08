@@ -8,10 +8,10 @@ import './day-eight.css'
 type Phase = 'intro' | 'editing' | 'sealing' | 'sealed' | 'error'
 const DEADLINE = '2026-12-24T23:59:59-05:00'
 
-function bogotaNow() {
-  return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Bogota' }))
+function canChange() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  return parts <= '2026-12-24'
 }
-function canChange() { return bogotaNow().getTime() <= new Date(DEADLINE).getTime() }
 
 async function cropPhoto(source: Blob, zoom: number, offset: { x: number; y: number }): Promise<Blob> {
   const bitmap = await createImageBitmap(source)
