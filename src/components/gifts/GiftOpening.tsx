@@ -9,6 +9,7 @@ import DayThreeExperience from './DayThreeExperience'
 import DayFourExperience from './day-four/DayFourExperience'
 import DayFiveExperience from './day-five/DayFiveExperience'
 import DaySixExperience from './day-six/DaySixExperience'
+import Day07 from '../../days/day07/Day07'
 import type {
   AnalyticsMetadata,
   GiftKey,
@@ -50,6 +51,7 @@ export default function GiftOpening({
   }
 
   if (day?.id === 6) return <DaySixExperience onClose={handleClose} />
+  if (day?.id === 7) return <Day07 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_07')} />
 
   return (
     <AnimatePresence>

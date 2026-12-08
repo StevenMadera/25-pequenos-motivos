@@ -35,6 +35,13 @@ export type TrackedEvent =
   | 'day3_animation_complete'
   | 'day3_replay'
   | 'day3_experience_close'
+  | 'day7_open'
+  | 'day7_message_complete'
+  | 'day7_letter_progress'
+  | 'day7_media_open'
+  | 'day7_light_all'
+  | 'day7_wish'
+  | 'day7_complete'
 
 export type GiftKey =
   | 'day_00_welcome'

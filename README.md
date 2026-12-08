@@ -68,3 +68,11 @@ Importa el repositorio en Vercel con preset **Vite**, build `npm run build` y di
 ## Accesibilidad y rendimiento
 
 La escena respeta `prefers-reduced-motion`, limita la lluvia de hojas, detiene motores y audio al pausar y limpia observadores/animaciones al desmontar. El árbol adapta su escala a pantallas estrechas y cambios de orientación; la interfaz contempla áreas seguras de iOS.
+
+
+## Día 7 — Una velita que encendí pensando en ti
+
+- Experiencia: `src/days/day07/Day07.tsx`.
+- Textos, tipo de media, ruta y audio: `src/days/day07/day07.config.ts`.
+- Coloca foto/video/poster/audio en `public/dia07/` y usa rutas como `/dia07/velita.jpg`.
+- Para probar sin esperar al desbloqueo, ejecuta `npm run dev`: el regalo 7 aparece en la vista previa local de desarrollo. La vista previa no se habilita en producción y no modifica las fechas del calendario.
