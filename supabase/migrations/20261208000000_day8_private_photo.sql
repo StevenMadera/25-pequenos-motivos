@@ -28,3 +28,16 @@ using (
     where user_id = (select auth.uid())
   )
 );
+
+
+-- El Día 8 se publica en su fecha de calendario.
+update public.advent_days
+set unlock_date = '2026-12-08',
+    is_published = true,
+    content = jsonb_build_object(
+      'title', 'Un recuerdo para guardar',
+      'message', 'Hay momentos que merecen quedarse.',
+      'detail', 'Escoge una fotografía de los dos y guárdala en este pequeño sobre.',
+      'closing', 'El 25 sabrás para qué era.'
+    )
+where id = 8;

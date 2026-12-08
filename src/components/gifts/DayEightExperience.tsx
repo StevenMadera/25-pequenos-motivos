@@ -13,6 +13,27 @@ function bogotaNow() {
 }
 function canChange() { return bogotaNow().getTime() <= new Date(DEADLINE).getTime() }
 
+async function cropPhoto(source: Blob, zoom: number, offset: { x: number; y: number }): Promise<Blob> {
+  const bitmap = await createImageBitmap(source)
+  const ratio = 4 / 5
+  let width = bitmap.width, height = bitmap.height
+  if (width / height > ratio) width = height * ratio
+  else height = width / ratio
+  width /= zoom
+  height /= zoom
+  const shiftX = Math.max(-1, Math.min(1, offset.x / 150)) * (bitmap.width - width) / 2
+  const shiftY = Math.max(-1, Math.min(1, offset.y / 150)) * (bitmap.height - height) / 2
+  const sx = Math.max(0, Math.min(bitmap.width - width, (bitmap.width - width) / 2 - shiftX))
+  const sy = Math.max(0, Math.min(bitmap.height - height, (bitmap.height - height) / 2 - shiftY))
+  const canvas = document.createElement('canvas')
+  canvas.width = 1000; canvas.height = 1250
+  const ctx = canvas.getContext('2d')
+  if (!ctx) { bitmap.close(); throw new Error('No fue posible recortar la fotografía.') }
+  ctx.drawImage(bitmap, sx, sy, width, height, 0, 0, 1000, 1250)
+  bitmap.close()
+  return await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No fue posible guardar el recorte.')), 'image/jpeg', .86))
+}
+
 async function prepareImage(file: File): Promise<Blob> {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
     throw new Error('Elige una foto JPG, PNG o WebP. Las fotos HEIC deben convertirse primero.')
@@ -45,6 +66,8 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [revealedPhoto, setRevealedPhoto] = useState('')
+  const [revealedCaption, setRevealedCaption] = useState('')
   const [editable, setEditable] = useState(canChange())
   const [zoom, setZoom] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
@@ -60,7 +83,12 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
         headers: { 'x-session-id': sessionId.current },
       })
       if (!alive) return
-      if (!invokeError && data?.saved) {
+      if (!invokeError && data?.revealed && data?.photoUrl) {
+        setRevealedPhoto(data.photoUrl)
+        setRevealedCaption(data.caption || '')
+        setSaved(true)
+        setPhase('sealed')
+      } else if (!invokeError && data?.saved) {
         setSaved(true)
         setPhase('sealed')
       }
@@ -95,7 +123,8 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
     setError('')
     try {
       const form = new FormData()
-      form.append('photo', file, 'memory.jpg')
+      const cropped = await cropPhoto(file, zoom, offset)
+      form.append('photo', cropped, 'memory.jpg')
       form.append('sessionId', sessionId.current)
       form.append('caption', caption.trim().slice(0, 24))
       form.append('zoom', String(zoom))
@@ -161,8 +190,8 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
 
       {phase === 'sealed' && <motion.section key="sealed" className="d8-content d8-sealed" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}}>
         <div className="d8-envelope d8-envelope-closed"><div className="d8-envelope-flap"/><div className="d8-wax"><span>P · S</span></div><span className="d8-envelope-mark">PARA ABRIR EL 25</span></div>
-        <p className="d8-kicker">QUEDÓ GUARDADO</p><h2>Hay cosas bonitas<br/><em>que saben esperar.</em></h2><p className="d8-secret">El 25 sabrás para qué era.</p>
-        {editable && <button className="d8-secondary d8-change" type="button" onClick={() => { setPhase('intro'); setFile(null); setSaved(false) }}>Cambiar fotografía</button>}
+        <p className="d8-kicker">{revealedPhoto ? 'UN RECUERDO PARA VOLVER A MIRAR' : 'QUEDÓ GUARDADO'}</p>{revealedPhoto ? <><h2>Este instante<br/><em>ya es nuestro.</em></h2><div className="d8-revealed-photo"><img src={revealedPhoto} alt="La fotografía que guardaste" />{revealedCaption && <p>{revealedCaption}</p>}</div></> : <><h2>Hay cosas bonitas<br/><em>que saben esperar.</em></h2><p className="d8-secret">El 25 sabrás para qué era.</p></>}
+        {editable && !revealedPhoto && <button className="d8-secondary d8-change" type="button" onClick={() => { setPhase('intro'); setFile(null); setSaved(false) }}>Cambiar fotografía</button>}
         {!editable && <p className="d8-hint">Este sobre ya está cerrado. Nos vemos el 25. ♡</p>}
         <button className="d8-primary" type="button" onClick={onClose}><Check size={17}/> Volver al calendario</button>
       </motion.section>}

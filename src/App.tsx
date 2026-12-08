@@ -45,6 +45,8 @@ const AdminCalendarPage = lazy(
 
 const DayEightAdminPage = lazy(() => import('./pages/admin/DayEightAdminPage'))
 
+const DayEightAdminPage = lazy(() => import('./pages/admin/DayEightAdminPage'))
+
 const AdminCouponsPage = lazy(
   () => import('./pages/admin/AdminCouponsPage'),
 )
@@ -324,6 +326,7 @@ export default function App() {
               </Suspense>
             }
           />
+          <Route path="/admin/day-08" element={<Suspense fallback={<div className="admin-loading"><div className="admin-loading-spinner" /><span>Cargando recuerdo...</span></div>}><DayEightAdminPage /></Suspense>} />
           <Route
             path="/admin/coupons"
             element={
