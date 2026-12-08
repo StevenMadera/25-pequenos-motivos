@@ -128,13 +128,13 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
             deviceType: /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent)
               ? 'mobile'
               : 'desktop',
-            browserFamily: /Edg\\//i.test(navigator.userAgent)
+            browserFamily: /Edg\//i.test(navigator.userAgent)
               ? 'Edge'
-              : /Chrome\\//i.test(navigator.userAgent)
+              : /Chrome\//i.test(navigator.userAgent)
                 ? 'Chrome'
-                : /Firefox\\//i.test(navigator.userAgent)
+                : /Firefox\//i.test(navigator.userAgent)
                   ? 'Firefox'
-                  : /Safari\\//i.test(navigator.userAgent)
+                  : /Safari\//i.test(navigator.userAgent)
                     ? 'Safari'
                     : 'Other',
             referrer: document.referrer,
