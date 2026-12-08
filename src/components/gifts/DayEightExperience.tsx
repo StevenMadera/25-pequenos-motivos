@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Camera, Check, ImagePlus, LockKeyhole, RotateCcw, Sparkles, Upload } from 'lucide-react'
+import { ArrowLeft, Camera, Check, ImagePlus, LockKeyhole, RotateCcw, Sparkles } from 'lucide-react'
 import { supabase } from '../../services/supabase'
 import { getOrCreateSessionId } from '../../services/session'
 import './day-eight.css'
 
 type Phase = 'intro' | 'editing' | 'sealing' | 'sealed' | 'error'
-const DEADLINE = '2026-12-24T23:59:59-05:00'
 
 function canChange() {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
@@ -65,7 +64,6 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
   const [caption, setCaption] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [saved, setSaved] = useState(false)
   const [revealedPhoto, setRevealedPhoto] = useState('')
   const [revealedCaption, setRevealedCaption] = useState('')
   const [editable, setEditable] = useState(canChange())
@@ -86,7 +84,6 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
       if (!invokeError && data?.revealed && data?.photoUrl) {
         setRevealedPhoto(data.photoUrl)
         setRevealedCaption(data.caption || '')
-        setSaved(true)
         setPhase('sealed')
       } else if (!invokeError && data?.saved) {
         setSaved(true)
@@ -113,7 +110,6 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
       setPhase('editing')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No fue posible abrir la foto.')
-      setPhase('error')
     }
   }
 
@@ -191,7 +187,7 @@ export default function DayEightExperience({ onClose }: { onClose: () => void })
       {phase === 'sealed' && <motion.section key="sealed" className="d8-content d8-sealed" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}}>
         <div className="d8-envelope d8-envelope-closed"><div className="d8-envelope-flap"/><div className="d8-wax"><span>P · S</span></div><span className="d8-envelope-mark">PARA ABRIR EL 25</span></div>
         <p className="d8-kicker">{revealedPhoto ? 'UN RECUERDO PARA VOLVER A MIRAR' : 'QUEDÓ GUARDADO'}</p>{revealedPhoto ? <><h2>Este instante<br/><em>ya es nuestro.</em></h2><div className="d8-revealed-photo"><img src={revealedPhoto} alt="La fotografía que guardaste" />{revealedCaption && <p>{revealedCaption}</p>}</div></> : <><h2>Hay cosas bonitas<br/><em>que saben esperar.</em></h2><p className="d8-secret">El 25 sabrás para qué era.</p></>}
-        {editable && !revealedPhoto && <button className="d8-secondary d8-change" type="button" onClick={() => { setPhase('intro'); setFile(null); setSaved(false) }}>Cambiar fotografía</button>}
+        {editable && !revealedPhoto && <button className="d8-secondary d8-change" type="button" onClick={() => { setPhase('intro'); setFile(null) }}>Cambiar fotografía</button>}
         {!editable && <p className="d8-hint">Este sobre ya está cerrado. Nos vemos el 25. ♡</p>}
         <button className="d8-primary" type="button" onClick={onClose}><Check size={17}/> Volver al calendario</button>
       </motion.section>}

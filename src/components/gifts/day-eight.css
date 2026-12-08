@@ -54,7 +54,3 @@
 .d8-footer span{padding-left:7px;color:#b48b68}
 @media(min-height:850px){.d8-content{margin:auto}.day08{padding-top:90px}}
 @media(prefers-reduced-motion:reduce){.day08 *{animation:none!important;transition:none!important}}
-
-.d8-revealed-photo{width:min(82vw,310px);padding:10px 10px 15px;background:#fffdf8;box-shadow:0 16px 38px #73424a20;transform:rotate(-1deg);margin:0 auto 18px}
-.d8-revealed-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
-.d8-revealed-photo p{font:22px 'Pinyon Script';color:#77545a;margin:10px 0 0}
