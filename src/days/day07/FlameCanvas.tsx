@@ -9,7 +9,9 @@ export default function FlameCanvas({ movement = 0, intensity = 1, reduced = fal
     const root = document.querySelector<HTMLElement>('.day07-experience')
     if (!root) return
     root.style.setProperty('--flame-light', String(Math.min(1.15, Math.max(.55, intensity))))
-    return () => root.style.removeProperty('--flame-light')
+    return () => {
+      root.style.removeProperty('--flame-light')
+    }
   }, [intensity])
   const lean = Math.max(-8, Math.min(8, movement * 3))
   return <svg className={`d7-flame-svg ${reduced ? 'is-reduced' : ''}`} viewBox="0 0 34 56" aria-hidden="true">
