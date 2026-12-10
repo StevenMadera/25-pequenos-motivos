@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download, Share2, Volume2 } from "lucide-react";
 import { day10 } from "./day10.config";
 import { exportLetter } from "./engine/exportImage";
-export default function Delivered({ text, reply, onAgain, onRewrite, onTrack }: { text:string; reply:string; onAgain:()=>void; onRewrite:()=>void; onTrack:(event:string)=>void }) {
+export default function Delivered({ text, reply, onRewrite, onTrack }: { text:string; reply:string; onRewrite:()=>void; onTrack:(event:string)=>void }) {
  const [opened,setOpened]=useState(false);
  const [confirmRewrite,setConfirmRewrite]=useState(false);
  const [busy,setBusy]=useState(false);
