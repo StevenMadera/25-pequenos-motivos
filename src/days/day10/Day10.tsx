@@ -104,12 +104,12 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
   <AnimatePresence mode="wait">
    {phase==="intro"&&<motion.section className="d10-intro" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><h1>{day10.intro.titulo}</h1>{introText&&<motion.p initial={{opacity:0,y:12}} animate={{opacity:1,y:0}}>{day10.intro.texto}</motion.p>}<small>{day10.intro.instruccion}</small></motion.section>}
    {(phase==="prelude"||phase==="typing"||phase==="closing")&&<motion.section className="d10-workbench" initial={{opacity:0,y:20}} animate={{opacity:1,y:0}}>
-    <Paper text={printed} complete={phase==="closing"} />
+    <Paper text={printed} complete={phase==="closing"} extras={day10.extras} />
     <Typewriter strike={strike}/>
     {phase==="typing"&&<><p className="d10-instruction">{showHoldHint?day10.intro.pistaMantener:day10.intro.instruccion}</p><Keyboard next={currentKey} onKey={press} onHold={hold} guide={showGuide}/><button className="d10-auto" onClick={autoWrite}>{auto?"Escribiendo…":day10.intro.autoEscribir}</button></>}
     {phase==="prelude"&&<p className="d10-instruction">La máquina está preparando la primera línea…</p>}
    </motion.section>}
-   {phase==="pd"&&<motion.section className="d10-pd-stage" initial={{opacity:0}} animate={{opacity:1}}><Paper text={printed+"\n\n"+day10.pd.texto}/><ReplyEditor value={reply} onChange={setReply} onSend={sendReply} onSkip={()=>{setPhase("delivered");saveProgress({cursor:tokens.length,text:printedRef.current,reply,completed:true});onComplete?.();}}/></motion.section>}
+   {phase==="pd"&&<motion.section className="d10-pd-stage" initial={{opacity:0}} animate={{opacity:1}}><Paper text={printed+"\n\n"+day10.pd.texto} extras={day10.extras}/><ReplyEditor value={reply} onChange={setReply} onSend={sendReply} onSkip={()=>{setPhase("delivered");saveProgress({cursor:tokens.length,text:printedRef.current,reply,completed:true});onComplete?.();}}/></motion.section>}
    {(phase==="delivered"||phase==="archive")&&<Delivered text={printed} reply={reply} onRewrite={startAgain} onTrack={(event)=>track(event)}/>}
   </AnimatePresence>
   <div className="d10-sr-only" aria-live="polite">{printed.slice(-180)}</div>
