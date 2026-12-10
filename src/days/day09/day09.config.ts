@@ -8,10 +8,10 @@ export const day09 = {
     sonidoOn: 'Activar sonido',
   },
   frases: [
-    'Me encanta descubrir esas pequeñas versiones de ti que aparecen cuando simplemente eres tú.',
-    'Tienes una forma muy tuya de emocionarte por las cosas sencillas, y me parece preciosa.',
-    'Tu risa consigue que hasta un día cualquiera tenga algo especial.',
-    'A veces me quedo pensando en la suerte tan bonita que tuve al coincidir contigo.',
+    'En este mundo diminuto, los pingüinos organizan fiestas y los copos de nieve llegan con invitación.',
+    'Hay un tren que solo hace paradas en lugares inventados: una montaña de algodón, un bosque de caramelos y una playa bajo la luna.',
+    'Los martes, las nubes bajan a tomar chocolate caliente y los árboles cambian sus adornos por pura diversión.',
+    'Y en la estación final hay un letrero que dice: «Aquí está permitido hacer el ridículo, reírse fuerte y ser feliz sin explicación».',
   ],
   final: {
     frase: 'No hacen falta grandes planes ni momentos perfectos. Me gusta lo que somos también en lo cotidiano: las conversaciones sin afán, las ocurrencias inesperadas y esos ratitos que terminan siendo importantes sin proponérselo. Gracias por dejarme conocer tantas partes de ti. Ojalá nunca se te olvide lo mucho que me gusta compartir esta vida contigo.',
