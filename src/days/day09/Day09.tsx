@@ -29,7 +29,7 @@ export default function Day09({onClose,onComplete,onTrack}:Props) {
   <header className="d9-heading"><span className="d9-title">{day09.titulo}</span><small>{finale?'PARA GUARDAR ESTE INSTANTE':'UN PEQUEÑO INVIERNO PARA DOS'}</small></header>
   <motion.section className="d9-object" initial={{y:-90,opacity:0,scale:.92}} animate={entrance?{y:0,opacity:1,scale:1}:{y:-90,opacity:0,scale:.92}} transition={{duration:1.1,ease:[.2,.8,.2,1]}}>
    <div className={`d9-globe-holder ${shakeButton?'is-shaking':''}`}><SnowGlobe impulse={impulse} lit={lit} finale={finale} onCalm={calm} onShake={()=>shake()} onUnavailable={()=>window.setTimeout(()=>calmRef.current(),1800)}/></div>
-   <Base plaque={day09.placa.texto} audio={day09.audio} onMusic={v=>{onTrack?.('day9_music',9,{interaction:v?'on':'off'})}}/>
+   <Base plaque={day09.placa.texto} audio={day09.audio} soundLabel={day09.instrucciones.sonidoOn} onMusic={v=>{onTrack?.('day9_music',9,{interaction:v?'on':'off'})}}/>
   </motion.section>
   <AnimatePresence mode="wait">{!phrase&&<motion.p key="instruction" className="d9-instruction" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>{shakeCount?day09.instrucciones.siguiente:day09.instrucciones.inicio}</motion.p>}</AnimatePresence>
   <div className="d9-ribbon-slot" aria-live="polite">{phrase&&<PhraseRibbon phrase={phrase} signature={finale?day09.final.firma:undefined} final={finale}/>}</div>
