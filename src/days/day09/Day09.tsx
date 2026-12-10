@@ -9,7 +9,7 @@ import PhraseRibbon from './PhraseRibbon'
 import { day09 } from './day09.config'
 import { useShakeDetector } from './useShakeDetector'
 import { THEME } from './engine/theme'
-import './day09.module.css'
+import './day09.css'
 interface Props { onClose?:()=>void; onComplete?:()=>void; onTrack?:(event:string,day:number,metadata?:{interaction?:string;attemptNumber?:number})=>void }
 export default function Day09({onClose,onComplete,onTrack}:Props) {
  const [shakeCount,setShakeCount]=useState(0),[impulse,setImpulse]=useState(0),[strength,setStrength]=useState(1),[phrase,setPhrase]=useState(''),[finale,setFinale]=useState(false),[lit,setLit]=useState(false),[entrance,setEntrance]=useState(false),[titleVisible,setTitleVisible]=useState(true),[canvasUnavailable,setCanvasUnavailable]=useState(false)
