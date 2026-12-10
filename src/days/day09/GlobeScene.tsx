@@ -19,7 +19,7 @@ export default function GlobeScene({lit}:Props) {
    <rect x="103" y="238" width="24" height="40" rx="2" fill="#3a202d"/>
    <rect x="140" y="235" width="21" height="22" rx="2" fill="#ffc879" className="d9-window"/>
    <path d="M147 178 V158 H159 V190" fill="#60404c"/>
-   <path d="M153 157 C145 145 164 139 155 126" fill="none" stroke="#eadde0" strokeWidth="3" opacity={lit?.55:.12} className="d9-smoke"/>
+   <path d="M153 157 C145 145 164 139 155 126" fill="none" stroke="#eadde0" strokeWidth="3" opacity={lit ? 0.55 : 0.12} className="d9-smoke"/>
   </g>
   <g className="d9-pines">
    <g transform="translate(42 202)"><path d="M0 0 L-24 44 H24Z M0 22 L-30 72 H30Z" fill="#263b3a"/><path d="M-14 38 Q0 50 13 39 M-18 58 Q0 70 19 58" fill="none" stroke="#d8bd8a" strokeWidth="2" className="d9-garland"/><circle cx="-10" cy="42" r="2" fill="#e9c990"/><circle cx="10" cy="62" r="2" fill="#e9b7c2"/></g>
