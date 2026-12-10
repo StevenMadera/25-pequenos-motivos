@@ -1,4 +1,4 @@
-export interface LetterToken { char: string; base: string; requiresKey: boolean; paragraph: number; }
+export interface LetterToken { char: string; base: string; requiresKey: boolean; paragraph: number; emphasis: boolean; }
 const isLetter = (c: string) => /[a-zñáéíóúü]/i.test(c);
 export function baseKey(char: string) {
   if (char.toLowerCase() === "ñ") return "ñ";
@@ -7,8 +7,15 @@ export function baseKey(char: string) {
 export function tokenize(paragraphs: string[]): LetterToken[] {
   const tokens: LetterToken[] = [];
   paragraphs.forEach((paragraph, p) => {
-    for (const char of paragraph) tokens.push({ char, base: isLetter(char) ? baseKey(char) : "", requiresKey: isLetter(char), paragraph: p });
-    if (p < paragraphs.length - 1) { tokens.push({ char: "\n", base: "", requiresKey: false, paragraph: p }); tokens.push({ char: "\n", base: "", requiresKey: false, paragraph: p }); }
+    let emphasis = false;
+    for (const char of paragraph) {
+      if (char === "*") { emphasis = !emphasis; continue; }
+      tokens.push({ char, base: isLetter(char) ? baseKey(char) : "", requiresKey: isLetter(char), paragraph: p, emphasis });
+    }
+    if (p < paragraphs.length - 1) {
+      tokens.push({ char: "\n", base: "", requiresKey: false, paragraph: p, emphasis: false });
+      tokens.push({ char: "\n", base: "", requiresKey: false, paragraph: p, emphasis: false });
+    }
   });
   return tokens;
 }
