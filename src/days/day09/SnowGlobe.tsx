@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import GlobeScene from './GlobeScene'
 import SnowCanvas from './SnowCanvas'
 import { THEME } from './engine/theme'
 interface Props { impulse:number; lit:boolean; finale:boolean; onCalm:()=>void; onShake:(force:number)=>void; onUnavailable?:()=>void }
 export default function SnowGlobe({impulse,lit,finale,onCalm,onShake,onUnavailable}:Props) {
- const reduced=useReducedMotion()??false, [tilt,setTilt]=useState(0)
+ const reduced=useReducedMotion()??false, last=useRef(0), [tilt,setTilt]=useState(0)
  const endDrag=(_:MouseEvent|TouchEvent|PointerEvent,info:{velocity:{x:number;y:number};offset:{x:number;y:number}})=>{
   const speed=Math.hypot(info.velocity.x,info.velocity.y)
   setTilt(Math.max(-6,Math.min(6,info.velocity.x/90)))
