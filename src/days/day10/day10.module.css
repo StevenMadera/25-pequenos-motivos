@@ -36,3 +36,5 @@
 .d10-punctuation{gap:3px}.d10-punctuation .d10-key{height:32px;max-width:36px;font-size:11px;flex:1}.d10-reply .d10-punctuation .d10-key{height:28px;font-size:10px}
 .d10-key:focus-visible,.d10-auto:focus-visible,.d10-actions button:focus-visible,.d10-reply-actions button:focus-visible{outline:2px solid #f3d99e;outline-offset:3px}
 .d10-paper-scroll{scroll-behavior:smooth}.d10-reply-paper{overflow-wrap:anywhere}
+
+.d10-paper-paragraph{margin:0 0 8px}.d10-margin-note{margin:5px 0 8px 16px;color:#766b61;font:italic 21px Pinyon Script;text-align:right;transform:rotate(-2deg)}.d10-polaroid{width:min(78%,220px);margin:12px auto 16px;padding:8px 8px 4px;background:#fffaf0;box-shadow:0 5px 12px #5a443355;transform:rotate(-2deg)}.d10-polaroid img{display:block;width:100%;max-height:150px;object-fit:cover}.d10-polaroid figcaption{text-align:center;padding:5px 2px 2px;font:italic 13px 'Cormorant Garamond',serif;color:#51423a}
