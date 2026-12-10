@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { day10 } from "./day10.config";
 type Extra = typeof day10.extras[number];
-const RED_PHRASE = "estamos del mismo lado";
+const escapeRegExp = (value:string) => value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\const RED_PHRASE = "estamos del mismo lado";");
 export default function Paper({ text, complete = false, extras = day10.extras }: { text: string; complete?: boolean; extras?: Extra[] }) {
  const ref = useRef<HTMLDivElement>(null);
  useEffect(()=>{ if(ref.current) ref.current.scrollTop=ref.current.scrollHeight; },[text]);
