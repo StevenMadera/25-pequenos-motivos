@@ -89,7 +89,7 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
    track("day10_hold_hint");
    let i=cursorRef.current,s=printedRef.current;
    const end=wordEnd(tokens,i);
-   const tick=()=>{if(i>=end){update(i,s);return;}if(tokens[i].requiresKey){s+=tokens[i].char;i++;const a=advanceAutomatic(tokens,i);s+=a.text;i=a.cursor;}update(i,s);setStrike(v=>v+1);sound("type");if(i<end)window.setTimeout(tick,THEME.holdWordMs);};
+   const tick=()=>{if(i>=end){update(i,s);if(i>=tokens.length)finish();return;}if(tokens[i].requiresKey){s+=tokens[i].char;i++;const a=advanceAutomatic(tokens,i);s+=a.text;i=a.cursor;}update(i,s);setStrike(v=>v+1);sound("type");if(i>=tokens.length){finish();return;}if(i<end)window.setTimeout(tick,THEME.holdWordMs);};
    tick();
  };
  const autoWrite=()=>{if(phase!=="typing")return;track("day10_auto_write");setAuto(true);};
