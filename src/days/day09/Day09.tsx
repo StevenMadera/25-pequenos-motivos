@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
 import Backdrop from './Backdrop'
@@ -23,7 +24,7 @@ export default function Day09({onClose,onComplete,onTrack}:Props) {
  useEffect(()=>{if(!finale)return;timer.current=window.setTimeout(()=>setImpulse(v=>v+1),800);return()=>window.clearTimeout(timer.current)},[finale])
  const restart=()=>{finished.current=false;shakeCounter.current=0;handledShake.current=0;setShakeCount(0);setPhrase('');setFinale(false);setImpulse(v=>v+1);setLit(true)}
  const buttonShake=()=>{if(finished.current)return;shake(1)}
- return <main className="day09" role="dialog" aria-modal="true" aria-label="Una bola de nieve para ti">
+ return createPortal(<main className="day09" role="dialog" aria-modal="true" aria-label="Una bola de nieve para ti">
   <Backdrop/>
   <button className="d9-close" onClick={onClose} aria-label="Volver al calendario"><ArrowLeft size={19}/></button>
   <header className="d9-heading"><AnimatePresence>{titleVisible&&<motion.span className="d9-title" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8,filter:'blur(5px)'}} transition={{duration:.7}}>{day09.titulo}</motion.span>}</AnimatePresence><small>{finale?'PARA GUARDAR ESTE INSTANTE':'UN PEQUEÑO INVIERNO PARA DOS'}</small></header>
@@ -37,5 +38,5 @@ export default function Day09({onClose,onComplete,onTrack}:Props) {
   {detector.permissionNeeded&&<button className="d9-motion-button" onClick={detector.requestMotion}>Activar movimiento</button>}
   {finale&&<button className="d9-restart" onClick={restart}>{day09.agitarOtraVez}</button>}
   <footer className="d9-footer">HECHO CON CARIÑO <span>✦</span></footer>
- </main>
+ </main>, document.body)
 }
