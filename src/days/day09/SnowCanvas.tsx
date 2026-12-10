@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { createFlakes, burstFlakes, stepFlakes, type Flake } from './engine/snow'
 import { THEME } from './engine/theme'
-interface Props { impulse:number; reduced:boolean; finale:boolean; onCalm:()=>void }
-export default function SnowCanvas({impulse,reduced,finale,onCalm}:Props) {
+interface Props { impulse:number; reduced:boolean; finale:boolean; onCalm:()=>void; onUnavailable?:()=>void }
+export default function SnowCanvas({impulse,reduced,finale,onCalm,onUnavailable}:Props) {
  const canvas=useRef<HTMLCanvasElement>(null), flakesRef=useRef<Flake[]>([])
  const size=useRef({w:360,h:360}), moundRef=useRef<Float32Array>(new Float32Array(180))
  const calm=useRef(0), notified=useRef(true), onCalmRef=useRef(onCalm)
  onCalmRef.current=onCalm
  useEffect(()=>{
   const el=canvas.current,ctx=el?.getContext('2d')
-  if(!el||!ctx)return
+  if(!el||!ctx){onUnavailable?.();return}
   let raf=0,last=0,time=0
   const resize=()=>{
    const rect=el.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,THEME.dprMax)
