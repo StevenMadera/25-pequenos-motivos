@@ -4,7 +4,7 @@ export const THEME = {
   skyTop: '#2d1a3d', skyBottom: '#8b4a6b',
   sphereSize: 'min(78vw, 360px)',
   particleCount: 300, reducedParticleCount: 150, dprMax: 2,
-  gravity: 10, airDrag: 0.986, calmEnergy: 0.018,
+  gravity: 10, airDrag: 0.986, calmEnergy: 0.42,
   calmDurationMs: 1200, shakeCooldownMs: 1200,
   shakeThreshold: 500, motionThreshold: 17,
   maxImpulse: 1.8, maxDelta: 0.032,
