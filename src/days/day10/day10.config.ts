@@ -8,14 +8,11 @@ export const day10 = {
     pistaMantener: "Mantén presionada la tecla para escribir la palabra",
   },
   carta: [
-    "Hay algo que me gusta de nosotros y que quizá no siempre digo: no necesitamos que cada día sea extraordinario para que valga la pena.",
-    "Me gusta cuando compartimos un rato sin tener que preparar nada especial, cuando cada uno viene con su propio cansancio y aun así encuentra un espacio para el otro.",
-    "También me gusta que seamos dos personas distintas. Que tengamos nuestras maneras de pensar, nuestros tiempos y esas pequeñas costumbres que poco a poco vamos conociendo.",
-    "No quiero que lo nuestro se convierta en una lista de promesas enormes. Prefiero que se note en cómo nos tratamos, en la paciencia que nos tenemos y en las ganas de seguir aprendiendo a estar bien juntos.",
-    "Y si algún día no encontramos las palabras a la primera, o no estamos de acuerdo, quiero que podamos volver a hablar, escucharnos de verdad y recordar que estamos del mismo lado.",
-    "Me gusta la relación que vamos construyendo cuando somos simplemente Paula y Steven: sin tener que impresionar a nadie, siendo nosotros, haciendo espacio para lo bueno y también para lo que todavía estamos aprendiendo.",
-    "No sé cómo será cada capítulo que viene, pero sí sé cómo quiero vivirlo: con honestidad, complicidad y detalles que no necesiten una fecha especial para existir.",
-    "Gracias por compartir conmigo esta parte de tu vida. Me alegra que, entre tantas posibilidades, hayamos coincidido y podamos seguir escribiendo lo nuestro a nuestra manera."
+    "Lo más bonito de nosotros aparece en momentos que casi pasan desapercibidos: una conversación cualquiera, una mirada para entendernos o cuando uno busca al otro sin decir demasiado.",
+    "Me gusta conocer tu forma de ver las cosas, incluso cuando es distinta a la mía. Compartir no es pensar igual; es tener curiosidad por lo que siente el otro y encontrar un lugar donde ambos podamos estar.",
+    "No tenemos que hacerlo todo perfecto. Habrá días llenos de planes y otros en los que apenas alcance la energía. Ojalá en ambos podamos hablar con sinceridad, tratarnos con cariño y respetar nuestros tiempos.",
+    "Quiero seguir descubriendo nuestras pequeñas costumbres, bromas y maneras de resolver lo cotidiano. Crecer juntos también es aprender a escucharnos y recordar que *estamos del mismo lado*.",
+    "Gracias por dejarme conocerte en lo sencillo. Me alegra compartir esta historia contigo; no necesita parecerse a ninguna otra. Quiero que la sigamos haciendo nuestra, paso a paso."
   ],
   firma: "Steven",
   extras: [] as Array<
