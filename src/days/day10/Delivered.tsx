@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download, Share2, Volume2 } from "lucide-react";
 import { day10 } from "./day10.config";
 import { exportLetter } from "./engine/exportImage";
-export default function Delivered({ text, reply, onAgain, onRewrite, onComplete }: { text:string; reply:string; onAgain:()=>void; onRewrite:()=>void; onComplete:()=>void }) {
+export default function Delivered({ text, reply, onAgain, onRewrite }: { text:string; reply:string; onAgain:()=>void; onRewrite:()=>void }) {
  const [busy,setBusy]=useState(false);
  const save=async()=>{setBusy(true);try{const blob=await exportLetter(text,reply);const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="carta-para-paula.png";a.click();URL.revokeObjectURL(url);}catch{try{await navigator.clipboard.writeText(text+(reply?"\n\nRespuesta: "+reply:""));}catch{}}finally{setBusy(false)}};
  const share=async()=>{try{const blob=await exportLetter(text,reply);const file=new File([blob],"carta-para-paula.png",{type:"image/png"});if(navigator.canShare?.({files:[file]})&&navigator.share)await navigator.share({title:"Una carta para ti",files:[file]});else await save();}catch(e){if(e instanceof Error&&e.name==="AbortError")return;await save();}};
