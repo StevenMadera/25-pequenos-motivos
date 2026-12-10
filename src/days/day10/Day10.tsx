@@ -109,7 +109,7 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
     {phase==="typing"&&<><p className="d10-instruction">{showHoldHint?day10.intro.pistaMantener:day10.intro.instruccion}</p><Keyboard next={currentKey} onKey={press} onHold={hold} guide={showGuide}/><button className="d10-auto" onClick={autoWrite}>{auto?"Escribiendo…":day10.intro.autoEscribir}</button></>}
     {phase==="prelude"&&<p className="d10-instruction">La máquina está preparando la primera línea…</p>}
    </motion.section>}
-   {phase==="pd"&&<motion.section className="d10-pd-stage" initial={{opacity:0}} animate={{opacity:1}}><Paper text={printed+"\n\n"+day10.pd.text}/><ReplyEditor value={reply} onChange={setReply} onSend={sendReply} onSkip={()=>{setPhase("delivered");saveProgress({cursor:tokens.length,text:printedRef.current,reply,completed:true});onComplete?.();}}/></motion.section>}
+   {phase==="pd"&&<motion.section className="d10-pd-stage" initial={{opacity:0}} animate={{opacity:1}}><Paper text={printed+"\n\n"+day10.pd.texto}/><ReplyEditor value={reply} onChange={setReply} onSend={sendReply} onSkip={()=>{setPhase("delivered");saveProgress({cursor:tokens.length,text:printedRef.current,reply,completed:true});onComplete?.();}}/></motion.section>}
    {(phase==="delivered"||phase==="archive")&&<Delivered text={printed} reply={reply} onRewrite={startAgain} onTrack={(event)=>track(event)}/>}
   </AnimatePresence>
   <div className="d10-sr-only" aria-live="polite">{printed.slice(-180)}</div>
