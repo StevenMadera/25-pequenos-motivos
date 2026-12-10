@@ -17,7 +17,7 @@ export default function Day09({onClose,onComplete,onTrack}:Props) {
  const reduced=typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches
  const calm=useCallback(()=>{const count=shakeCounter.current;if(count===0||finished.current||handledShake.current===count)return;handledShake.current=count;if(count<=day09.frases.length){const next=day09.frases[count-1];setPhrase(next);onTrack?.('day9_phrase_seen',9,{attemptNumber:count})}else{finished.current=true;setFinale(true);setLit(true);setPhrase(day09.final.frase);onTrack?.('day9_final',9);onComplete?.()}},[onTrack,onComplete])
  calmRef.current=calm
- const shake=useCallback(()=>{if(finished.current)return;const next=shakeCounter.current+1;shakeCounter.current=next;setShakeCount(next);onTrack?.('day9_shake',9,{attemptNumber:next,interaction:'shake'});setPhrase('');setImpulse(v=>v+1);setShakeButton(!reduced);window.setTimeout(()=>setShakeButton(false),reduced?0:THEME.shakeMs);window.setTimeout(()=>calmRef.current(),3200)},[onTrack,reduced])
+ const shake=useCallback(()=>{if(finished.current)return;const next=shakeCounter.current+1;shakeCounter.current=next;setShakeCount(next);onTrack?.('day9_shake',9,{attemptNumber:next,interaction:'shake'});setPhrase('');setImpulse(v=>v+1);setShakeButton(!reduced);window.setTimeout(()=>setShakeButton(false),reduced?0:THEME.shakeMs);},[onTrack,reduced])
  const detector=useShakeDetector(shake)
  useEffect(()=>{onTrack?.('day9_open',9);const t=window.setTimeout(()=>setEntrance(true),THEME.entranceMs);return()=>window.clearTimeout(t)},[onTrack])
  useEffect(()=>{if(!finale)return;timer.current=window.setTimeout(()=>setImpulse(v=>v+1),800);return()=>window.clearTimeout(timer.current)},[finale])
@@ -28,7 +28,7 @@ export default function Day09({onClose,onComplete,onTrack}:Props) {
   <button className="d9-close" onClick={onClose} aria-label="Volver al calendario"><ArrowLeft size={19}/></button>
   <header className="d9-heading"><span className="d9-title">{day09.titulo}</span><small>{finale?'PARA GUARDAR ESTE INSTANTE':'UN PEQUEÑO INVIERNO PARA DOS'}</small></header>
   <motion.section className="d9-object" initial={{y:-90,opacity:0,scale:.92}} animate={entrance?{y:0,opacity:1,scale:1}:{y:-90,opacity:0,scale:.92}} transition={{duration:1.1,ease:[.2,.8,.2,1]}}>
-   <div className={`d9-globe-holder ${shakeButton?'is-shaking':''}`}><SnowGlobe impulse={impulse} lit={lit} finale={finale} onCalm={calm} onShake={()=>shake()}/></div>
+   <div className={`d9-globe-holder ${shakeButton?'is-shaking':''}`}><SnowGlobe impulse={impulse} lit={lit} finale={finale} onCalm={calm} onShake={()=>shake()} onUnavailable={()=>window.setTimeout(()=>calmRef.current(),1800)}/></div>
    <Base plaque={day09.placa.texto} audio={day09.audio} onMusic={v=>{onTrack?.('day9_music',9,{interaction:v?'on':'off'})}}/>
   </motion.section>
   <AnimatePresence mode="wait">{!phrase&&<motion.p key="instruction" className="d9-instruction" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>{shakeCount?day09.instrucciones.siguiente:day09.instrucciones.inicio}</motion.p>}</AnimatePresence>
