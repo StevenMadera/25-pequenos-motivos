@@ -187,3 +187,56 @@
     animation: none;
   }
 }
+
+
+/* Day 09: instrucciones visibles y acciones claras al terminar */
+.d9-instruction-card {
+  z-index: 4;
+  width: min(90vw, 480px);
+  margin: 12px auto 0;
+  padding: 11px 18px 12px;
+  border: 1px solid #e0c18d88;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #321923ee, #1d1019ee);
+  box-shadow: 0 8px 24px #05020766, inset 0 1px 0 #ffffff16;
+  text-align: center;
+  flex: 0 0 auto;
+}
+.d9-instruction-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #e4c48e;
+  font: 600 9px/1.4 'Jost', sans-serif;
+  letter-spacing: .2em;
+}
+.d9-instruction-card p {
+  margin: 0;
+  color: #fff1e6;
+  font: 500 12px/1.5 'Jost', sans-serif;
+  letter-spacing: .035em;
+}
+.d9-final-actions {
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: min(92vw, 480px);
+  margin-top: 12px;
+}
+.d9-final-actions .d9-restart { margin-top: 0; }
+.d9-calendar-button {
+  min-height: 48px;
+  padding: 0 25px;
+  border: 1px solid #e0c18d88;
+  border-radius: 30px;
+  background: #21121bd9;
+  color: #f8eee2;
+  font: 500 11px 'Jost', sans-serif;
+  letter-spacing: .12em;
+}
+@media (max-height: 720px) {
+  .d9-instruction-card { margin-top: 6px; padding: 8px 14px; }
+  .d9-instruction-card p { font-size: 11px; }
+  .d9-final-actions { margin-top: 6px; }
+}
