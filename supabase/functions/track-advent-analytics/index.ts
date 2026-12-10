@@ -50,6 +50,11 @@ const allowedEvents = [
   'day7_light_all',
   'day7_wish',
   'day7_complete',
+  'day9_open',
+  'day9_shake',
+  'day9_phrase_seen',
+  'day9_final',
+  'day9_music',
 ] as const
 
 type AnalyticsEvent = typeof allowedEvents[number]
@@ -91,6 +96,9 @@ const dayTwoEvents = [
 const daySevenEvents = [
   'day7_open', 'day7_message_complete', 'day7_letter_progress',
   'day7_media_open', 'day7_light_all', 'day7_wish', 'day7_complete',
+]
+const dayNineEvents = [
+  'day9_open', 'day9_shake', 'day9_phrase_seen', 'day9_final', 'day9_music',
 ]
 const dayThreeEvents = [
   'day3_intro_view',
@@ -483,6 +491,28 @@ Deno.serve(async (request: Request) => {
           return jsonResponse({ error: 'Experiencia incorrecta para el día 7.' }, 400)
         }
         giftKey = 'day_07'
+      }
+
+      // Los eventos de la bola de nieve pertenecen al día 9.
+      if (dayNineEvents.includes(eventName)) {
+        if (dayId !== 9) {
+          return jsonResponse(
+            { error: 'Los eventos de esta experiencia deben pertenecer al día 9.' },
+            400,
+          )
+        }
+
+        if (
+          requestedGiftKey !== undefined &&
+          requestedGiftKey !== 'day_09'
+        ) {
+          return jsonResponse(
+            { error: 'Experiencia incorrecta para el día 9.' },
+            400,
+          )
+        }
+
+        giftKey = 'day_09'
       }
 
       if (dayThreeEvents.includes(eventName)) {
