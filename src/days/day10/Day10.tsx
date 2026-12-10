@@ -30,6 +30,10 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
  const [strike,setStrike]=useState(0);
  const [auto,setAuto]=useState(false);
  const [showHoldHint,setShowHoldHint]=useState(false);
+ const [showGuide,setShowGuide]=useState(false);
+ const mistakes=useRef(0);
+ const correctCount=useRef(0);
+ const holdHintShown=useRef(false);
  const [introText,setIntroText]=useState(false);
  const autoTimer=useRef<number|undefined>(undefined);
  const completedRef=useRef(saved.completed);
@@ -72,10 +76,10 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
    if(phase!=="typing"||auto)return;
    const expected=nextKey(tokens,cursorRef.current);
    if(!expected)return;
-   if(key!==expected){sound("key");setShowHoldHint(true);return;}
+   if(key!==expected){sound("key");mistakes.current+=1;if(mistakes.current>=3)setShowGuide(true);return;}
    const token=tokens[cursorRef.current];let i=cursorRef.current+1;let s=printedRef.current+token.char;
    const a=advanceAutomatic(tokens,i);s+=a.text;i=a.cursor;
-   update(i,s);setShowHoldHint(false);setStrike(v=>v+1);sound("type");try{navigator.vibrate?.(6)}catch{}
+   update(i,s);mistakes.current=0;setShowGuide(false);correctCount.current+=1;if(correctCount.current>=30&&!holdHintShown.current){holdHintShown.current=true;setShowHoldHint(true);track("day10_hold_hint");}setStrike(v=>v+1);sound("type");try{navigator.vibrate?.(6)}catch{}
    if(i>=tokens.length){window.setTimeout(finish,700);return;}
    if(tokens[i-1]?.paragraph!==tokens[i]?.paragraph&&tokens[i-1]?.paragraph!==undefined){sound("bell");}
  },[phase,auto,tokens,finish]);
@@ -102,10 +106,10 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
    {(phase==="prelude"||phase==="typing"||phase==="closing")&&<motion.section className="d10-workbench" initial={{opacity:0,y:20}} animate={{opacity:1,y:0}}>
     <Paper text={printed} />
     <Typewriter strike={strike}/>
-    {phase==="typing"&&<><p className="d10-instruction">{showHoldHint?day10.intro.pistaMantener:day10.intro.instruccion}</p><Keyboard next={currentKey} onKey={press} onHold={hold}/><button className="d10-auto" onClick={autoWrite}>{auto?"Escribiendo…":day10.intro.autoEscribir}</button></>}
+    {phase==="typing"&&<><p className="d10-instruction">{showHoldHint?day10.intro.pistaMantener:day10.intro.instruccion}</p><Keyboard next={currentKey} onKey={press} onHold={hold} guide={showGuide}/><button className="d10-auto" onClick={autoWrite}>{auto?"Escribiendo…":day10.intro.autoEscribir}</button></>}
     {phase==="prelude"&&<p className="d10-instruction">La máquina está preparando la primera línea…</p>}
    </motion.section>}
-   {phase==="pd"&&<motion.section className="d10-pd-stage" initial={{opacity:0}} animate={{opacity:1}}><Paper text={printed+"\n\n"+day10.pd.text}/><ReplyEditor value={reply} onChange={setReply} onSend={sendReply} onSkip={()=>{setPhase("delivered");onComplete?.();}}/></motion.section>}
+   {phase==="pd"&&<motion.section className="d10-pd-stage" initial={{opacity:0}} animate={{opacity:1}}><Paper text={printed+"\n\n"+day10.pd.text}/><ReplyEditor value={reply} onChange={setReply} onSend={sendReply} onSkip={()=>{setPhase("delivered");saveProgress({cursor:tokens.length,text:printedRef.current,reply,completed:true});onComplete?.();}}/></motion.section>}
    {(phase==="delivered"||phase==="archive")&&<Delivered text={printed} reply={reply} onAgain={()=>setPhase("archive")} onRewrite={startAgain}/>}
   </AnimatePresence>
   <div className="d10-sr-only" aria-live="polite">{printed.slice(-180)}</div>
