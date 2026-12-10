@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import GlobeScene from './GlobeScene'
 import SnowCanvas from './SnowCanvas'
 import { THEME } from './engine/theme'
-interface Props { impulse:number; lit:boolean; finale:boolean; onCalm:()=>void; onShake:(force:number)=>void }
-export default function SnowGlobe({impulse,lit,finale,onCalm,onShake}:Props) {
- const reduced=useReducedMotion()??false, last=useRef(0), [tilt,setTilt]=useState(0)
+interface Props { impulse:number; lit:boolean; finale:boolean; onCalm:()=>void; onShake:(force:number)=>void; onUnavailable?:()=>void }
+export default function SnowGlobe({impulse,lit,finale,onCalm,onShake,onUnavailable}:Props) {
+ const reduced=useReducedMotion()??false, [tilt,setTilt]=useState(0)
  const endDrag=(_:MouseEvent|TouchEvent|PointerEvent,info:{velocity:{x:number;y:number};offset:{x:number;y:number}})=>{
   const speed=Math.hypot(info.velocity.x,info.velocity.y)
   setTilt(Math.max(-6,Math.min(6,info.velocity.x/90)))
@@ -16,7 +16,7 @@ export default function SnowGlobe({impulse,lit,finale,onCalm,onShake}:Props) {
   dragConstraints={{left:-24,right:24,top:-18,bottom:18}} onDragEnd={endDrag}
   animate={{rotate:tilt}} transition={{type:'spring',stiffness:THEME.spring.stiffness,damping:THEME.spring.damping}}
   whileTap={reduced?undefined:{scale:1.015}} aria-label="Bola de nieve interactiva. Arrastra para agitar">
-  <div className="d9-globe-inner"><GlobeScene lit={lit}/><SnowCanvas impulse={impulse} reduced={reduced} finale={finale} onCalm={onCalm}/>
+  <div className="d9-globe-inner"><GlobeScene lit={lit}/><SnowCanvas impulse={impulse} reduced={reduced} finale={finale} onCalm={onCalm} onUnavailable={onUnavailable}/>
    <div className="d9-glass-shade"/><div className="d9-glass-reflection"/><div className="d9-glass-edge"/>
   </div>
  </motion.div>
