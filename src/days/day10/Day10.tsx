@@ -28,7 +28,6 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
  const [reply,setReply]=useState(saved.reply);
  const [soundOn,setSoundOn]=useState(soundEnabled());
  const [strike,setStrike]=useState(0);
- const [mistakes,setMistakes]=useState(0);
  const [auto,setAuto]=useState(false);
  const [showHoldHint,setShowHoldHint]=useState(false);
  const [introText,setIntroText]=useState(false);
@@ -45,7 +44,6 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
    const percent=nextCursor/tokens.length;
    for(const mark of [25,50,75])if(percent>=mark/100&&!progressMarks.current.has(mark)){progressMarks.current.add(mark);track("day10_progress",{interaction:String(mark)});}
  };
- const append=(value:string)=>{const next=printedRef.current+value;printedRef.current=next;setPrinted(next);};
  const finish=useCallback(()=>{
    setAuto(false);completedRef.current=true;
    saveProgress({cursor:tokens.length,text:printedRef.current,reply,completed:true});
@@ -74,10 +72,10 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
    if(phase!=="typing"||auto)return;
    const expected=nextKey(tokens,cursorRef.current);
    if(!expected)return;
-   if(key!==expected){sound("key");setMistakes(v=>{const n=v+1;if(n>=3)setShowHoldHint(true);return n;});return;}
+   if(key!==expected){sound("key");setShowHoldHint(true);return;}
    const token=tokens[cursorRef.current];let i=cursorRef.current+1;let s=printedRef.current+token.char;
    const a=advanceAutomatic(tokens,i);s+=a.text;i=a.cursor;
-   update(i,s);setMistakes(0);setStrike(v=>v+1);sound("type");try{navigator.vibrate?.(6)}catch{}
+   update(i,s);setShowHoldHint(false);setStrike(v=>v+1);sound("type");try{navigator.vibrate?.(6)}catch{}
    if(i>=tokens.length){window.setTimeout(finish,700);return;}
    if(tokens[i-1]?.paragraph!==tokens[i]?.paragraph&&tokens[i-1]?.paragraph!==undefined){sound("bell");}
  },[phase,auto,tokens,finish]);
@@ -94,7 +92,6 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
  const startAgain=()=>{clearProgress();cursorRef.current=0;printedRef.current="";setCursor(0);setPrinted("");setReply("");completedRef.current=false;setPhase("intro");setIntroText(false);progressMarks.current.clear();};
  const close=()=>{saveProgress({cursor:cursorRef.current,text:printedRef.current,reply,completed:completedRef.current});onClose?.();};
  const sendReply=()=>{track("day10_pd_written");setPhase("delivered");saveProgress({cursor:tokens.length,text:printedRef.current,reply,completed:true});onComplete?.();};
- const showText=phase==="archive"||phase==="delivered"||phase==="pd"||phase==="closing";
  return createPortal(<main className={`day10 ${reduced?"is-reduced":""}`} role="dialog" aria-modal="true" aria-label="Una carta escrita a máquina">
   <Scene progress={progress}/>
   <button className="d10-close" onClick={close} aria-label="Volver al calendario"><ArrowLeft size={18}/></button>
