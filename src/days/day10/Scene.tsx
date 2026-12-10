@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 export default function Scene({ progress = 0 }: { progress?: number }) {
  return <div className="d10-scene" aria-hidden="true">
   <div className="d10-window"><i/><i/><i/><i/><i/><div className="d10-snow">{Array.from({length:32},(_,i)=><b key={i} style={{left:`${(i*37)%100}%`,animationDelay:`${(i%9)*-.8}s`,animationDuration:`${8+i%7}s`}}/>)}</div></div>
