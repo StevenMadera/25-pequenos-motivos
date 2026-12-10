@@ -2,9 +2,10 @@ export const day09 = {
   titulo: 'El pequeño pueblo de la nieve',
   placa: { texto: 'P & S · 2026' },
   instrucciones: {
-    inicio: 'ARRASTRA O AGITA LA BOLA DE NIEVE',
+    inicio: 'AGITA LA BOLA DE NIEVE Y ESPERA A QUE CAIGA LA NIEVE PARA DESCUBRIR EL CUENTO.',
     boton: 'Agitar',
-    siguiente: 'VUELVE A AGITARLA',
+    siguiente: '¡Una parte del cuento apareció! Agita otra vez y espera a que la nieve vuelva a caer.',
+    espera: '¡Eso es! Ahora espera unos segundos mientras la nieve cae…',
     sonidoOn: 'Activar sonido',
   },
   frases: [
