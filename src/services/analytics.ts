@@ -58,7 +58,6 @@ export interface AnalyticsMetadata {
   durationSeconds?: number
   attemptNumber?: number
   sheetNumber?: number
-  attemptNumber?: number
 }
 
 interface AnalyticsPayload {
