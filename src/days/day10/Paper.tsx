@@ -13,7 +13,7 @@ export default function Paper({ text, complete = false, extras = day10.extras }:
  return <div className={`d10-paper-scroll ${complete?"is-complete":""}`} ref={ref}><article className="d10-paper">
   <header><span>Bogotá, 10 de diciembre de 2026</span><span>Para: Paula</span></header>
   <div className="d10-printed">{paragraphs.map((paragraph,index)=><div className="d10-paper-paragraph" key={index}>{renderParagraph(paragraph)}
-   {extras.filter(extra=>extra.despuesDeParrafo===index&&paragraph.length>0).map((extra,i)=>extra.tipo==="nota"?<aside className="d10-margin-note" key={i}>{extra.texto}</aside>:<figure className="d10-polaroid" key={i}><img src={extra.src} alt={extra.pie||"Recuerdo compartido"} onError={event=>{event.currentTarget.style.display="none"}}/><figcaption>{extra.pie||"Un recuerdo para guardar"}</figcaption></figure>)}
+   {extras.filter(extra=>extra.despuesDeParrafo===index&&paragraph.length>=((day10.carta[index]||"").replace(/\\*/g,"").length)).map((extra,i)=>extra.tipo==="nota"?<aside className="d10-margin-note" key={i}>{extra.texto}</aside>:<figure className="d10-polaroid" key={i}><img src={extra.src} alt={extra.pie||"Recuerdo compartido"} onError={event=>{event.currentTarget.style.display="none"}}/><figcaption>{extra.pie||"Un recuerdo para guardar"}</figcaption></figure>)}
   </div>)}</div>
   {complete&&<div className="d10-signature">Steven</div>}
  </article></div>
