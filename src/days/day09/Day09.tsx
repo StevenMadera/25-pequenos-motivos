@@ -11,13 +11,13 @@ import { THEME } from './engine/theme'
 import './day09.module.css'
 interface Props { onClose?:()=>void; onComplete?:()=>void; onTrack?:(event:string,day:number,metadata?:{interaction?:string;attemptNumber?:number})=>void }
 export default function Day09({onClose,onComplete,onTrack}:Props) {
- const [shakeCount,setShakeCount]=useState(0),[impulse,setImpulse]=useState(0),[strength,setStrength]=useState(1),[phrase,setPhrase]=useState(''),[finale,setFinale]=useState(false),[lit,setLit]=useState(false),[entrance,setEntrance]=useState(false)
+ const [shakeCount,setShakeCount]=useState(0),[impulse,setImpulse]=useState(0),[strength,setStrength]=useState(1),[phrase,setPhrase]=useState(''),[finale,setFinale]=useState(false),[lit,setLit]=useState(false),[entrance,setEntrance]=useState(false),[canvasUnavailable,setCanvasUnavailable]=useState(false)
  const [shakeButton,setShakeButton]=useState(false)
  const finished=useRef(false),timer=useRef<number|undefined>(undefined),shakeCounter=useRef(0),handledShake=useRef(0),calmRef=useRef<()=>void>(()=>undefined)
  const reduced=typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches
  const calm=useCallback(()=>{const count=shakeCounter.current;if(count===0||finished.current||handledShake.current===count)return;handledShake.current=count;if(count<=day09.frases.length){const next=day09.frases[count-1];setPhrase(next);onTrack?.('day9_phrase_seen',9,{attemptNumber:count})}else{finished.current=true;setFinale(true);setLit(true);setPhrase(day09.final.frase);onTrack?.('day9_final',9);onComplete?.()}},[onTrack,onComplete])
  calmRef.current=calm
- const shake=useCallback((force=1)=>{if(finished.current)return;const next=shakeCounter.current+1;shakeCounter.current=next;setShakeCount(next);onTrack?.('day9_shake',9,{attemptNumber:next,interaction:'shake'});setPhrase('');setStrength(Math.max(.35,Math.min(THEME.maxImpulse,force)));setImpulse(v=>v+1);setShakeButton(!reduced);window.setTimeout(()=>setShakeButton(false),reduced?0:THEME.shakeMs);},[onTrack,reduced])
+ const shake=useCallback((force=1)=>{if(finished.current)return;const next=shakeCounter.current+1;shakeCounter.current=next;setShakeCount(next);onTrack?.('day9_shake',9,{attemptNumber:next,interaction:'shake'});setPhrase('');setStrength(Math.max(.35,Math.min(THEME.maxImpulse,force)));setImpulse(v=>v+1);setShakeButton(!reduced);window.setTimeout(()=>setShakeButton(false),reduced?0:THEME.shakeMs);if(canvasUnavailable){window.setTimeout(()=>{if(shakeCounter.current===next)calmRef.current()},1800)}},[onTrack,reduced,canvasUnavailable])
  const detector=useShakeDetector(()=>shake(1))
  useEffect(()=>{onTrack?.('day9_open',9);const t=window.setTimeout(()=>setEntrance(true),80);return()=>window.clearTimeout(t)},[onTrack])
  useEffect(()=>{if(!finale)return;timer.current=window.setTimeout(()=>setImpulse(v=>v+1),800);return()=>window.clearTimeout(timer.current)},[finale])
@@ -28,7 +28,7 @@ export default function Day09({onClose,onComplete,onTrack}:Props) {
   <button className="d9-close" onClick={onClose} aria-label="Volver al calendario"><ArrowLeft size={19}/></button>
   <header className="d9-heading"><span className="d9-title">{day09.titulo}</span><small>{finale?'PARA GUARDAR ESTE INSTANTE':'UN PEQUEÑO INVIERNO PARA DOS'}</small></header>
   <motion.section className="d9-object" initial={{y:-90,opacity:0,scale:.92}} animate={entrance?{y:0,opacity:1,scale:1}:{y:-90,opacity:0,scale:.92}} transition={{duration:THEME.entranceMs/1000,ease:[.2,.8,.2,1]}}>
-   <div className={`d9-globe-holder ${shakeButton?'is-shaking':''}`}><SnowGlobe impulse={impulse} strength={strength} lit={lit} finale={finale} onCalm={calm} onShake={shake} onUnavailable={()=>window.setTimeout(()=>calmRef.current(),1800)}/></div>
+   <div className={`d9-globe-holder ${shakeButton?'is-shaking':''}`}><SnowGlobe impulse={impulse} strength={strength} lit={lit} finale={finale} onCalm={calm} onShake={shake} onUnavailable={()=>setCanvasUnavailable(true)}/></div>
    <Base plaque={day09.placa.texto} audio={day09.audio} soundLabel={day09.instrucciones.sonidoOn} onMusic={v=>{onTrack?.('day9_music',9,{interaction:v?'on':'off'})}}/>
   </motion.section>
   <AnimatePresence mode="wait">{!phrase&&<motion.p key="instruction" className="d9-instruction" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>{shakeCount?day09.instrucciones.siguiente:day09.instrucciones.inicio}</motion.p>}</AnimatePresence>
