@@ -42,6 +42,11 @@ export type TrackedEvent =
   | 'day7_light_all'
   | 'day7_wish'
   | 'day7_complete'
+  | 'day9_open'
+  | 'day9_shake'
+  | 'day9_phrase_seen'
+  | 'day9_final'
+  | 'day9_music'
 
 export type GiftKey =
   | 'day_00_welcome'
