@@ -11,7 +11,7 @@ import { THEME } from './engine/theme'
 import './day09.module.css'
 interface Props { onClose?:()=>void; onComplete?:()=>void; onTrack?:(event:string,day:number,metadata?:{interaction?:string;attemptNumber?:number})=>void }
 export default function Day09({onClose,onComplete,onTrack}:Props) {
- const [shakeCount,setShakeCount]=useState(0),[impulse,setImpulse]=useState(0),[strength,setStrength]=useState(1),[phrase,setPhrase]=useState(''),[finale,setFinale]=useState(false),[lit,setLit]=useState(false),[entrance,setEntrance]=useState(false),[canvasUnavailable,setCanvasUnavailable]=useState(false)
+ const [shakeCount,setShakeCount]=useState(0),[impulse,setImpulse]=useState(0),[strength,setStrength]=useState(1),[phrase,setPhrase]=useState(''),[finale,setFinale]=useState(false),[lit,setLit]=useState(false),[entrance,setEntrance]=useState(false),[titleVisible,setTitleVisible]=useState(true),[canvasUnavailable,setCanvasUnavailable]=useState(false)
  const [shakeButton,setShakeButton]=useState(false)
  const finished=useRef(false),timer=useRef<number|undefined>(undefined),shakeCounter=useRef(0),handledShake=useRef(0),calmRef=useRef<()=>void>(()=>undefined)
  const reduced=typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -19,19 +19,19 @@ export default function Day09({onClose,onComplete,onTrack}:Props) {
  calmRef.current=calm
  const shake=useCallback((force=1)=>{if(finished.current)return;const next=shakeCounter.current+1;shakeCounter.current=next;setShakeCount(next);onTrack?.('day9_shake',9,{attemptNumber:next,interaction:'shake'});setPhrase('');setStrength(Math.max(.35,Math.min(THEME.maxImpulse,force)));setImpulse(v=>v+1);setShakeButton(!reduced);window.setTimeout(()=>setShakeButton(false),reduced?0:THEME.shakeMs);if(canvasUnavailable){window.setTimeout(()=>{if(shakeCounter.current===next)calmRef.current()},1800)}},[onTrack,reduced,canvasUnavailable])
  const detector=useShakeDetector(()=>shake(1))
- useEffect(()=>{onTrack?.('day9_open',9);const t=window.setTimeout(()=>setEntrance(true),80);return()=>window.clearTimeout(t)},[onTrack])
+ useEffect(()=>{onTrack?.('day9_open',9);const entranceTimer=window.setTimeout(()=>setEntrance(true),80);const titleTimer=window.setTimeout(()=>setTitleVisible(false),THEME.entranceMs+450);return()=>{window.clearTimeout(entranceTimer);window.clearTimeout(titleTimer)}},[onTrack])
  useEffect(()=>{if(!finale)return;timer.current=window.setTimeout(()=>setImpulse(v=>v+1),800);return()=>window.clearTimeout(timer.current)},[finale])
  const restart=()=>{finished.current=false;shakeCounter.current=0;handledShake.current=0;setShakeCount(0);setPhrase('');setFinale(false);setImpulse(v=>v+1);setLit(true)}
  const buttonShake=()=>{if(finished.current)return;shake(1)}
  return <main className="day09" role="dialog" aria-modal="true" aria-label="Una bola de nieve para ti">
   <Backdrop/>
   <button className="d9-close" onClick={onClose} aria-label="Volver al calendario"><ArrowLeft size={19}/></button>
-  <header className="d9-heading"><span className="d9-title">{day09.titulo}</span><small>{finale?'PARA GUARDAR ESTE INSTANTE':'UN PEQUEÑO INVIERNO PARA DOS'}</small></header>
+  <header className="d9-heading"><AnimatePresence>{titleVisible&&<motion.span className="d9-title" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8,filter:'blur(5px)'}} transition={{duration:.7}}>{day09.titulo}</motion.span>}</AnimatePresence><small>{finale?'PARA GUARDAR ESTE INSTANTE':'UN PEQUEÑO INVIERNO PARA DOS'}</small></header>
   <motion.section className="d9-object" initial={{y:-90,opacity:0,scale:.92}} animate={entrance?{y:0,opacity:1,scale:1}:{y:-90,opacity:0,scale:.92}} transition={{duration:THEME.entranceMs/1000,ease:[.2,.8,.2,1]}}>
    <div className={`d9-globe-holder ${shakeButton?'is-shaking':''}`}><SnowGlobe impulse={impulse} strength={strength} lit={lit} finale={finale} onCalm={calm} onShake={shake} onUnavailable={()=>setCanvasUnavailable(true)}/></div>
    <Base plaque={day09.placa.texto} audio={day09.audio} soundLabel={day09.instrucciones.sonidoOn} onMusic={v=>{onTrack?.('day9_music',9,{interaction:v?'on':'off'})}}/>
   </motion.section>
-  <AnimatePresence mode="wait">{!phrase&&<motion.p key="instruction" className="d9-instruction" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>{shakeCount?day09.instrucciones.siguiente:day09.instrucciones.inicio}</motion.p>}</AnimatePresence>
+  <AnimatePresence mode="wait">{!phrase&&!titleVisible&&<motion.p key="instruction" className="d9-instruction" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>{shakeCount?day09.instrucciones.siguiente:day09.instrucciones.inicio}</motion.p>}</AnimatePresence>
   <div className="d9-ribbon-slot" aria-live="polite">{phrase&&<PhraseRibbon phrase={phrase} signature={finale?day09.final.firma:undefined} final={finale} reduced={reduced}/>}</div>
   {!finale&&<button className="d9-shake-button" onClick={buttonShake}>{day09.instrucciones.boton}</button>}
   {detector.permissionNeeded&&<button className="d9-motion-button" onClick={detector.requestMotion}>Activar movimiento</button>}
