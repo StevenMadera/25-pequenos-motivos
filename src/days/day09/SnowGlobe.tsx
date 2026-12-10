@@ -12,7 +12,7 @@ export default function SnowGlobe({impulse,lit,finale,onCalm,onShake,onUnavailab
   if(speed>THEME.shakeThreshold||Math.hypot(info.offset.x,info.offset.y)>70){if(Date.now()-last.current>THEME.shakeCooldownMs){last.current=Date.now();onShake(Math.min(1.8,speed/650+.65))}}
   window.setTimeout(()=>setTilt(0),180)
  }
- return <motion.div className={`d9-globe ${lit?'is-lit':''}`} drag dragMomentum={false} dragElastic={.12}
+ return <motion.div className={`d9-globe ${lit?'is-lit':''}`} drag dragMomentum={false} dragSnapToOrigin dragElastic={.12}
   dragConstraints={{left:-24,right:24,top:-18,bottom:18}} onDragEnd={endDrag}
   animate={{rotate:tilt}} transition={{type:'spring',stiffness:THEME.spring.stiffness,damping:THEME.spring.damping}}
   whileTap={reduced?undefined:{scale:1.015}} aria-label="Bola de nieve interactiva. Arrastra para agitar">
