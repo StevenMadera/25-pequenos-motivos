@@ -32,3 +32,7 @@
 .d10-confirm{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:#090507cc;backdrop-filter:blur(8px)}.d10-confirm section{width:min(100%,350px);padding:24px;border:1px solid #d8bd8a88;border-radius:15px;background:#24171a;text-align:center;box-shadow:0 18px 50px #000b}.d10-confirm h3{font:italic 25px 'Cormorant Garamond',serif;color:#f4e4d0}.d10-confirm p{font:13px/1.5 Jost;color:#d8c5b0}.d10-confirm button{margin:5px;padding:10px 14px;border:1px solid #d8bd8a88;border-radius:22px;background:#3a2028;color:#f8eee2;font:10px Jost}
 
 .d10-red-ink{color:#7a1f33;text-shadow:0 0 .5px #7a1f33}
+
+.d10-punctuation{gap:3px}.d10-punctuation .d10-key{height:32px;max-width:36px;font-size:11px;flex:1}.d10-reply .d10-punctuation .d10-key{height:28px;font-size:10px}
+.d10-key:focus-visible,.d10-auto:focus-visible,.d10-actions button:focus-visible,.d10-reply-actions button:focus-visible{outline:2px solid #f3d99e;outline-offset:3px}
+.d10-paper-scroll{scroll-behavior:smooth}.d10-reply-paper{overflow-wrap:anywhere}
