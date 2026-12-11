@@ -59,6 +59,10 @@ export type TrackedEvent =
   | 'day11_open'
   | 'day11_start'
   | 'day11_scene'
+  | 'day11_feedback'
+  | 'day12_open'
+  | 'day12_start'
+  | 'day12_scene'
 
 export type GiftKey =
   | 'day_00_welcome'
