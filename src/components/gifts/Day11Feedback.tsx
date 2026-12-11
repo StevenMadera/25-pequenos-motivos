@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Heart, MessageCircle, Send, Sparkles, Star } from 'lucide-react'
+import { Heart, MessageCircle, Sparkles, Star } from 'lucide-react'
 import type { TrackedEvent } from '../../services/analytics'
 import './Day11Feedback.css'
 
