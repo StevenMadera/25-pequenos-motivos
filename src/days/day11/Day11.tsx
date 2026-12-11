@@ -77,7 +77,7 @@ function useTheaterAudio(enabled: boolean) {
   return play
 }
 
-function StageArt({ kind, onPlay, ballX, ballY, dragging, hitHole, score, shots, throwMessage }: {
+function StageArt({ kind, onPlay, ballX, ballY, dragging, hitHole, score, shots, throwMessage, revealed, onReveal }: {
   kind: SceneKind
   onPlay?: (event: ReactPointerEvent<HTMLDivElement>) => void
   ballX: number
