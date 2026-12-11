@@ -181,6 +181,16 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
     play(440, 0.12)
   }
 
+  const next = () => {
+    if (scene < scenes.length - 1) {
+      changeScene(scene + 1)
+      return
+    }
+    setScene(0)
+    setStarted(false)
+    resetGame()
+  }
+
   return createPortal(
     <main className={`day11 ${started ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label="El teatro de nuestra historia">
       <div className="d11-backdrop"/>
