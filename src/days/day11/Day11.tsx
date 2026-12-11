@@ -16,7 +16,7 @@ const scenes = [
   { title: 'La invitación inesperada', kicker: 'ESCENA II · UNA NOCHE DISTINTA', copy: 'Aquel 2 de febrero estabas en un bar con una amiga. Y entre tantas cosas que podían pasar, llegó esa invitación que cambió los planes de la noche.', action: 'Ver qué pasó', kind: 'invite' },
   { title: 'Y yo fui', kicker: 'ESCENA III · DECIDÍ IR', copy: 'Y sí, fui. Tal vez parecía un plan sencillo, pero para mí fue el comienzo de algo que todavía no sabía cómo iba a contar.', action: 'Continuar', kind: 'meet' },
   { title: 'Una noche de tragos', kicker: 'ESCENA IV · LA MESA PARA DOS', copy: 'Nos sentamos, compartimos unos tragos y empezamos a conocernos de otra manera. Entre conversaciones, risas y alguna que otra promesa de que cierto día sí ibas a dejar de tomar tanto…', action: 'La siguiente escena', kind: 'bar' },
-  { title: 'La bolirana', kicker: 'ESCENA V · UN PEQUEÑO RETO', copy: 'También hubo bolirana. Esta vez te toca a ti: arrastra la bolita hacia atrás y suéltala para intentar tumbar los pinos.', action: 'Ir al mirador', kind: 'bolirana' },
+  { title: 'La bolirana', kicker: 'ESCENA V · UN PEQUEÑO RETO', copy: 'También jugamos bolirana: había que apuntar bien y encestar las bolitas en los agujeros de la tabla. A ver qué puntería tienes.', action: 'Ir al mirador', kind: 'bolirana' },
   { title: 'El camino al mirador', kicker: 'ESCENA VI · LA CIUDAD DE FONDO', copy: 'Después vino el camino hacia el mirador. La noche, las luces de la ciudad y ese momento en el que una salida cualquiera ya se estaba convirtiendo en un recuerdo.', action: 'Llegar al final', kind: 'viewpoint' },
   { title: 'El primer capítulo', kicker: '2 DE FEBRERO DE 2026', copy: 'Ese día empezó nuestra historia. No sabíamos cuántas escenas vendrían después, pero hoy me gusta mirar atrás y pensar que todo comenzó con una conversación y una invitación.', action: 'Volver a ver la historia', kind: 'final' },
 ] as const
@@ -65,9 +65,10 @@ function useTheaterAudio(enabled: boolean) {
 function StageArt({ kind, onPlay, pins, ballX, dragging }: {
   kind: SceneKind
   onPlay?: (event: ReactPointerEvent<HTMLDivElement>) => void
-  pins: number
   ballX: number
+  ballY: number
   dragging: boolean
+  hitHole: number | null
 }) {
   return (
     <div className={`d11-art d11-art-${kind}`} aria-label="Escenografía ilustrada">
@@ -77,11 +78,15 @@ function StageArt({ kind, onPlay, pins, ballX, dragging }: {
       {kind === 'invite' && <div className="d11-phone-notice"><span>UNA NOTIFICACIÓN</span><b>Una invitación inesperada</b><small>Esta noche puede ponerse interesante.</small><i>✦</i></div>}
       {kind === 'meet' && <div className="d11-meet"><div className="d11-door"/><div className="d11-person d11-person-him"/><div className="d11-person d11-person-her"><i/></div><span>Y entonces, nos vimos.</span></div>}
       {kind === 'bar' && <div className="d11-bar-table"><div className="d11-lamp"/><div className="d11-glass one"><i/></div><div className="d11-glass two"><i/></div><div className="d11-table-line"/><span>una mesa · dos historias</span></div>}
-      {kind === 'bolirana' && <div className="d11-bolirana" onPointerDown={onPlay} onPointerMove={onPlay} onPointerUp={onPlay} onPointerCancel={onPlay} role="button" tabIndex={0} aria-label="Arrastra la bolita hacia atrás y suéltala para lanzar">
-        <div className="d11-bolirana-board"><div className="d11-pins">{Array.from({length: 6}, (_, i) => <i key={i} className={i < 6 - pins ? 'down' : ''}/>)}</div><div className="d11-hole"/></div>
-        <div className={`d11-ball ${dragging ? 'dragging' : ''}`} style={{ left: `${ballX}%` }} />
-        <span className="d11-bolirana-help">{dragging ? 'Suelta para lanzar' : 'Arrastra la bolita hacia atrás'}</span>
-        <span className="d11-score">{pins === 0 ? '¡Todos los pinos!' : `${6 - pins} / 6 pinos`}</span>
+      {kind === 'bolirana' && <div className="d11-bolirana" onPointerDown={onPlay} onPointerMove={onPlay} onPointerUp={onPlay} onPointerCancel={onPlay} role="button" tabIndex={0} aria-label="Arrastra la bolita y suéltala para intentar meterla en uno de los agujeros">
+        <div className="d11-bolirana-board">
+          <div className="d11-bolirana-title">BOLIRANA</div>
+          <div className="d11-targets">{[0,1,2,3,4,5,6,7,8].map((n) => <div key={n} className={`d11-target ${hitHole === n ? 'scored' : ''}`}><i/><b>{[10,20,30,50,30,20,10,40,20][n]}</b></div>)}</div>
+          <div className="d11-board-ledge"/>
+        </div>
+        <div className={`d11-ball ${dragging ? 'dragging' : ''} ${hitHole !== null ? 'thrown' : ''}`} style={{ left: `${ballX}%`, top: `${ballY}%` }} />
+        <span className="d11-bolirana-help">{dragging ? '¡Suelta para lanzar!' : throwMessage}</span>
+        <span className="d11-score">{score} puntos · {shots} {shots === 1 ? 'tiro' : 'tiros'}</span>
       </div>}
       {kind === 'viewpoint' && <div className="d11-city"><div className="d11-moon"/><div className="d11-skyline">{Array.from({length: 12}, (_, i) => <i key={i} style={{height: `${28 + (i * 19) % 60}%`}}/>)}</div><div className="d11-walkers"><i/><b/></div><div className="d11-railing"/></div>}
       {kind === 'final' && <div className="d11-date-card"><Sparkles/><span>EL COMIENZO DE TODO</span><strong>02</strong><b>FEBRERO · 2026</b><small>Y todavía quedan muchas escenas.</small></div>}
@@ -94,12 +99,15 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   const [scene, setScene] = useState(0)
   const [started, setStarted] = useState(false)
   const [soundOn, setSoundOn] = useState(false)
-  const [pins, setPins] = useState(6)
-  const [ballX, setBallX] = useState(12)
+  const [ballX, setBallX] = useState(50)
+  const [ballY, setBallY] = useState(88)
   const [dragging, setDragging] = useState(false)
   const [shots, setShots] = useState(0)
+  const [score, setScore] = useState(0)
+  const [hitHole, setHitHole] = useState<number | null>(null)
+  const [throwMessage, setThrowMessage] = useState('Apunta a un agujero y lanza')
   const reduced = useReducedMotion()
-  const dragStart = useRef<number | null>(null)
+  const dragStart = useRef<{x:number;y:number} | null>(null)
   const play = useTheaterAudio(soundOn)
   const current = scenes[scene]
 
@@ -121,38 +129,54 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   }
 
   const handlePointer = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = Math.max(5, Math.min(95, ((event.clientX - rect.left) / rect.width) * 100))
+    const y = Math.max(8, Math.min(92, ((event.clientY - rect.top) / rect.height) * 100))
     if (event.type === 'pointerdown') {
       event.currentTarget.setPointerCapture(event.pointerId)
-      dragStart.current = event.clientX
+      dragStart.current = { x, y }
       setDragging(true)
-      setBallX(24)
+      setHitHole(null)
+      setBallX(x)
+      setBallY(y)
+      setThrowMessage('Calculando la puntería…')
       return
     }
     if (event.type === 'pointermove' && dragging) {
-      const rect = event.currentTarget.getBoundingClientRect()
-      const relative = ((event.clientX - rect.left) / rect.width) * 100
-      setBallX(Math.max(8, Math.min(42, relative)))
+      setBallX(x)
+      setBallY(y)
       return
     }
     if ((event.type === 'pointerup' || event.type === 'pointercancel') && dragging) {
       setDragging(false)
       dragStart.current = null
-      setBallX(78)
       setShots(value => value + 1)
-      setPins(value => Math.max(0, value - (Math.random() > 0.25 ? 2 : 1)))
-      play(150, 0.22, 'triangle')
-      window.setTimeout(() => setBallX(12), 480)
+      // The nine real targets are arranged in a 3 × 3 grid on the board.
+      const targets = [
+        {x:32,y:38},{x:50,y:38},{x:68,y:38},
+        {x:32,y:53},{x:50,y:53},{x:68,y:53},
+        {x:32,y:68},{x:50,y:68},{x:68,y:68},
+      ]
+      const nearest = targets.map((target,index) => ({...target,index,distance:Math.hypot(target.x-x,(target.y-y)*1.25)})).sort((a,b)=>a.distance-b.distance)[0]
+      if (nearest.distance < 10) {
+        const points = [10,20,30,50,30,20,10,40,20][nearest.index]
+        setHitHole(nearest.index)
+        setScore(value => value + points)
+        setThrowMessage(`¡Bien! ${points} puntos`)
+        play(660 + points * 3, 0.28, 'triangle')
+      } else {
+        setHitHole(null)
+        setThrowMessage('¡Casi! Inténtalo otra vez')
+        play(180, 0.18, 'triangle')
+      }
+      window.setTimeout(() => { setBallX(50); setBallY(88); setHitHole(null) }, 1050)
     }
   }
 
-  const resetGame = () => { setPins(6); setShots(0); setBallX(12); play(440, 0.12) }
-  const next = () => {
-    if (scene === 5 && pins > 0) {
-      setPins(0)
-      play(660, 0.2)
-    }
-    if (scene < scenes.length - 1) changeScene(scene + 1)
-    else { setScene(0); setStarted(false); setPins(6); setShots(0) }
+  const resetGame = () => {
+    setShots(0); setScore(0); setBallX(50); setBallY(88); setHitHole(null)
+    setThrowMessage('Apunta a un agujero y lanza')
+    play(440, 0.12)
   }
 
   return createPortal(
@@ -180,12 +204,12 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
           ) : (
             <motion.div className="d11-performance" key={scene} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration: reduced ? 0 : .38}}>
               <div className="d11-scene-number">ESCENA {String(scene + 1).padStart(2,'0')} <span>·</span> {String(scene + 1).padStart(2,'0')} / 08</div>
-              <StageArt kind={current.kind} onPlay={handlePointer} pins={pins} ballX={ballX} dragging={dragging}/>
+              <StageArt kind={current.kind} onPlay={handlePointer} ballX={ballX} ballY={ballY} dragging={dragging} hitHole={hitHole}/>
               <div className="d11-copy">
                 <span className="d11-eyebrow">{current.kicker}</span>
                 <h2>{current.title}</h2>
                 <p>{current.copy}</p>
-                {current.kind === 'bolirana' && <div className="d11-game-controls"><span>{shots} {shots === 1 ? 'lanzamiento' : 'lanzamientos'}</span><button type="button" onClick={resetGame}><RotateCcw size={13}/> Reiniciar</button></div>}
+                {current.kind === 'bolirana' && <div className="d11-game-controls"><span>{score} puntos acumulados</span><button type="button" onClick={resetGame}><RotateCcw size={13}/> Reiniciar</button></div>}
               </div>
               <div className="d11-navigation">
                 <button type="button" className="d11-prev" onClick={() => changeScene(Math.max(0, scene - 1))} disabled={scene === 0}><ChevronLeft size={17}/> Anterior</button>
