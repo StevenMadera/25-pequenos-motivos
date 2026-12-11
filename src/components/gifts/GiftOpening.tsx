@@ -13,6 +13,8 @@ import Day07 from '../../days/day07/Day07'
 import DayEightExperience from './DayEightExperience'
 import Day09 from '../../days/day09/Day09'
 import Day10 from '../../days/day10/Day10'
+import Day11 from '../../days/day11/Day11'
+import Day11Feedback from './Day11Feedback'
 import type {
   AnalyticsMetadata,
   GiftKey,
@@ -58,6 +60,7 @@ export default function GiftOpening({
   if (day?.id === 8) return <DayEightExperience onClose={handleClose} />
   if (day?.id === 9) return <Day09 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_09')} />
   if (day?.id === 10) return <Day10 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_10')} />
+  if (day?.id === 12) return <Day11 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_12')} />
 
   return (
     <AnimatePresence>
@@ -102,6 +105,8 @@ export default function GiftOpening({
                 <DayFourExperience reasons={day.content?.reasons} />
               ) : day.id === 5 ? (
                 <DayFiveExperience onClose={handleClose} />
+              ) : day.id === 11 ? (
+                <Day11Feedback />
               ) : (
                 <>
                   <motion.div className="gift-opening-icon" initial={{ rotate: -12, scale: 0.7 }} animate={{ rotate: 0, scale: 1 }} transition={{ delay: 0.15, duration: 0.6 }}>

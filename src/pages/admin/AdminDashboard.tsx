@@ -79,6 +79,7 @@ interface WelcomeResponseRecord {
   session_id: string
   content: string
   created_at: string
+  source?: string
 }
 
 interface DailyActivity {
@@ -208,6 +209,7 @@ export default function AdminDashboard() {
   const [trapEvents, setTrapEvents] = useState<TrapEventRecord[]>([])
   const [experienceEvents, setExperienceEvents] = useState<ExperienceEventRecord[]>([])
   const [welcomeResponses, setWelcomeResponses] = useState<WelcomeResponseRecord[]>([])
+  const [day11Responses, setDay11Responses] = useState<WelcomeResponseRecord[]>([])
   const [dailyActivity, setDailyActivity] = useState<DailyActivity[]>(
     getLastSevenDays(),
   )
@@ -318,7 +320,7 @@ export default function AdminDashboard() {
 
         supabase
           .from('welcome_responses')
-          .select('id, session_id, content, created_at')
+          .select('id, session_id, content, created_at, source')
           .order('created_at', { ascending: false })
           .limit(1000),
       ])
@@ -351,9 +353,9 @@ export default function AdminDashboard() {
       setExperienceEvents(
         (experienceEventsResult.data ?? []) as ExperienceEventRecord[],
       )
-      setWelcomeResponses(
-        (welcomeResponsesResult.data ?? []) as WelcomeResponseRecord[],
-      )
+      const responseRows = (welcomeResponsesResult.data ?? []) as WelcomeResponseRecord[]
+      setWelcomeResponses(responseRows.filter((response) => response.source !== 'day_11'))
+      setDay11Responses(responseRows.filter((response) => response.source === 'day_11'))
       const eventRows = (eventsResult.data ?? []) as EventRecord[]
 
       const totalActiveSeconds = sessionRows.reduce(
@@ -1026,6 +1028,40 @@ const experienceEventLabels: Record<string, string> = {
             <span>
               {sessionDevices.get(response.session_id) || 'Dispositivo no identificado'}
             </span>
+          </div>
+          <p>{response.content}</p>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
+
+
+<section className="admin-panel-card admin-responses-card">
+  <div className="admin-panel-heading">
+    <div>
+      <span className="admin-section-eyebrow">MENSAJES DEL DÍA 11</span>
+      <h3>Lo que piensa de los detalles</h3>
+      <p>Opiniones que ella escribió desde el Día 11. Solo visibles desde esta administración autorizada.</p>
+    </div>
+    <MailOpen size={22} />
+  </div>
+  <div className="admin-responses-summary">
+    <strong>{loading ? '—' : day11Responses.length}</strong>
+    <span>opiniones recibidas</span>
+  </div>
+  {loading ? (
+    <p className="admin-empty-state">Cargando opiniones...</p>
+  ) : day11Responses.length === 0 ? (
+    <p className="admin-empty-state">Todavía no ha enviado su opinión. Cuando la escriba aparecerá aquí. 👀</p>
+  ) : (
+    <div className="admin-response-list">
+      {day11Responses.map((response) => (
+        <article className="admin-response-item" key={response.id}>
+          <div className="admin-response-meta">
+            <strong>{formatDate(response.created_at)}</strong>
+            <span>Sesión: {response.session_id.slice(0, 8)}</span>
+            <span>{sessionDevices.get(response.session_id) || 'Dispositivo no identificado'}</span>
           </div>
           <p>{response.content}</p>
         </article>
