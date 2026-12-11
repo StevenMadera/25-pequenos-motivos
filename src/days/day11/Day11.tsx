@@ -110,7 +110,6 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   const [hitHole, setHitHole] = useState<number | null>(null)
   const [throwMessage, setThrowMessage] = useState('Arrastra la bolita hacia uno de los agujeros y suelta')
   const reduced = useReducedMotion()
-  const dragStart = useRef<{x:number;y:number} | null>(null)
   const play = useTheaterAudio(soundOn)
   const current = scenes[scene]
 
@@ -137,7 +136,6 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
     const y = Math.max(8, Math.min(92, ((event.clientY - rect.top) / rect.height) * 100))
     if (event.type === 'pointerdown') {
       event.currentTarget.setPointerCapture(event.pointerId)
-      dragStart.current = { x, y }
       setDragging(true)
       setHitHole(null)
       setBallX(x)
@@ -152,7 +150,6 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
     }
     if ((event.type === 'pointerup' || event.type === 'pointercancel') && dragging) {
       setDragging(false)
-      dragStart.current = null
       setShots(value => value + 1)
       // The nine real targets are arranged in a 3 × 3 grid on the board.
       const targets = [
@@ -164,6 +161,8 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
       if (nearest.distance < 10) {
         const points = [10,20,30,50,30,20,10,40,20][nearest.index]
         setHitHole(nearest.index)
+        setBallX(nearest.x)
+        setBallY(nearest.y)
         setScore(value => value + points)
         setThrowMessage(`¡Bien! ${points} puntos`)
         play(660 + points * 3, 0.28, 'triangle')
