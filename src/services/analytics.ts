@@ -56,6 +56,9 @@ export type TrackedEvent =
   | 'day10_pd_written'
   | 'day10_save_image'
   | 'day10_share'
+  | 'day11_open'
+  | 'day11_start'
+  | 'day11_scene'
 
 export type GiftKey =
   | 'day_00_welcome'
