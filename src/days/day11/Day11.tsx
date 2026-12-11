@@ -15,7 +15,7 @@ const scenes = [
   { title: 'Solamente hablábamos por chat', kicker: 'ESCENA I · LOS PRIMEROS MENSAJES', copy: 'Al principio éramos dos personas al otro lado de una pantalla. Conversaciones que iban y venían, sin imaginar todo lo que podían llegar a significar.', action: 'Seguir la historia', kind: 'chat' },
   { title: 'La invitación inesperada', kicker: 'ESCENA II · UNA NOCHE DISTINTA', copy: 'Aquel 2 de febrero estabas en un bar con una amiga. Y entre tantas cosas que podían pasar, llegó esa invitación que cambió los planes de la noche.', action: 'Ver qué pasó', kind: 'invite' },
   { title: 'Y yo fui', kicker: 'ESCENA III · DECIDÍ IR', copy: 'Y sí, fui. Tal vez parecía un plan sencillo, pero para mí fue el comienzo de algo que todavía no sabía cómo iba a contar.', action: 'Continuar', kind: 'meet' },
-  { title: 'Una noche de tragos', kicker: 'ESCENA IV · LA MESA PARA DOS', copy: 'Nos sentamos, compartimos unos tragos y empezamos a conocernos de otra manera. Entre conversaciones, risas y alguna que otra promesa de que cierto día sí ibas a dejar de tomar tanto…', action: 'La siguiente escena', kind: 'bar' },
+  { title: 'Una noche de tragos', kicker: 'ESCENA IV · LA MESA PARA DOS', copy: 'Nos sentamos, compartimos unos tragos y empezamos a conocernos de otra manera. Entre conversaciones, risas y momentos que hicieron que la noche se sintiera distinta…', action: 'La siguiente escena', kind: 'bar' },
   { title: 'La bolirana', kicker: 'ESCENA V · UN PEQUEÑO RETO', copy: 'También jugamos bolirana: había que apuntar bien y encestar las bolitas en los agujeros de la tabla. A ver qué puntería tienes.', action: 'Ir al mirador', kind: 'bolirana' },
   { title: 'El camino al mirador', kicker: 'ESCENA VI · LA CIUDAD DE FONDO', copy: 'Después vino el camino hacia el mirador. La noche, las luces de la ciudad y ese momento en el que una salida cualquiera ya se estaba convirtiendo en un recuerdo.', action: 'Llegar al final', kind: 'viewpoint' },
   { title: 'El primer capítulo', kicker: '2 DE FEBRERO DE 2026', copy: 'Ese día empezó nuestra historia. No sabíamos cuántas escenas vendrían después, pero hoy me gusta mirar atrás y pensar que todo comenzó con una conversación y una invitación.', action: 'Volver a ver la historia', kind: 'final' },
@@ -62,13 +62,16 @@ function useTheaterAudio(enabled: boolean) {
   return play
 }
 
-function StageArt({ kind, onPlay, pins, ballX, dragging }: {
+function StageArt({ kind, onPlay, ballX, ballY, dragging, hitHole, score, shots, throwMessage }: {
   kind: SceneKind
   onPlay?: (event: ReactPointerEvent<HTMLDivElement>) => void
   ballX: number
   ballY: number
   dragging: boolean
   hitHole: number | null
+  score: number
+  shots: number
+  throwMessage: string
 }) {
   return (
     <div className={`d11-art d11-art-${kind}`} aria-label="Escenografía ilustrada">
@@ -105,7 +108,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   const [shots, setShots] = useState(0)
   const [score, setScore] = useState(0)
   const [hitHole, setHitHole] = useState<number | null>(null)
-  const [throwMessage, setThrowMessage] = useState('Apunta a un agujero y lanza')
+  const [throwMessage, setThrowMessage] = useState('Arrastra la bolita hacia uno de los agujeros y suelta')
   const reduced = useReducedMotion()
   const dragStart = useRef<{x:number;y:number} | null>(null)
   const play = useTheaterAudio(soundOn)
@@ -175,7 +178,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
 
   const resetGame = () => {
     setShots(0); setScore(0); setBallX(50); setBallY(88); setHitHole(null)
-    setThrowMessage('Apunta a un agujero y lanza')
+    setThrowMessage('Arrastra la bolita hacia uno de los agujeros y suelta')
     play(440, 0.12)
   }
 
@@ -204,7 +207,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
           ) : (
             <motion.div className="d11-performance" key={scene} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration: reduced ? 0 : .38}}>
               <div className="d11-scene-number">ESCENA {String(scene + 1).padStart(2,'0')} <span>·</span> {String(scene + 1).padStart(2,'0')} / 08</div>
-              <StageArt kind={current.kind} onPlay={handlePointer} ballX={ballX} ballY={ballY} dragging={dragging} hitHole={hitHole}/>
+              <StageArt kind={current.kind} onPlay={handlePointer} ballX={ballX} ballY={ballY} dragging={dragging} hitHole={hitHole} score={score} shots={shots} throwMessage={throwMessage}/>
               <div className="d11-copy">
                 <span className="d11-eyebrow">{current.kicker}</span>
                 <h2>{current.title}</h2>
