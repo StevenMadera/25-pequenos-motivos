@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, VolumeX, RotateCcw, Ticket, Sparkles } from 'lucide-react'
@@ -48,12 +49,22 @@ function useTheaterAudio(enabled: boolean) {
     makeSound(context, frequency, duration, type)
   }, [enabled])
   useEffect(() => () => { void contextRef.current?.close() }, [])
+  useEffect(() => {
+    if (!enabled) return
+    const notes = [392, 440, 523, 440, 349, 392, 494, 392]
+    let index = 0
+    const timer = window.setInterval(() => {
+      play(notes[index % notes.length], 0.52, 'sine')
+      index += 1
+    }, 1050)
+    return () => window.clearInterval(timer)
+  }, [enabled, play])
   return play
 }
 
 function StageArt({ kind, onPlay, pins, ballX, dragging }: {
   kind: SceneKind
-  onPlay?: (event: React.PointerEvent<HTMLDivElement>) => void
+  onPlay?: (event: ReactPointerEvent<HTMLDivElement>) => void
   pins: number
   ballX: number
   dragging: boolean
@@ -109,7 +120,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
     onTrack?.('day11_start', 11, { interaction: 'ticket_open' })
   }
 
-  const handlePointer = (event: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointer = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.type === 'pointerdown') {
       event.currentTarget.setPointerCapture(event.pointerId)
       dragStart.current = event.clientX
@@ -145,7 +156,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   }
 
   return createPortal(
-    <main className="day11" role="dialog" aria-modal="true" aria-label="El teatro de nuestra historia">
+    <main className={`day11 ${started ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label="El teatro de nuestra historia">
       <div className="d11-backdrop"/>
       <div className="d11-curtain d11-curtain-left"/>
       <div className="d11-curtain d11-curtain-right"/>
