@@ -47,6 +47,15 @@ export type TrackedEvent =
   | 'day9_phrase_seen'
   | 'day9_final'
   | 'day9_music'
+  | 'day10_open'
+  | 'day10_start'
+  | 'day10_progress'
+  | 'day10_hold_hint'
+  | 'day10_auto_write'
+  | 'day10_complete'
+  | 'day10_pd_written'
+  | 'day10_save_image'
+  | 'day10_share'
 
 export type GiftKey =
   | 'day_00_welcome'
