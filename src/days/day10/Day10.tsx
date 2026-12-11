@@ -13,7 +13,7 @@ import { tokenize, nextKey, advanceAutomatic, wordEnd } from "./engine/typing";
 import { loadProgress, saveProgress, clearProgress, soundEnabled, saveSound } from "./engine/storage";
 import { sound, setMuted } from "./engine/sound";
 import { THEME } from "./engine/theme";
-import "./day10.module.css";
+import "./day10.css";
 
 type Phase = "intro" | "prelude" | "typing" | "closing" | "pd" | "delivered" | "archive";
 interface Props { onClose?:()=>void; onComplete?:()=>void; onTrack?:(event:string,day:number,metadata?:{interaction?:string})=>void }
