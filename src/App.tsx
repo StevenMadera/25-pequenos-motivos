@@ -98,7 +98,7 @@ function PublicApp() {
   const handleSelectDay = (dayId: number) => {
     const selected = days.find((day) => day.id === dayId)
 
-    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10].includes(dayId)
+    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(dayId)
 
     if (selected?.state !== 'available' && !isLocalPreview) {
       return
@@ -220,6 +220,7 @@ const handleTrapSelect = () => {
                   previewDayEight={import.meta.env.DEV}
                   previewDayNine={import.meta.env.DEV}
                   previewDayTen={import.meta.env.DEV}
+                  previewDayEleven={import.meta.env.DEV}
                 />
               )}
             </section>
