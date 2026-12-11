@@ -1,38 +1,48 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Heart, MessageCircle, Sparkles, Star } from 'lucide-react'
-import type { TrackedEvent } from '../../services/analytics'
+import { useState, type FormEvent } from 'react'
+import { motion } from 'framer-motion'
+import { Heart, MessageCircle, Send, Sparkles, Star } from 'lucide-react'
+import { supabase } from '../../services/supabase'
+import { getOrCreateSessionId } from '../../services/session'
 import './Day11Feedback.css'
 
-interface Day11FeedbackProps {
-  onTrack: (eventName: TrackedEvent, dayId?: number, metadata?: { interaction?: string }) => void
-}
+export default function Day11Feedback() {
+  const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState('')
 
-const reactions = [
-  {
-    id: 'me_encanto',
-    label: 'Me encantó ❤️',
-    response: '¡POR FIN UNA RESEÑA! El equipo creativo puede respirar tranquilo y continuar con la producción. 😂❤️',
-  },
-  {
-    id: 'si_me_gusto',
-    label: 'Sí me gustó, pero soy tímida 🙈',
-    response: 'Aceptamos reseñas tímidas. Queda registrado que sí te gustan… aunque toque investigar cada vez. JAJAJA. 🕵️‍♂️',
-  },
-  {
-    id: 'no_digo_nada',
-    label: 'Yo sí veo todo, pero no digo nada 🤐',
-    response: 'Caso resuelto: la clienta recibe los detalles, los mira, los disfruta en silencio y deja al productor con la intriga. 😂',
-  },
-] as const
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const content = message.trim()
+    if (!content || submitting) return
 
-export default function Day11Feedback({ onTrack }: Day11FeedbackProps) {
-  const [selected, setSelected] = useState<string | null>(null)
-  const chosen = reactions.find((reaction) => reaction.id === selected)
+    setSubmitting(true)
+    setError('')
 
-  const chooseReaction = (id: string) => {
-    setSelected(id)
-    onTrack('day11_feedback', 11, { interaction: id })
+    try {
+      const { data, error: submitError } = await supabase.functions.invoke(
+        'submit-welcome-response',
+        {
+          body: {
+            sessionId: getOrCreateSessionId(),
+            content,
+            source: 'day_11',
+          },
+        },
+      )
+
+      if (submitError) throw submitError
+      if (!data?.success) {
+        throw new Error(data?.error || 'No pudimos guardar tu mensaje.')
+      }
+
+      setSubmitted(true)
+    } catch (err) {
+      console.error('No se pudo enviar la opinión del día 11:', err)
+      setError('No se pudo enviar tu mensaje. Inténtalo de nuevo en un momento.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -47,92 +57,73 @@ export default function Day11Feedback({ onTrack }: Day11FeedbackProps) {
         <Sparkles className="day11-feedback-stamp-sparkle" size={15} />
       </motion.div>
 
-      <motion.span
-        className="day11-feedback-eyebrow"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.12 }}
-      >
+      <motion.span className="day11-feedback-eyebrow" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }}>
         COMUNICADO OFICIAL · DEPARTAMENTO DE DETALLES
       </motion.span>
 
-      <motion.h2
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-      >
+      <motion.h2 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
         Hoy no hay regalo. 😶
       </motion.h2>
 
-      <motion.p
-        className="day11-feedback-intro"
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-      >
+      <motion.p className="day11-feedback-intro" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
         No es porque me haya quedado sin ideas, sino porque llevo días haciendo estas cositas y sigo sin saber si de verdad te gustan, si te sacan una sonrisa o si solo las ves y sigues como si nada JAJAJA.
       </motion.p>
 
-      <motion.div
-        className="day11-feedback-note"
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-      >
+      <motion.div className="day11-feedback-note" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
         <div className="day11-feedback-note-icon"><Star size={17} fill="currentColor" /></div>
         <p>
           Aquí uno haciendo de productor, director, diseñador y escritor, y todavía no recibo ni una estrellita.
         </p>
       </motion.div>
 
-      <motion.div
-        className="day11-feedback-request"
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-      >
-        <span>ENCUESTA DE SATISFACCIÓN</span>
-        <strong>Necesito tu opinión urgente antes de soltar el siguiente.</strong>
-        <div className="day11-feedback-options">
-          {reactions.map((reaction) => (
-            <button
-              type="button"
-              key={reaction.id}
-              className={selected === reaction.id ? 'selected' : ''}
-              onClick={() => chooseReaction(reaction.id)}
-              aria-pressed={selected === reaction.id}
-            >
-              {reaction.label}
-              {selected === reaction.id && <Heart size={15} fill="currentColor" />}
+      {!submitted ? (
+        <motion.form
+          className="day11-feedback-request"
+          onSubmit={handleSubmit}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+        >
+          <span>MENSAJE PARA EL PRODUCTOR</span>
+          <label htmlFor="day11-feedback-message">
+            Dime qué piensas de todo esto. ¿Te ha gustado? ¿Qué sientes cuando abres los detalles? ¿Hay algo que quisieras que hiciera diferente?
+          </label>
+          <textarea
+            id="day11-feedback-message"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder="Puedes decirme lo que quieras… prometo leerlo todo 👀"
+            maxLength={5000}
+            rows={5}
+            required
+            disabled={submitting}
+          />
+          <div className="day11-feedback-form-footer">
+            <small>{message.length}/5000</small>
+            <button type="submit" disabled={submitting || !message.trim()}>
+              <Send size={15} />
+              {submitting ? 'Enviando...' : 'Enviar mi opinión'}
             </button>
-          ))}
-        </div>
-      </motion.div>
+          </div>
+          {error && <p className="day11-feedback-error" role="alert">{error}</p>}
+        </motion.form>
+      ) : (
+        <motion.div
+          className="day11-feedback-success"
+          initial={{ opacity: 0, y: 12, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          role="status"
+          aria-live="polite"
+        >
+          <Sparkles size={22} />
+          <div>
+            <strong>¡Opinión recibida! ❤️</strong>
+            <p>Tu mensaje llegó directo al departamento de producción. Ahora sí tengo algo que leer JAJAJA.</p>
+          </div>
+        </motion.div>
+      )}
 
-      <AnimatePresence mode="wait">
-        {chosen && (
-          <motion.div
-            key={chosen.id}
-            className="day11-feedback-response"
-            initial={{ opacity: 0, y: 10, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            role="status"
-            aria-live="polite"
-          >
-            <Sparkles size={18} />
-            <p>{chosen.response}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <motion.p
-        className="day11-feedback-signature"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.7 }}
-      >
+      <motion.p className="day11-feedback-signature" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>
         Atentamente, el equipo de producción (una sola persona). <Heart size={13} fill="currentColor" />
       </motion.p>
     </section>
