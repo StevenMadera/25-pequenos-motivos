@@ -139,7 +139,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   const current = scenes[scene]
 
   useEffect(() => {
-    onTrack?.('day11_open', 11, { interaction: 'theater' })
+    onTrack?.('day12_open', 12, { interaction: 'theater' })
     return () => { }
   }, [onTrack])
 
@@ -147,7 +147,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
     setScene(next)
     setRevealed(false)
     play(next > scene ? 392 : 330, 0.12)
-    onTrack?.('day11_scene', 11, { interaction: `scene_${next + 1}` })
+    onTrack?.('day12_scene', 12, { interaction: `scene_${next + 1}` })
   }
 
   const reveal = () => {
@@ -159,7 +159,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   const start = () => {
     setStarted(true)
     play(523, 0.22)
-    onTrack?.('day11_start', 11, { interaction: 'ticket_open' })
+    onTrack?.('day12_start', 12, { interaction: 'ticket_open' })
   }
 
   const handlePointer = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -233,9 +233,9 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
       <div className="d11-dust">{Array.from({length: 24}, (_, i) => <i key={i} style={{left: `${(i * 37) % 100}%`, top: `${(i * 23) % 100}%`, animationDelay: `${(i % 8) * -1.3}s`}}/>)}</div>
       <button type="button" className="d11-close" onClick={onClose} aria-label="Volver al calendario"><ArrowLeft size={18}/><span>Calendario</span></button>
       <button type="button" className="d11-sound" onClick={() => setSoundOn(value => !value)} aria-label={soundOn ? 'Desactivar sonido' : 'Activar sonido'}>{soundOn ? <Volume2 size={18}/> : <VolumeX size={18}/>}</button>
-      <header className="d11-header"><span>EL TEATRO DE NUESTRA HISTORIA</span><b>DÍA 11</b></header>
+      <header className="d11-header"><span>EL TEATRO DE NUESTRA HISTORIA</span><b>DÍA 12</b></header>
       <section className="d11-stage">
-        <div className="d11-stage-top"><i/><span>TEATRO · FUNCIÓN N.º 11</span><i/></div>
+        <div className="d11-stage-top"><i/><span>TEATRO · FUNCIÓN N.º 12</span><i/></div>
         <AnimatePresence mode="wait">
           {!started ? (
             <motion.div className="d11-premiere" key="premiere" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-16}} transition={{duration: reduced ? 0 : .55}}>
@@ -243,7 +243,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
               <span className="d11-eyebrow">UNA HISTORIA NUESTRA</span>
               <h1>El teatro de<br/><em>nuestra historia</em></h1>
               <p>Una historia que comenzó un día cualquiera y que todavía tiene muchas escenas por estrenar.</p>
-              <div className="d11-premiere-ticket"><Ticket/><div><b>GRAN ESTRENO</b><span>02 FEBRERO 2026 · DOS PROTAGONISTAS</span></div><strong>11</strong></div>
+              <div className="d11-premiere-ticket"><Ticket/><div><b>GRAN ESTRENO</b><span>02 FEBRERO 2026 · DOS PROTAGONISTAS</span></div><strong>12</strong></div>
               <button type="button" className="d11-primary" onClick={start}>Abrir el telón <ChevronRight size={17}/></button>
             </motion.div>
           ) : (
