@@ -50,6 +50,7 @@ Deno.serve(async (request: Request) => {
 
     const sessionId = body.sessionId
     const content = typeof body.content === 'string' ? body.content.trim() : ''
+    const source = body.source === 'day_11' ? 'day_11' : 'welcome'
 
     if (!isValidUUID(sessionId)) {
       return jsonResponse({ error: 'Sesión inválida.' }, 400)
@@ -99,6 +100,7 @@ Deno.serve(async (request: Request) => {
       .select('id', { count: 'exact', head: true })
       .eq('session_id', sessionId)
       .gte('created_at', windowStart)
+      .eq('source', source)
 
     if (countError) throw countError
 
@@ -117,6 +119,7 @@ Deno.serve(async (request: Request) => {
       .insert({
         session_id: sessionId,
         content,
+        source,
       })
       .select('id, created_at')
       .single()
