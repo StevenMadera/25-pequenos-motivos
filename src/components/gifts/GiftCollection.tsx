@@ -24,6 +24,7 @@ interface GiftCollectionProps {
   previewDayEight?: boolean
   previewDayNine?: boolean
   previewDayTen?: boolean
+  previewDayEleven?: boolean
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -62,6 +63,7 @@ export default function GiftCollection({
   previewDayEight = false,
   previewDayNine = false,
   previewDayTen = false,
+  previewDayEleven = false,
 }: GiftCollectionProps) {
   const [lockedDay, setLockedDay] = useState<PublicAdventDay | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -107,7 +109,8 @@ export default function GiftCollection({
             (previewDaySeven && design.id === 7) ||
             (previewDayEight && design.id === 8) ||
             (previewDayNine && design.id === 9) ||
-            (previewDayTen && design.id === 10)
+            (previewDayTen && design.id === 10) ||
+            (previewDayEleven && design.id === 11)
 
           // El día 1 conserva su experiencia especial de broma.
           const isTrapDay =
