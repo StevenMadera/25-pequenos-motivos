@@ -106,7 +106,7 @@ export default function GiftOpening({
               ) : day.id === 5 ? (
                 <DayFiveExperience onClose={handleClose} />
               ) : day.id === 11 ? (
-                <Day11Feedback onTrack={onTrack} />
+                <Day11Feedback />
               ) : (
                 <>
                   <motion.div className="gift-opening-icon" initial={{ rotate: -12, scale: 0.7 }} animate={{ rotate: 0, scale: 1 }} transition={{ delay: 0.15, duration: 0.6 }}>
