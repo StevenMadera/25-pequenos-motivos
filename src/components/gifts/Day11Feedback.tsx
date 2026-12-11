@@ -20,11 +20,25 @@ export default function Day11Feedback() {
     setError('')
 
     try {
+      const sessionId = getOrCreateSessionId()
+      const { error: sessionError } = await supabase.functions.invoke(
+        'track-advent-analytics',
+        {
+          body: {
+            action: 'start',
+            sessionId,
+            deviceType: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop',
+            browserFamily: 'Navegador',
+          },
+        },
+      )
+      if (sessionError) throw sessionError
+
       const { data, error: submitError } = await supabase.functions.invoke(
         'submit-welcome-response',
         {
           body: {
-            sessionId: getOrCreateSessionId(),
+            sessionId,
             content,
             source: 'day_11',
           },
