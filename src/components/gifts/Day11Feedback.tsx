@@ -61,7 +61,7 @@ export default function Day11Feedback({ onTrack }: Day11FeedbackProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
       >
-        Hoy no hay regalo... 😶
+        Hoy no hay regalo. 😶
       </motion.h2>
 
       <motion.p
@@ -70,7 +70,7 @@ export default function Day11Feedback({ onTrack }: Day11FeedbackProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
       >
-        Y no es por falta de ideas. Es que llevo varios días preparando estas cositas y todavía no sé si te gustan, si te emocionan o si simplemente las abres y sigues con tu vida. JAJAJA.
+        No es porque me haya quedado sin ideas, sino porque llevo días haciendo estas cositas y sigo sin saber si de verdad te gustan, si te sacan una sonrisa o si solo las ves y sigues como si nada JAJAJA.
       </motion.p>
 
       <motion.div
@@ -81,8 +81,7 @@ export default function Day11Feedback({ onTrack }: Day11FeedbackProps) {
       >
         <div className="day11-feedback-note-icon"><Star size={17} fill="currentColor" /></div>
         <p>
-          Uno aquí trabajando de productor, director, diseñador y escritor...
-          <strong> ¡y ni una calificación!</strong>
+          Aquí uno haciendo de productor, director, diseñador y escritor, y todavía no recibo ni una estrellita.
         </p>
       </motion.div>
 
@@ -93,7 +92,7 @@ export default function Day11Feedback({ onTrack }: Day11FeedbackProps) {
         transition={{ delay: 0.5 }}
       >
         <span>ENCUESTA DE SATISFACCIÓN</span>
-        <strong>Se solicita una reseña de la protagonista:</strong>
+        <strong>Necesito tu opinión urgente antes de soltar el siguiente.</strong>
         <div className="day11-feedback-options">
           {reactions.map((reaction) => (
             <button
