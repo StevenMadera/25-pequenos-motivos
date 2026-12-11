@@ -96,7 +96,7 @@ export default function Day10({onClose,onComplete,onTrack}:Props) {
  const startAgain=()=>{clearProgress();cursorRef.current=0;printedRef.current="";setCursor(0);setPrinted("");setReply("");completedRef.current=false;setPhase("intro");setIntroText(false);progressMarks.current.clear();};
  const close=()=>{saveProgress({cursor:cursorRef.current,text:printedRef.current,reply,completed:completedRef.current});onClose?.();};
  const sendReply=()=>{track("day10_pd_written");setPhase("delivered");saveProgress({cursor:tokens.length,text:printedRef.current,reply,completed:true});onComplete?.();};
- return createPortal(<main className={`day10 ${reduced?"is-reduced":""}`} role="dialog" aria-modal="true" aria-label="Una carta escrita a máquina">
+ return createPortal(<main className={`day10 ${reduced?"is-reduced":""}`} style={{position:"fixed",inset:0,zIndex:2147483000,width:"100vw",height:"100dvh",minHeight:0,overflow:"hidden",background:"#120d0b"}} role="dialog" aria-modal="true" aria-label="Una carta escrita a máquina">
   <Scene progress={progress}/>
   <button className="d10-close" onClick={close} aria-label="Volver al calendario"><ArrowLeft size={18}/></button>
   <button className="d10-sound" onClick={()=>setSoundOn(v=>!v)} aria-label={soundOn?"Desactivar sonido":"Activar sonido"}>{soundOn?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
