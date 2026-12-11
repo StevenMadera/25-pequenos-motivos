@@ -18,7 +18,13 @@ const scenes = [
   { title: 'Una noche de tragos', kicker: 'ESCENA IV · LA MESA PARA DOS', copy: 'Nos sentamos, compartimos unos tragos y empezamos a conocernos de otra manera. Entre conversaciones, risas y momentos que hicieron que la noche se sintiera distinta…', action: 'La siguiente escena', kind: 'bar' },
   { title: 'La bolirana', kicker: 'ESCENA V · UN PEQUEÑO RETO', copy: 'También jugamos bolirana: había que apuntar bien y encestar las bolitas en los agujeros de la tabla. A ver qué puntería tienes.', action: 'Ir al mirador', kind: 'bolirana' },
   { title: 'El camino al mirador', kicker: 'ESCENA VI · LA CIUDAD DE FONDO', copy: 'Después vino el camino hacia el mirador. La noche, las luces de la ciudad y ese momento en el que una salida cualquiera ya se estaba convirtiendo en un recuerdo.', action: 'Llegar al final', kind: 'viewpoint' },
-  { title: 'El primer capítulo', kicker: '2 DE FEBRERO DE 2026', copy: 'Ese día empezó nuestra historia. No sabíamos cuántas escenas vendrían después, pero hoy me gusta mirar atrás y pensar que todo comenzó con una conversación y una invitación.', action: 'Volver a ver la historia', kind: 'final' },
+  { title: 'El primer capítulo', kicker: '2 DE FEBRERO DE 2026', copy: 'Ese día empezó nuestra historia. No sabíamos cuántas escenas vendrían después, pero hoy me gusta mirar atrás y pensar que todo comenzó con una conversación y una invitación.', action: 'Conocer a la protagonista', kind: 'final' },
+  { title: 'La protagonista', kicker: 'PARTE II · LO QUE ME ENCANTA DE TI', copy: 'Y si esta historia tiene una protagonista, eres tú. No por un papel que tengas que interpretar, sino por esa forma tan tuya de hacer que cada escena valga la pena.', action: 'Descubrir sus ojos', kind: 'portrait' },
+  { title: 'Esos ojos tuyos', kicker: 'UN DETALLE QUE SIEMPRE ME DETIENE', copy: 'Hay algo en tus ojos que siempre consigue llamar mi atención. A veces basta con mirarte para que todo lo demás pase a segundo plano.', action: 'Mirar de cerca', kind: 'eyes' },
+  { title: 'Tu cabello', kicker: 'ESA FORMA TAN TUYA', copy: 'Tu cabello rojito, liso y de ese largo que ya reconozco tanto. Es uno de esos detalles que, sin hacer ruido, hacen que seas inconfundiblemente tú.', action: 'Seguir', kind: 'hair' },
+  { title: 'Cuando hablas seria', kicker: 'Y YO ME QUEDO ESCUCHÁNDOTE', copy: 'Me gusta cuando hablas seria, cuando explicas lo que piensas y te tomas tus palabras en serio. Hay algo en esa manera tuya de expresarte que admiro y disfruto.', action: 'Una última cosa', kind: 'serious' },
+  { title: 'Mis idioteces y tú', kicker: 'NUESTRA ESCENA FAVORITA', copy: 'Yo salgo con alguna ocurrencia, un comentario sin sentido o una de mis idioteces… y tú, de alguna manera, terminas siguiéndome el juego. Me encanta que podamos ser así.', action: 'Ver el final', kind: 'silly' },
+  { title: 'Mi protagonista favorita', kicker: 'FIN DE LA SEGUNDA PARTE', copy: 'La protagonista no necesita actuar. Así, siendo ella misma, ya es mi favorita.', action: 'Volver al comienzo', kind: 'favorite' },
 ] as const
 
 type SceneKind = typeof scenes[number]['kind']
@@ -72,6 +78,8 @@ function StageArt({ kind, onPlay, ballX, ballY, dragging, hitHole, score, shots,
   score: number
   shots: number
   throwMessage: string
+  revealed: boolean
+  onReveal: () => void
 }) {
   return (
     <div className={`d11-art d11-art-${kind}`} aria-label="Escenografía ilustrada">
@@ -93,6 +101,13 @@ function StageArt({ kind, onPlay, ballX, ballY, dragging, hitHole, score, shots,
       </div>}
       {kind === 'viewpoint' && <div className="d11-city"><div className="d11-moon"/><div className="d11-skyline">{Array.from({length: 12}, (_, i) => <i key={i} style={{height: `${28 + (i * 19) % 60}%`}}/>)}</div><div className="d11-walkers"><i/><b/></div><div className="d11-railing"/></div>}
       {kind === 'final' && <div className="d11-date-card"><Sparkles/><span>EL COMIENZO DE TODO</span><strong>02</strong><b>FEBRERO · 2026</b><small>Y todavía quedan muchas escenas.</small></div>}
+      {kind === 'portrait' && <div className="d11-portrait"><div className="d11-portrait-light"/><button className="d11-portrait-star" onClick={onReveal} aria-label="Descubrir a la protagonista"><Sparkles size={24}/></button><div className="d11-portrait-person"><i/><b/><span/></div><span className="d11-portrait-caption">LA PROTAGONISTA DE ESTA HISTORIA</span></div>}
+      {kind === 'eyes' && <div className="d11-eyes-art"><div className="d11-eye eye-left"><i/></div><div className="d11-eye eye-right"><i/></div><button className="d11-art-hotspot eyes-hotspot" onClick={onReveal}>✦</button><span>HAY MIRADAS QUE SE QUEDAN</span></div>}
+      {kind === 'hair' && <div className="d11-hair-art"><div className="d11-hair-glow"/><div className="d11-hair-person"><i/><b/><span/></div><button className="d11-art-hotspot hair-hotspot" onClick={onReveal}>✦</button><small>UN DETALLE INCONFUNDIBLE</small></div>}
+      {kind === 'serious' && <div className="d11-serious-art"><div className="d11-serious-spot"/><div className="d11-serious-profile"><i/><b/></div><div className="d11-speech-lines"><i/><i/><i/></div><button className="d11-art-hotspot serious-hotspot" onClick={onReveal}>Escuchar</button></div>}
+      {kind === 'silly' && <div className="d11-silly-art"><div className="d11-silly-bubble bubble-one">¿En serio? 😄</div><div className="d11-silly-bubble bubble-two">JAJAJA</div><div className="d11-silly-star">✦</div><div className="d11-silly-couple"><i/><b/></div><button className="d11-art-hotspot silly-hotspot" onClick={onReveal}>Toca aquí</button></div>}
+      {kind === 'favorite' && <div className="d11-favorite-art"><div className="d11-favorite-curtain left"/><div className="d11-favorite-curtain right"/><div className="d11-favorite-spot"/><div className="d11-favorite-frame"><Sparkles/><span>MI PROTAGONISTA</span><strong>FAVORITA</strong><small>SIENDO TÚ, SIEMPRE</small></div><button className="d11-art-hotspot favorite-hotspot" onClick={onReveal}>✦</button></div>}
+      {revealed && ['portrait','eyes','hair','serious','silly','favorite'].includes(kind) && <div className="d11-revealed-note">✦ UN DETALLE QUE QUERÍA QUE DESCUBRIERAS ✦</div>}
       <div className="d11-art-floor"/>
     </div>
   )
@@ -109,6 +124,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   const [score, setScore] = useState(0)
   const [hitHole, setHitHole] = useState<number | null>(null)
   const [throwMessage, setThrowMessage] = useState('Arrastra la bolita hacia uno de los agujeros y suelta')
+  const [revealed, setRevealed] = useState(false)
   const reduced = useReducedMotion()
   const play = useTheaterAudio(soundOn)
   const current = scenes[scene]
@@ -120,8 +136,15 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
 
   const changeScene = (next: number) => {
     setScene(next)
+    setRevealed(false)
     play(next > scene ? 392 : 330, 0.12)
     onTrack?.('day11_scene', 11, { interaction: `scene_${next + 1}` })
+  }
+
+  const reveal = () => {
+    setRevealed(true)
+    play(740, 0.22, 'triangle')
+    onTrack?.('day11_scene', 11, { interaction: `reveal_${scene + 1}` })
   }
 
   const start = () => {
@@ -188,6 +211,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
     }
     setScene(0)
     setStarted(false)
+    setRevealed(false)
     resetGame()
   }
 
@@ -215,8 +239,8 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
             </motion.div>
           ) : (
             <motion.div className="d11-performance" key={scene} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration: reduced ? 0 : .38}}>
-              <div className="d11-scene-number">ESCENA {String(scene + 1).padStart(2,'0')} <span>·</span> {String(scene + 1).padStart(2,'0')} / 08</div>
-              <StageArt kind={current.kind} onPlay={handlePointer} ballX={ballX} ballY={ballY} dragging={dragging} hitHole={hitHole} score={score} shots={shots} throwMessage={throwMessage}/>
+              <div className="d11-scene-number">{scene < 8 ? 'PARTE I' : 'PARTE II'} <span>·</span> ESCENA {String(scene + 1).padStart(2,'0')} / 14</div>
+              <StageArt kind={current.kind} onPlay={handlePointer} ballX={ballX} ballY={ballY} dragging={dragging} hitHole={hitHole} score={score} shots={shots} throwMessage={throwMessage} revealed={revealed} onReveal={reveal}/>
               <div className="d11-copy">
                 <span className="d11-eyebrow">{current.kicker}</span>
                 <h2>{current.title}</h2>
@@ -226,7 +250,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
               <div className="d11-navigation">
                 <button type="button" className="d11-prev" onClick={() => changeScene(Math.max(0, scene - 1))} disabled={scene === 0}><ChevronLeft size={17}/> Anterior</button>
                 <div className="d11-dots">{scenes.map((item, index) => <button key={item.kind} type="button" aria-label={`Ir a escena ${index + 1}`} aria-current={index === scene ? 'step' : undefined} onClick={() => changeScene(index)} className={index === scene ? 'active' : ''}/>)}</div>
-                <button type="button" className="d11-next" onClick={next}>{scene === 7 ? 'Repetir' : current.action}<ChevronRight size={16}/></button>
+                <button type="button" className="d11-next" onClick={next}>{scene === 13 ? 'Volver al comienzo' : current.action}<ChevronRight size={16}/></button>
               </div>
             </motion.div>
           )}
