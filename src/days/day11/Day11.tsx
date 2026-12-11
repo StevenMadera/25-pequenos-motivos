@@ -29,6 +29,15 @@ const scenes = [
 
 type SceneKind = typeof scenes[number]['kind']
 
+const revealMessages: Partial<Record<SceneKind, string>> = {
+  portrait: 'No hay que inventarte un personaje: me encanta la persona que eres.',
+  eyes: 'Podría quedarme un buen rato mirándolos y aun así encontrar algo nuevo.',
+  hair: 'Ese rojito y esa forma de llevarlo ya son parte de la imagen que tengo de ti.',
+  serious: 'Me gusta escucharte cuando hablas con esa seguridad y esa seriedad tan tuyas.',
+  silly: 'Gracias por seguirme el juego incluso cuando mis ocurrencias no tienen ni pies ni cabeza.',
+  favorite: 'De todas las historias que podría ver, me quedo con la que puedo compartir contigo.',
+}
+
 function makeSound(context: AudioContext, frequency: number, duration = 0.16, type: OscillatorType = 'sine') {
   const oscillator = context.createOscillator()
   const gain = context.createGain()
@@ -107,7 +116,7 @@ function StageArt({ kind, onPlay, ballX, ballY, dragging, hitHole, score, shots,
       {kind === 'serious' && <div className="d11-serious-art"><div className="d11-serious-spot"/><div className="d11-serious-profile"><i/><b/></div><div className="d11-speech-lines"><i/><i/><i/></div><button className="d11-art-hotspot serious-hotspot" onClick={onReveal}>Escuchar</button></div>}
       {kind === 'silly' && <div className="d11-silly-art"><div className="d11-silly-bubble bubble-one">¿En serio? 😄</div><div className="d11-silly-bubble bubble-two">JAJAJA</div><div className="d11-silly-star">✦</div><div className="d11-silly-couple"><i/><b/></div><button className="d11-art-hotspot silly-hotspot" onClick={onReveal}>Toca aquí</button></div>}
       {kind === 'favorite' && <div className="d11-favorite-art"><div className="d11-favorite-curtain left"/><div className="d11-favorite-curtain right"/><div className="d11-favorite-spot"/><div className="d11-favorite-frame"><Sparkles/><span>MI PROTAGONISTA</span><strong>FAVORITA</strong><small>SIENDO TÚ, SIEMPRE</small></div><button className="d11-art-hotspot favorite-hotspot" onClick={onReveal}>✦</button></div>}
-      {revealed && ['portrait','eyes','hair','serious','silly','favorite'].includes(kind) && <div className="d11-revealed-note">✦ UN DETALLE QUE QUERÍA QUE DESCUBRIERAS ✦</div>}
+      {revealed && revealMessages[kind] && <div className="d11-revealed-note">✦ {revealMessages[kind]} ✦</div>}
       <div className="d11-art-floor"/>
     </div>
   )
