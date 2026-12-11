@@ -179,7 +179,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
             </motion.div>
           ) : (
             <motion.div className="d11-performance" key={scene} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration: reduced ? 0 : .38}}>
-              <div className="d11-scene-number">ESCENA {String(scene).padStart(2,'0')} <span>·</span> {String(scene + 1).padStart(2,'0')} / 08</div>
+              <div className="d11-scene-number">ESCENA {String(scene + 1).padStart(2,'0')} <span>·</span> {String(scene + 1).padStart(2,'0')} / 08</div>
               <StageArt kind={current.kind} onPlay={handlePointer} pins={pins} ballX={ballX} dragging={dragging}/>
               <div className="d11-copy">
                 <span className="d11-eyebrow">{current.kicker}</span>
