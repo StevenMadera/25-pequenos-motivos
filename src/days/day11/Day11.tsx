@@ -11,7 +11,7 @@ interface Day11Props {
 }
 
 const scenes = [
-  { title: 'El teatro de nuestra historia', kicker: 'UNA HISTORIA EN OCHO ESCENAS', copy: 'Una historia que comenzó un día cualquiera y que todavía tiene muchas escenas por estrenar.', action: 'Abrir el telón', kind: 'ticket' },
+  { title: 'El teatro de nuestra historia', kicker: 'UNA HISTORIA EN CATORCE ESCENAS', copy: 'Una historia que comenzó un día cualquiera y que todavía tiene muchas escenas por estrenar.', action: 'Abrir el telón', kind: 'ticket' },
   { title: 'Solamente hablábamos por chat', kicker: 'ESCENA I · LOS PRIMEROS MENSAJES', copy: 'Al principio éramos dos personas al otro lado de una pantalla. Conversaciones que iban y venían, sin imaginar todo lo que podían llegar a significar.', action: 'Seguir la historia', kind: 'chat' },
   { title: 'La invitación inesperada', kicker: 'ESCENA II · UNA NOCHE DISTINTA', copy: 'Aquel 2 de febrero estabas en un bar con una amiga. Y entre tantas cosas que podían pasar, llegó esa invitación que cambió los planes de la noche.', action: 'Ver qué pasó', kind: 'invite' },
   { title: 'Y yo fui', kicker: 'ESCENA III · DECIDÍ IR', copy: 'Y sí, fui. Tal vez parecía un plan sencillo, pero para mí fue el comienzo de algo que todavía no sabía cómo iba a contar.', action: 'Continuar', kind: 'meet' },
@@ -172,7 +172,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   const reveal = () => {
     setRevealed(true)
     play(740, 0.22, 'triangle')
-    onTrack?.('day11_scene', 11, { interaction: `reveal_${scene + 1}` })
+    onTrack?.('day12_scene_reveal', 12, { interaction: `reveal_${scene + 1}` })
   }
 
   const start = () => {
