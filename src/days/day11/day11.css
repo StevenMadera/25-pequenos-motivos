@@ -396,3 +396,15 @@
 @media(prefers-reduced-motion:reduce){
   .d11-curtain,.d11-phone,.d11-moon,.d11-portrait-person,.d11-hair-person{animation:none!important}
 }
+
+
+/* Ilustraciones originales del Día 12 */
+.d11-art-has-image{overflow:hidden;background:#211519}
+.d11-scene-image{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;z-index:0}
+.d11-art-has-image:after{z-index:2;background:linear-gradient(180deg,#09060908 0%,transparent 55%,#08060855 100%),radial-gradient(ellipse at center,transparent 55%,#08060944 100%)}
+.d11-art-has-image>.d11-art-glow,
+.d11-art-has-image>.d11-art-floor{display:none}
+.d11-art-has-image>:not(.d11-scene-image):not(.d11-revealed-note):not(.d11-bolirana):not(.d11-image-reveal){display:none}
+.d11-image-reveal{position:absolute;z-index:6;right:16px;bottom:16px;width:42px;height:42px;border:1px solid #f0d19a99;border-radius:50%;background:#28171be8;color:#f5d9a4;box-shadow:0 0 18px #f3ca8255;font-size:22px;animation:d11-star-pulse 2s infinite}
+.d11-bolirana{z-index:3}
+@media(max-width:520px){.d11-image-reveal{width:38px;height:38px;right:12px;bottom:12px}}
