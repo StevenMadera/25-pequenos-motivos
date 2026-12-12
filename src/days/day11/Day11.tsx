@@ -11,7 +11,7 @@ interface Day11Props {
 }
 
 const scenes = [
-  { title: 'El teatro de nuestra historia', kicker: 'UNA HISTORIA EN OCHO ESCENAS', copy: 'Una historia que comenzó un día cualquiera y que todavía tiene muchas escenas por estrenar.', action: 'Abrir el telón', kind: 'ticket' },
+  { title: 'El teatro de nuestra historia', kicker: 'UNA HISTORIA EN CATORCE ESCENAS', copy: 'Una historia que comenzó un día cualquiera y que todavía tiene muchas escenas por estrenar.', action: 'Abrir el telón', kind: 'ticket' },
   { title: 'Solamente hablábamos por chat', kicker: 'ESCENA I · LOS PRIMEROS MENSAJES', copy: 'Al principio éramos dos personas al otro lado de una pantalla. Conversaciones que iban y venían, sin imaginar todo lo que podían llegar a significar.', action: 'Seguir la historia', kind: 'chat' },
   { title: 'La invitación inesperada', kicker: 'ESCENA II · UNA NOCHE DISTINTA', copy: 'Aquel 2 de febrero estabas en un bar con una amiga. Y entre tantas cosas que podían pasar, llegó esa invitación que cambió los planes de la noche.', action: 'Ver qué pasó', kind: 'invite' },
   { title: 'Y yo fui', kicker: 'ESCENA III · DECIDÍ IR', copy: 'Y sí, fui. Tal vez parecía un plan sencillo, pero para mí fue el comienzo de algo que todavía no sabía cómo iba a contar.', action: 'Continuar', kind: 'meet' },
@@ -28,6 +28,23 @@ const scenes = [
 ] as const
 
 type SceneKind = typeof scenes[number]['kind']
+
+const sceneImages: Record<SceneKind, string> = {
+  ticket: 'escena-01-teatro.jpeg',
+  chat: 'escena-02-primer-chat.jpeg',
+  invite: 'escena-03-la-invitacion.jpeg',
+  meet: 'escena-04-primer-encuentro.jpeg',
+  bar: 'escena-05-primeros-tragos.jpeg',
+  bolirana: 'escena-06-bolirana.jpeg',
+  viewpoint: 'escena-07-camino-mirador.jpeg',
+  final: 'escena-08-mirador.jpeg',
+  portrait: 'escena-09-su-belleza.jpeg',
+  eyes: 'escena-10-sus-ojos.jpeg',
+  hair: 'escena-11-su-cabello.jpeg',
+  serious: 'escena-12-su-voz.jpeg',
+  silly: 'escena-13-nuestras-locuras.jpeg',
+  favorite: 'escena-14-nuestra-historia.jpeg',
+}
 
 const revealMessages: Partial<Record<SceneKind, string>> = {
   portrait: 'No hay que inventarte un personaje: me encanta la persona que eres.',
@@ -77,8 +94,9 @@ function useTheaterAudio(enabled: boolean) {
   return play
 }
 
-function StageArt({ kind, onPlay, ballX, ballY, dragging, hitHole, score, shots, throwMessage, revealed, onReveal }: {
+function StageArt({ kind, imageSrc, onPlay, ballX, ballY, dragging, hitHole, score, shots, throwMessage, revealed, onReveal }: {
   kind: SceneKind
+  imageSrc: string
   onPlay?: (event: ReactPointerEvent<HTMLDivElement>) => void
   ballX: number
   ballY: number
@@ -91,8 +109,9 @@ function StageArt({ kind, onPlay, ballX, ballY, dragging, hitHole, score, shots,
   onReveal: () => void
 }) {
   return (
-    <div className={`d11-art d11-art-${kind}`} aria-label="Escenografía ilustrada">
-      <div className="d11-art-glow" />
+    <div className={`d11-art d11-art-${kind} d11-art-has-image`} aria-label="Ilustración de la escena">
+      <img className="d11-scene-image" src={imageSrc} alt="" />
+      {revealMessages[kind] && <button type="button" className="d11-image-reveal" onClick={onReveal} aria-label="Descubrir este detalle">✦</button>}
       {kind === 'ticket' && <div className="d11-ticket"><Ticket size={25}/><span>UNA NOCHE</span><strong>02 · 02 · 26</strong><small>ADMIT ONE</small></div>}
       {kind === 'chat' && <div className="d11-phones"><div className="d11-phone"><i/><b/><span/><em/></div><div className="d11-chat-bubble left">Hola, ¿cómo va tu día?</div><div className="d11-chat-bubble right">Bien, ¿y el tuyo?</div><div className="d11-chat-bubble left short">Jajaja ✨</div></div>}
       {kind === 'invite' && <div className="d11-phone-notice"><span>UNA NOTIFICACIÓN</span><b>Una invitación inesperada</b><small>Esta noche puede ponerse interesante.</small><i>✦</i></div>}
@@ -153,7 +172,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
   const reveal = () => {
     setRevealed(true)
     play(740, 0.22, 'triangle')
-    onTrack?.('day11_scene', 11, { interaction: `reveal_${scene + 1}` })
+    onTrack?.('day12_scene_reveal', 12, { interaction: `reveal_${scene + 1}` })
   }
 
   const start = () => {
@@ -249,7 +268,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
           ) : (
             <motion.div className="d11-performance" key={scene} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration: reduced ? 0 : .38}}>
               <div className="d11-scene-number">{scene < 8 ? 'PARTE I' : 'PARTE II'} <span>·</span> ESCENA {String(scene + 1).padStart(2,'0')} / 14</div>
-              <StageArt kind={current.kind} onPlay={handlePointer} ballX={ballX} ballY={ballY} dragging={dragging} hitHole={hitHole} score={score} shots={shots} throwMessage={throwMessage} revealed={revealed} onReveal={reveal}/>
+              <StageArt kind={current.kind} imageSrc={`${import.meta.env.BASE_URL}images/day-12/${sceneImages[current.kind]}`} onPlay={handlePointer} ballX={ballX} ballY={ballY} dragging={dragging} hitHole={hitHole} score={score} shots={shots} throwMessage={throwMessage} revealed={revealed} onReveal={reveal}/>
               <div className="d11-copy">
                 <span className="d11-eyebrow">{current.kicker}</span>
                 <h2>{current.title}</h2>
