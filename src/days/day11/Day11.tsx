@@ -109,8 +109,9 @@ function StageArt({ kind, imageSrc, onPlay, ballX, ballY, dragging, hitHole, sco
   onReveal: () => void
 }) {
   return (
-    <div className={`d11-art d11-art-${kind}`} aria-label="Escenografía ilustrada">
-      <div className="d11-art-glow" />
+    <div className={`d11-art d11-art-${kind} d11-art-has-image`} aria-label="Ilustración de la escena">
+      <img className="d11-scene-image" src={imageSrc} alt="" />
+      {revealMessages[kind] && <button type="button" className="d11-image-reveal" onClick={onReveal} aria-label="Descubrir este detalle">✦</button>}
       {kind === 'ticket' && <div className="d11-ticket"><Ticket size={25}/><span>UNA NOCHE</span><strong>02 · 02 · 26</strong><small>ADMIT ONE</small></div>}
       {kind === 'chat' && <div className="d11-phones"><div className="d11-phone"><i/><b/><span/><em/></div><div className="d11-chat-bubble left">Hola, ¿cómo va tu día?</div><div className="d11-chat-bubble right">Bien, ¿y el tuyo?</div><div className="d11-chat-bubble left short">Jajaja ✨</div></div>}
       {kind === 'invite' && <div className="d11-phone-notice"><span>UNA NOTIFICACIÓN</span><b>Una invitación inesperada</b><small>Esta noche puede ponerse interesante.</small><i>✦</i></div>}
