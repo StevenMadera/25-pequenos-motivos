@@ -29,6 +29,23 @@ const scenes = [
 
 type SceneKind = typeof scenes[number]['kind']
 
+const sceneImages: Record<SceneKind, string> = {
+  ticket: 'escena-01-teatro.jpeg',
+  chat: 'escena-02-primer-chat.jpeg',
+  invite: 'escena-03-la-invitacion.jpeg',
+  meet: 'escena-04-primer-encuentro.jpeg',
+  bar: 'escena-05-primeros-tragos.jpeg',
+  bolirana: 'escena-06-bolirana.jpeg',
+  viewpoint: 'escena-07-camino-mirador.jpeg',
+  final: 'escena-08-mirador.jpeg',
+  portrait: 'escena-09-su-belleza.jpeg',
+  eyes: 'escena-10-sus-ojos.jpeg',
+  hair: 'escena-11-su-cabello.jpeg',
+  serious: 'escena-12-su-voz.jpeg',
+  silly: 'escena-13-nuestras-locuras.jpeg',
+  favorite: 'escena-14-nuestra-historia.jpeg',
+}
+
 const revealMessages: Partial<Record<SceneKind, string>> = {
   portrait: 'No hay que inventarte un personaje: me encanta la persona que eres.',
   eyes: 'Podría quedarme un buen rato mirándolos y aun así encontrar algo nuevo.',
@@ -77,8 +94,9 @@ function useTheaterAudio(enabled: boolean) {
   return play
 }
 
-function StageArt({ kind, onPlay, ballX, ballY, dragging, hitHole, score, shots, throwMessage, revealed, onReveal }: {
+function StageArt({ kind, imageSrc, onPlay, ballX, ballY, dragging, hitHole, score, shots, throwMessage, revealed, onReveal }: {
   kind: SceneKind
+  imageSrc: string
   onPlay?: (event: ReactPointerEvent<HTMLDivElement>) => void
   ballX: number
   ballY: number
@@ -249,7 +267,7 @@ export default function Day11({ onClose, onTrack }: Day11Props) {
           ) : (
             <motion.div className="d11-performance" key={scene} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration: reduced ? 0 : .38}}>
               <div className="d11-scene-number">{scene < 8 ? 'PARTE I' : 'PARTE II'} <span>·</span> ESCENA {String(scene + 1).padStart(2,'0')} / 14</div>
-              <StageArt kind={current.kind} onPlay={handlePointer} ballX={ballX} ballY={ballY} dragging={dragging} hitHole={hitHole} score={score} shots={shots} throwMessage={throwMessage} revealed={revealed} onReveal={reveal}/>
+              <StageArt kind={current.kind} imageSrc={`${import.meta.env.BASE_URL}images/day-12/${sceneImages[current.kind]}`} onPlay={handlePointer} ballX={ballX} ballY={ballY} dragging={dragging} hitHole={hitHole} score={score} shots={shots} throwMessage={throwMessage} revealed={revealed} onReveal={reveal}/>
               <div className="d11-copy">
                 <span className="d11-eyebrow">{current.kicker}</span>
                 <h2>{current.title}</h2>
