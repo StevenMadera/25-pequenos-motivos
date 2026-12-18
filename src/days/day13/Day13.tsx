@@ -241,6 +241,17 @@ function normalizeImage(file: File): Promise<string> {
   })
 }
 
+async function prepareAIReference(dataUrl: string): Promise<string> {
+  const image = await loadImage(dataUrl)
+  const canvas = document.createElement('canvas')
+  canvas.width = 480
+  canvas.height = 480
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('No se pudieron preparar las fotografías.')
+  drawCover(context, image, 0, 0, 480, 480)
+  return canvas.toDataURL('image/jpeg', 0.82)
+}
+
 function dataUrlToFile(dataUrl: string, name: string): File {
   const [header, data] = dataUrl.split(',')
   const mime = header.match(/data:(.*?);base64/)?.[1] || 'image/jpeg'
@@ -420,6 +431,11 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
 
   const generateAIBackground = async () => {
     if (aiLoading || aiCooldown > 0) return
+    const referencePhotos = photos.filter((photo): photo is string => Boolean(photo))
+    if (referencePhotos.length !== 4) {
+      setAiError('Primero selecciona las cuatro fotografías del fotomatón para que la IA pueda usarlas como referencia.')
+      return
+    }
     const now = Date.now()
     setAiLoading(true)
     setAiError('')
@@ -428,8 +444,9 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
     try { localStorage.setItem(AI_LAST_GENERATION_KEY, String(now)) } catch { /* storage optional */ }
 
     try {
+      const referenceImages = await Promise.all(referencePhotos.map(prepareAIReference))
       const { data, error: invokeError } = await supabase.functions.invoke('day13-ai-wallpaper', {
-        body: { sessionId: getOrCreateSessionId() },
+        body: { sessionId: getOrCreateSessionId(), referenceImages },
       })
 
       if (invokeError) {
