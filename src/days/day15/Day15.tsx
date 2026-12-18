@@ -198,7 +198,7 @@ export default function Day15({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             className={chestOpened ? 'd15-chest is-open' : 'd15-chest'}
-            onClick={() => allSolved && setShowChest(true)}
+            onClick={() => { if (allSolved) { setChestOpened(true); setShowChest(true) } }}
             disabled={!allSolved}
             aria-label={allSolved ? 'Abrir el cofre de los recuerdos' : 'Cofre todavía cerrado'}
           >
