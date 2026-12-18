@@ -24,6 +24,13 @@ const suggestions = [
 
 const slotLabels = ['Una sonrisa', 'Una mueca', 'Tu pose favorita', 'La última para recordar']
 
+const POLLINATIONS_BASE = 'https://image.pollinations.ai/prompt/'
+const POLLINATIONS_PROMPT = 'Vintage Christmas photo booth interior, elegant romantic atmosphere, deep wine red and pine green color palette, warm golden fairy lights bokeh in the background, aged cream paper texture, soft snowfall visible through a frosted window, pine branches with red berries and pinecones framing the edges, cinematic warm lighting from upper left, subtle film grain and vignette, vertical wallpaper composition, intimate nostalgic editorial photography, no text, no people, no watermarks, high detail, 4k. Color palette strictly #6B1F2A, #1F3A2E, #F4E8D5, #C9A961.'
+const AI_BACKGROUND_KEY = 'adviento_dia13_bg_ia'
+const AI_BACKGROUND_APPLIED_KEY = 'adviento_dia13_bg_ia_applied'
+const AI_LAST_GENERATION_KEY = 'adviento_dia13_bg_ia_last_generation'
+const AI_THROTTLE_MS = 15000
+
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image()
@@ -252,7 +259,13 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
   const [message, setMessage] = useState('')
   const [strip, setStrip] = useState('')
   const [wallpaper, setWallpaper] = useState('')
-  const [previewMode, setPreviewMode] = useState<'wallpaper' | 'strip'>('wallpaper')
+  const [previewMode, setPreviewMode] = useState<'wallpaper' | 'strip' | 'ai'>('wallpaper')
+  const [aiBackground, setAiBackground] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState('')
+  const [aiCooldown, setAiCooldown] = useState(0)
+  const [aiApplied, setAiApplied] = useState(false)
+  const [aiNotice, setAiNotice] = useState('')
   const [cameraOpen, setCameraOpen] = useState(false)
   const [cameraError, setCameraError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -269,6 +282,43 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
     if (durationSeconds !== undefined) metadata.durationSeconds = durationSeconds
     onTrack?.(event, 13, metadata)
   }, [onTrack])
+
+
+  useEffect(() => {
+    try {
+      const savedUrl = localStorage.getItem(AI_BACKGROUND_KEY)
+      const appliedUrl = localStorage.getItem(AI_BACKGROUND_APPLIED_KEY)
+      if (savedUrl) {
+        setAiBackground(savedUrl)
+        if (appliedUrl === savedUrl) {
+          const image = new Image()
+          image.onload = () => {
+            document.body.style.backgroundImage = `url("${savedUrl}")`
+            document.body.style.backgroundSize = 'cover'
+            document.body.style.backgroundPosition = 'center'
+            document.body.style.backgroundAttachment = 'fixed'
+            document.body.style.backgroundRepeat = 'no-repeat'
+            setAiApplied(true)
+          }
+          image.onerror = () => {
+            localStorage.removeItem(AI_BACKGROUND_APPLIED_KEY)
+            document.body.style.backgroundImage = ''
+          }
+          image.src = savedUrl
+        }
+      }
+      const last = Number(localStorage.getItem(AI_LAST_GENERATION_KEY) || 0)
+      setAiCooldown(Math.max(0, Math.ceil((AI_THROTTLE_MS - (Date.now() - last)) / 1000)))
+    } catch {
+      // El fotomatón sigue funcionando aunque el navegador bloquee localStorage.
+    }
+  }, [])
+
+  useEffect(() => {
+    if (aiCooldown <= 0) return
+    const timer = window.setInterval(() => setAiCooldown((current) => Math.max(0, current - 1)), 1000)
+    return () => window.clearInterval(timer)
+  }, [aiCooldown > 0])
 
   useEffect(() => {
     track('day13_open')
@@ -367,6 +417,81 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
     const link = document.createElement('a')
     link.href = dataUrl; link.download = name; link.click()
     track('day13_download', name === 'fondo-iphone-dia-13.jpg' ? 'wallpaper' : 'photostrip')
+  }
+
+
+  const generateAIBackground = async () => {
+    if (aiLoading || aiCooldown > 0) return
+    const now = Date.now()
+    setAiLoading(true)
+    setAiError('')
+    setAiNotice('')
+    setAiCooldown(15)
+    try { localStorage.setItem(AI_LAST_GENERATION_KEY, String(now)) } catch { /* storage optional */ }
+    const seed = Math.floor(Math.random() * 1_000_000)
+    const url = `${POLLINATIONS_BASE}${encodeURIComponent(POLLINATIONS_PROMPT)}?width=1170&height=2532&model=flux&nologo=true&seed=${seed}&enhance=false`
+    try {
+      const image = new Image()
+      image.crossOrigin = 'anonymous'
+      await new Promise<void>((resolve, reject) => {
+        const timeout = window.setTimeout(() => reject(new Error('timeout')), 30000)
+        image.onload = () => { window.clearTimeout(timeout); resolve() }
+        image.onerror = () => { window.clearTimeout(timeout); reject(new Error('load_error')) }
+        image.src = url
+      })
+      setAiBackground(url)
+      try { localStorage.setItem(AI_BACKGROUND_KEY, url) } catch { /* image remains available for this visit */ }
+      setAiNotice('¡Tu fondo de pantalla está listo!')
+      track('day13_wallpaper_generate', 'pollinations_ai')
+    } catch {
+      setAiError('La cabina está ocupada, intenta de nuevo en unos segundos.')
+    } finally {
+      setAiLoading(false)
+    }
+  }
+
+  const downloadAIBackground = async () => {
+    if (!aiBackground) return
+    try {
+      const response = await fetch(aiBackground)
+      if (!response.ok) throw new Error('download_failed')
+      const sourceBlob = await response.blob()
+      const bitmap = await createImageBitmap(sourceBlob)
+      const canvas = document.createElement('canvas')
+      canvas.width = bitmap.width
+      canvas.height = bitmap.height
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('canvas_failed')
+      context.drawImage(bitmap, 0, 0)
+      bitmap.close()
+      const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('png_failed')), 'image/png'))
+      const objectUrl = URL.createObjectURL(png)
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = 'fondo-navidad-dia13.png'
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500)
+      track('day13_download', 'pollinations_ai')
+    } catch {
+      setAiError('No pudimos descargar la imagen desde la cabina. Intenta abrirla de nuevo y reintentar.')
+    }
+  }
+
+  const useAIBackground = () => {
+    if (!aiBackground) return
+    const image = new Image()
+    image.onload = () => {
+      document.body.style.backgroundImage = `url("${aiBackground}")`
+      document.body.style.backgroundSize = 'cover'
+      document.body.style.backgroundPosition = 'center'
+      document.body.style.backgroundAttachment = 'fixed'
+      document.body.style.backgroundRepeat = 'no-repeat'
+      try { localStorage.setItem(AI_BACKGROUND_APPLIED_KEY, aiBackground) } catch { /* current page still receives the background */ }
+      setAiApplied(true)
+      setAiNotice('¡Fondo aplicado! Se conservará al volver a abrir el calendario en este dispositivo.')
+    }
+    image.onerror = () => setAiError('No pudimos aplicar este fondo. La escena original seguirá disponible.')
+    image.src = aiBackground
   }
 
   const confirmAndSend = async () => {
@@ -472,12 +597,46 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
             <p className="d13-eyebrow">TERCER PASO · RECIÉN REVELADO</p>
             <h1>Así quedó tu <em>recuerdo</em></h1>
             <div className="d13-preview-tabs" role="tablist" aria-label="Tipo de recuerdo">
-              <button type="button" role="tab" aria-selected={previewMode === 'wallpaper'} className={previewMode === 'wallpaper' ? 'active' : ''} onClick={() => setPreviewMode('wallpaper')}>FONDO PARA IPHONE</button>
-              <button type="button" role="tab" aria-selected={previewMode === 'strip'} className={previewMode === 'strip' ? 'active' : ''} onClick={() => setPreviewMode('strip')}>TIRA FOTOMATÓN</button>
+              <button type="button" role="tab" aria-selected={previewMode === 'strip'} className={previewMode === 'strip' ? 'active' : ''} onClick={() => setPreviewMode('strip')}>TIRA FOTOGRÁFICA</button>
+              <button type="button" role="tab" aria-selected={previewMode === 'wallpaper'} className={previewMode === 'wallpaper' ? 'active' : ''} onClick={() => setPreviewMode('wallpaper')}>FONDO POLAROID</button>
+              <button type="button" role="tab" aria-selected={previewMode === 'ai'} className={previewMode === 'ai' ? 'active' : ''} onClick={() => setPreviewMode('ai')}>FONDO CON IA</button>
             </div>
-            <div className="d13-artwork-preview">{previewMode === 'wallpaper'
-              ? <img className="d13-wallpaper-preview" src={wallpaper} alt="Vista previa del fondo de pantalla con escena navideña"/>
-              : <img className="d13-strip-preview" src={strip} alt="Vista previa de la tira de fotos vintage"/>}</div>
+            {previewMode !== 'ai' ? (
+              <div className="d13-artwork-preview">
+                {previewMode === 'wallpaper'
+                  ? <img className="d13-wallpaper-preview" src={wallpaper} alt="Fondo navideño Polaroid para iPhone"/>
+                  : <img className="d13-strip-preview" src={strip} alt="Tira fotográfica vintage"/>}
+              </div>
+            ) : (
+              <div className="d13-ai-panel">
+                <div className={`d13-ai-frame ${aiLoading ? 'is-revealing' : ''} ${aiBackground ? 'has-image' : ''}`}>
+                  {aiBackground
+                    ? <img src={aiBackground} alt="Fondo de pantalla navideño generado con inteligencia artificial"/>
+                    : <div className="d13-ai-placeholder" aria-label="Vista previa de la cabina navideña">
+                        <div className="d13-ai-placeholder-lights">✦ · ✧ · ✦ · ✧ · ✦</div>
+                        <div className="d13-ai-placeholder-window"><span>❄　✧　❄</span><span>✧　❄　✧</span><span>❄　✧　❄</span></div>
+                        <div className="d13-ai-placeholder-pine">❧　❦　❧</div>
+                        <strong>EL FOTOMATÓN</strong>
+                        <small>LA CABINA DE NAVIDAD</small>
+                        <p>La cabina está lista para revelar tu fondo de pantalla.</p>
+                      </div>}
+                  {aiLoading && <div className="d13-ai-reveal"><span className="d13-ai-reveal-light"/><p>Revelando tu recuerdo...</p></div>}
+                </div>
+                {aiError && <p className="d13-inline-error" role="alert">{aiError}</p>}
+                {aiNotice && <p className="d13-ai-success" role="status"><Sparkles size={15}/>{aiNotice}</p>}
+                <button className="d13-primary d13-ai-generate" type="button" disabled={aiLoading || aiCooldown > 0} onClick={() => void generateAIBackground()}>
+                  {aiLoading ? <><LoaderCircle className="d13-spin" size={17}/> Revelando...</> : <><Sparkles size={17}/>{aiBackground ? 'Regenerar fondo con IA' : 'Generar fondo con IA'}</>}
+                </button>
+                {aiCooldown > 0 && <p className="d13-ai-cooldown">La cabina necesita descansar: podrás generar otra imagen en {aiCooldown}s.</p>}
+                {aiBackground && (
+                  <div className="d13-ai-actions">
+                    <button className="d13-secondary" type="button" onClick={() => void downloadAIBackground()}><Download size={16}/> Descargar PNG</button>
+                    <button className="d13-secondary" type="button" onClick={useAIBackground}><Check size={16}/>{aiApplied ? 'Fondo aplicado' : 'Usar como fondo'}</button>
+                  </div>
+                )}
+                <p className="d13-ai-watermark">La generación anónima puede incluir una marca de agua. <a href="https://auth.pollinations.ai" target="_blank" rel="noreferrer">Crear cuenta gratuita <span aria-hidden="true">↗</span></a> para consultar las opciones disponibles.</p>
+              </div>
+            )}
             <p className="d13-preview-message">{message || 'Cuatro recuerdos, infinitas razones para sonreír.'}</p>
             {error && <p className="d13-inline-error">{error}</p>}
             <div className="d13-preview-actions">
