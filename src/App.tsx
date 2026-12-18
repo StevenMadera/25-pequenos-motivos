@@ -265,6 +265,30 @@ const handleTrapSelect = () => {
 }
 
 export default function App() {
+  useEffect(() => {
+    try {
+      const savedUrl = localStorage.getItem('adviento_dia13_bg_ia')
+      if (!savedUrl) return
+      const image = new Image()
+      image.onload = () => {
+        document.body.style.backgroundImage = `url("${savedUrl}")`
+        document.body.style.backgroundSize = 'cover'
+        document.body.style.backgroundPosition = 'center'
+        document.body.style.backgroundAttachment = 'fixed'
+        document.body.style.backgroundRepeat = 'no-repeat'
+        localStorage.setItem('adviento_dia13_bg_ia_applied', savedUrl)
+      }
+      image.onerror = () => {
+        localStorage.removeItem('adviento_dia13_bg_ia')
+        localStorage.removeItem('adviento_dia13_bg_ia_applied')
+        document.body.style.backgroundImage = ''
+      }
+      image.src = savedUrl
+    } catch {
+      // El calendario conserva su fondo original si el almacenamiento no está disponible.
+    }
+  }, [])
+
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
