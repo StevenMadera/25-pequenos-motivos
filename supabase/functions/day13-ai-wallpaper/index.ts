@@ -120,8 +120,7 @@ Deno.serve(async (request: Request) => {
           },
           body: JSON.stringify({
             prompt: PROMPT,
-            steps: 4,
-            seed: Math.floor(Math.random() * 2_147_483_647),
+            steps: 4
           }),
           signal: controller.signal,
         },
