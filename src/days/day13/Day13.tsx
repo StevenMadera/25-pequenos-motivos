@@ -460,11 +460,14 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
       const sourceBlob = await response.blob()
       const bitmap = await createImageBitmap(sourceBlob)
       const canvas = document.createElement('canvas')
-      canvas.width = bitmap.width
-      canvas.height = bitmap.height
+      // Exporta en dimensiones de pantalla iPhone; la fuente anónima se entrega a menor resolución.
+      canvas.width = 1170
+      canvas.height = 2532
       const context = canvas.getContext('2d')
       if (!context) throw new Error('canvas_failed')
-      context.drawImage(bitmap, 0, 0)
+      context.imageSmoothingEnabled = true
+      context.imageSmoothingQuality = 'high'
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
       bitmap.close()
       const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('png_failed')), 'image/png'))
       const objectUrl = URL.createObjectURL(png)
