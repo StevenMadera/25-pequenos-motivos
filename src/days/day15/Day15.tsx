@@ -243,7 +243,7 @@ export default function Day15({ onClose }: { onClose: () => void }) {
               <p className="d15-modal-kicker">UN SECRETO DEL ÁTICO</p>
               <h2 id="d15-modal-title">{PUZZLES.find((puzzle) => puzzle.id === activePuzzle)?.title}</h2>
               {completed.includes(activePuzzle) ? (
-                <div className="d15-already-solved"><span>✦</span><strong>Este recuerdo ya encontró su lugar.</strong><p>Puedes volver a recorrerlo cuando quieras.</p></div>
+                <div className="d15-already-solved"><span>✦</span><strong>{activePuzzle === 'letter' ? 'La carta por fin puede leerse.' : 'Este recuerdo ya encontró su lugar.'}</strong>{activePuzzle === 'letter' ? <p className="d15-decoded-message">{LOVE_MESSAGE}</p> : <p>Puedes volver a recorrerlo cuando quieras.</p>}</div>
               ) : (
                 <>
                   {activePuzzle === 'date' && (
