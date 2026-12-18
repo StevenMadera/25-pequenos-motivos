@@ -55,6 +55,12 @@ const allowedEvents = [
   'day9_phrase_seen',
   'day9_final',
   'day9_music',
+  'day13_open', 'day13_capture_start', 'day13_capture', 'day13_camera_permission',
+  'day13_camera_error', 'day13_gallery_select', 'day13_photo_replace',
+  'day13_photos_complete', 'day13_message_suggestion', 'day13_message_edit',
+  'day13_wallpaper_generate', 'day13_preview_view', 'day13_preview_edit',
+  'day13_confirm', 'day13_download', 'day13_upload_success',
+  'day13_upload_error', 'day13_complete',
 ] as const
 
 type AnalyticsEvent = typeof allowedEvents[number]
@@ -99,6 +105,14 @@ const daySevenEvents = [
 ]
 const dayNineEvents = [
   'day9_open', 'day9_shake', 'day9_phrase_seen', 'day9_final', 'day9_music',
+]
+const dayThirteenEvents = [
+  'day13_open', 'day13_capture_start', 'day13_capture', 'day13_camera_permission',
+  'day13_camera_error', 'day13_gallery_select', 'day13_photo_replace',
+  'day13_photos_complete', 'day13_message_suggestion', 'day13_message_edit',
+  'day13_wallpaper_generate', 'day13_preview_view', 'day13_preview_edit',
+  'day13_confirm', 'day13_download', 'day13_upload_success',
+  'day13_upload_error', 'day13_complete',
 ]
 const dayThreeEvents = [
   'day3_intro_view',
@@ -513,6 +527,12 @@ Deno.serve(async (request: Request) => {
         }
 
         giftKey = 'day_09'
+      }
+
+      if (dayThirteenEvents.includes(eventName)) {
+        if (dayId !== 13) return jsonResponse({ error: 'Los eventos de esta experiencia deben pertenecer al día 13.' }, 400)
+        if (requestedGiftKey !== undefined && requestedGiftKey !== 'day_13') return jsonResponse({ error: 'Experiencia incorrecta para el día 13.' }, 400)
+        giftKey = 'day_13'
       }
 
       if (dayThreeEvents.includes(eventName)) {

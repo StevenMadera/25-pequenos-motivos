@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   Activity,
   CalendarDays,
+  Camera,
   Clock3,
   Eye,
   Gift,
@@ -507,6 +508,24 @@ const trapEventLabels: Record<string, string> = {
   trap_sound_enabled: 'Activó el sonido',
   trap_sound_muted: 'Silenció el video',
   trap_close: 'Cerró la sorpresa',
+  day13_open: 'Entró al fotomatón',
+  day13_capture_start: 'Comenzó a tomar las fotos',
+  day13_capture: 'Tomó una foto con la cámara',
+  day13_camera_permission: 'Respondió al permiso de cámara',
+  day13_camera_error: 'No se pudo abrir la cámara',
+  day13_gallery_select: 'Eligió una foto de la galería',
+  day13_photo_replace: 'Cambió una fotografía',
+  day13_photos_complete: 'Completó las cuatro fotografías',
+  day13_message_suggestion: 'Eligió una frase sugerida',
+  day13_message_edit: 'Editó su mensajito',
+  day13_wallpaper_generate: 'Generó el fondo de pantalla',
+  day13_preview_view: 'Revisó la vista previa',
+  day13_preview_edit: 'Volvió a editar el recuerdo',
+  day13_confirm: 'Confirmó el envío del recuerdo',
+  day13_download: 'Descargó un archivo',
+  day13_upload_success: 'Envió el recuerdo al proyecto',
+  day13_upload_error: 'Ocurrió un error al enviar',
+  day13_complete: 'Terminó el fotomatón',
 }
 const experienceDefinitions = [
   {
@@ -547,7 +566,9 @@ const experienceStats = experienceDefinitions.map((experience) => {
       ? event.event_name === 'welcome_read_complete'
       : experience.key === 'trap_gift'
         ? event.event_name === 'trap_close'
-        : event.event_name === 'gift_close',
+        : experience.key === 'day_13'
+          ? event.event_name === 'day13_complete'
+          : event.event_name === 'gift_close',
   ).length
 
   return {
@@ -621,6 +642,11 @@ const experienceEventLabels: Record<string, string> = {
   <Link to="/admin/day-08" className="admin-nav-item">
     <Eye size={18} />
     <span>Recuerdo privado · Día 8</span>
+  </Link>
+
+  <Link to="/admin/day-13" className="admin-nav-item">
+    <Camera size={18} />
+    <span>Fotomatón privado · Día 13</span>
   </Link>
 </nav>
 

@@ -43,6 +43,8 @@ const AdminCalendarPage = lazy(
   () => import('./pages/admin/AdminCalendarPage'),
 )
 
+const DayThirteenAdminPage = lazy(() => import('./pages/admin/DayThirteenAdminPage'))
+
 const DayEightAdminPage = lazy(() => import('./pages/admin/DayEightAdminPage'))
 
 const AdminCouponsPage = lazy(
@@ -98,7 +100,7 @@ function PublicApp() {
   const handleSelectDay = (dayId: number) => {
     const selected = days.find((day) => day.id === dayId)
 
-    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(dayId)
+    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(dayId)
 
     if (selected?.state !== 'available' && !isLocalPreview) {
       return
@@ -124,7 +126,7 @@ const handleTrapSelect = () => {
   useEffect(() => {
     if (
       selectedGift &&
-      !(import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(selectedGift.id))
+      !(import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(selectedGift.id))
     ) {
       track('gift_open', selectedGift.id)
     }
@@ -222,6 +224,7 @@ const handleTrapSelect = () => {
                   previewDayTen={import.meta.env.DEV}
                   previewDayEleven={import.meta.env.DEV}
                   previewDayTwelve={import.meta.env.DEV}
+                  previewDayThirteen={import.meta.env.DEV}
                 />
               )}
             </section>
@@ -240,7 +243,7 @@ const handleTrapSelect = () => {
       <GiftOpening
         day={selectedGift}
         onTrack={track}
-        previewMode={import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(selectedGift?.id ?? -1)}
+        previewMode={import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(selectedGift?.id ?? -1)}
         onClose={() => {
           if (selectedGift) {
             track('gift_close', selectedGift.id)
@@ -262,6 +265,30 @@ const handleTrapSelect = () => {
 }
 
 export default function App() {
+  useEffect(() => {
+    try {
+      const savedUrl = localStorage.getItem('adviento_dia13_bg_ia')
+      if (!savedUrl) return
+      const image = new Image()
+      image.onload = () => {
+        document.body.style.backgroundImage = `url("${savedUrl}")`
+        document.body.style.backgroundSize = 'cover'
+        document.body.style.backgroundPosition = 'center'
+        document.body.style.backgroundAttachment = 'fixed'
+        document.body.style.backgroundRepeat = 'no-repeat'
+        localStorage.setItem('adviento_dia13_bg_ia_applied', savedUrl)
+      }
+      image.onerror = () => {
+        localStorage.removeItem('adviento_dia13_bg_ia')
+        localStorage.removeItem('adviento_dia13_bg_ia_applied')
+        document.body.style.backgroundImage = ''
+      }
+      image.src = savedUrl
+    } catch {
+      // El calendario conserva su fondo original si el almacenamiento no está disponible.
+    }
+  }, [])
+
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
@@ -328,6 +355,7 @@ export default function App() {
               </Suspense>
             }
           />
+          <Route path="/admin/day-13" element={<Suspense fallback={<div className="admin-loading"><div className="admin-loading-spinner" /><span>Cargando fotomatón...</span></div>}><DayThirteenAdminPage /></Suspense>} />
           <Route path="/admin/day-08" element={<Suspense fallback={<div className="admin-loading"><div className="admin-loading-spinner" /><span>Cargando recuerdo...</span></div>}><DayEightAdminPage /></Suspense>} />
           <Route
             path="/admin/coupons"
