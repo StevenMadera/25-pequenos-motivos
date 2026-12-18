@@ -30,9 +30,9 @@ const PUZZLES: Array<{ id: PuzzleId; title: string; subtitle: string }> = [
 ]
 
 const MEMORIES: Array<{ id: MemoryId; title: string; detail: string; symbol: string }> = [
+  { id: 'strawberries', title: 'Fresas con crema', detail: 'Nuestra salida a Sibaté para comer algo rico juntos.', symbol: '♡' },
   { id: 'painting', title: 'El cuadro', detail: 'El detalle que te di cuando te pregunté si querías ser mi novia.', symbol: '▧' },
   { id: 'ferris', title: 'La rueda de la fortuna', detail: 'Aquel día que compartimos en el parque de diversiones.', symbol: '◎' },
-  { id: 'strawberries', title: 'Fresas con crema', detail: 'Nuestra salida a Sibaté para comer algo rico juntos.', symbol: '♡' },
 ]
 
 function readCompleted(): PuzzleId[] {
