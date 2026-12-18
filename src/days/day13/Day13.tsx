@@ -318,7 +318,7 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
     if (aiCooldown <= 0) return
     const timer = window.setInterval(() => setAiCooldown((current) => Math.max(0, current - 1)), 1000)
     return () => window.clearInterval(timer)
-  }, [aiCooldown > 0])
+  }, [aiCooldown])
 
   useEffect(() => {
     track('day13_open')
