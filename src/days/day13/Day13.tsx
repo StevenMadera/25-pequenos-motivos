@@ -24,7 +24,6 @@ const suggestions = [
 
 const slotLabels = ['Una sonrisa', 'Una mueca', 'Tu pose favorita', 'La última para recordar']
 
-const AI_PROMPT = 'A beautiful vertical smartphone Christmas wallpaper, vintage romantic Christmas photo booth interior, elegant intimate atmosphere, deep wine red and pine green color palette, warm golden fairy lights bokeh, aged cream paper texture, soft snowfall visible through a frosted window, pine branches with red berries and pinecones framing the outer edges, cinematic warm lighting from upper left, subtle analog film grain and vignette, carefully composed for a tall portrait phone screen with the main visual elements centered, no text, no letters, no people, no watermark. Color palette strictly #6B1F2A, #1F3A2E, #F4E8D5, #C9A961.'
 const AI_BACKGROUND_KEY = 'adviento_dia13_bg_ia'
 const AI_BACKGROUND_APPLIED_KEY = 'adviento_dia13_bg_ia_applied'
 const AI_LAST_GENERATION_KEY = 'adviento_dia13_bg_ia_last_generation'
