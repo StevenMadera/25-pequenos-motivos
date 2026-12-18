@@ -29,7 +29,7 @@ const POLLINATIONS_PROMPT = 'Vintage Christmas photo booth interior, elegant rom
 const AI_BACKGROUND_KEY = 'adviento_dia13_bg_ia'
 const AI_BACKGROUND_APPLIED_KEY = 'adviento_dia13_bg_ia_applied'
 const AI_LAST_GENERATION_KEY = 'adviento_dia13_bg_ia_last_generation'
-const AI_THROTTLE_MS = 15000
+const AI_THROTTLE_MS = 45000
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -426,10 +426,12 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
     setAiLoading(true)
     setAiError('')
     setAiNotice('')
-    setAiCooldown(15)
+    setAiCooldown(45)
     try { localStorage.setItem(AI_LAST_GENERATION_KEY, String(now)) } catch { /* storage optional */ }
+    // El endpoint clásico es el único modo anónimo sin clave: usa el modelo público Sana
+    // y limita la salida a un área de 768x768 conservando la proporción vertical.
     const seed = Math.floor(Math.random() * 1_000_000)
-    const url = `${POLLINATIONS_BASE}${encodeURIComponent(POLLINATIONS_PROMPT)}?width=1170&height=2532&model=flux&nologo=true&seed=${seed}&enhance=false`
+    const url = `${POLLINATIONS_BASE}${encodeURIComponent(POLLINATIONS_PROMPT)}?width=354&height=768&seed=${seed}`
     try {
       const image = new Image()
       image.crossOrigin = 'anonymous'
@@ -627,14 +629,14 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
                 <button className="d13-primary d13-ai-generate" type="button" disabled={aiLoading || aiCooldown > 0} onClick={() => void generateAIBackground()}>
                   {aiLoading ? <><LoaderCircle className="d13-spin" size={17}/> Revelando...</> : <><Sparkles size={17}/>{aiBackground ? 'Regenerar fondo con IA' : 'Generar fondo con IA'}</>}
                 </button>
-                {aiCooldown > 0 && <p className="d13-ai-cooldown">La cabina necesita descansar: podrás generar otra imagen en {aiCooldown}s.</p>}
+                {aiCooldown > 0 && <p className="d13-ai-cooldown">La generación gratuita permite una imagen cada 45 segundos por dirección IP. Podrás generar otra en {aiCooldown}s.</p>}
                 {aiBackground && (
                   <div className="d13-ai-actions">
                     <button className="d13-secondary" type="button" onClick={() => void downloadAIBackground()}><Download size={16}/> Descargar PNG</button>
                     <button className="d13-secondary" type="button" onClick={useAIBackground}><Check size={16}/>{aiApplied ? 'Fondo aplicado' : 'Usar como fondo'}</button>
                   </div>
                 )}
-                <p className="d13-ai-watermark">La generación anónima puede incluir una marca de agua. <a href="https://auth.pollinations.ai" target="_blank" rel="noreferrer">Crear cuenta gratuita <span aria-hidden="true">↗</span></a> para consultar las opciones disponibles.</p>
+                <p className="d13-ai-watermark">La generación gratuita usa el modelo público de Pollinations y entrega una imagen vertical de resolución adaptada. <a href="https://auth.pollinations.ai" target="_blank" rel="noreferrer">Crear cuenta gratuita <span aria-hidden="true">↗</span></a> para consultar las opciones disponibles.</p>
               </div>
             )}
             <p className="d13-preview-message">{message || 'Cuatro recuerdos, infinitas razones para sonreír.'}</p>
