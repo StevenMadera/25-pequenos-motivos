@@ -126,7 +126,6 @@
 
 
 /* Dirección de arte final: cabina parisina de Navidad, 1940–50 */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Special+Elite&family=Inter:wght@400;500;600;700&display=swap');
 .day13{
   --d13-wine:#6B1F2A;--d13-burgundy:#4A1218;--d13-pine:#1F3A2E;--d13-sage:#4A6B57;
   --d13-paper:#F4E8D5;--d13-cream:#EBD9BC;--d13-gold:#C9A961;--d13-gold-light:#E8C77A;--d13-ink:#1A1410;
@@ -238,3 +237,6 @@
  .d13-booth,.d13-primary{transition:none}
  .d13-booth-sign svg,.d13-lens span{animation:none}
 }
+
+.d13-remove-photo{flex:0 0 34px!important;max-width:34px;background:#6B1F2A!important;border-color:#6B1F2A!important;color:#F4E8D5!important}
+@media(min-width:700px){.day13:before{position:fixed;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%)}}
