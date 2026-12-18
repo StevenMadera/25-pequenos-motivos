@@ -242,7 +242,7 @@
 @media(min-width:700px){.day13:before{position:fixed;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%)}}
 
 
-/* Pollinations AI — tercer recuerdo: fondo atmosférico vertical */
+/* Cloudflare Workers AI — tercer recuerdo: fondo atmosférico vertical */
 .d13-preview-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .d13-preview-tabs button{min-width:0;padding:11px 5px;font-size:clamp(8px,2vw,10px);letter-spacing:.045em}
 .d13-ai-panel{width:100%;max-width:430px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:13px}
