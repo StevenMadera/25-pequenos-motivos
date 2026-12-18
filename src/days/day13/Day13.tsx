@@ -181,8 +181,11 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
   const streamRef = useRef<MediaStream | null>(null)
   const openedAt = useRef(Date.now())
 
-  const track = useCallback((event: TrackedEvent, interaction?: string) => {
-    onTrack?.(event, 13, interaction ? { interaction } : {})
+  const track = useCallback((event: TrackedEvent, interaction?: string, durationSeconds?: number) => {
+    const metadata: AnalyticsMetadata = {}
+    if (interaction) metadata.interaction = interaction
+    if (durationSeconds !== undefined) metadata.durationSeconds = durationSeconds
+    onTrack?.(event, 13, metadata)
   }, [onTrack])
 
   useEffect(() => {
@@ -300,7 +303,7 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
       if (invokeError || data?.error || !data?.success) throw new Error(data?.error || invokeError?.message || 'No se pudo enviar el recuerdo.')
       setSavedId(data.id || '')
       track('day13_upload_success')
-      track('day13_complete')
+      track('day13_complete', undefined, Math.round((Date.now() - openedAt.current) / 1000))
       setStep('done')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo enviar el recuerdo.')
@@ -427,7 +430,6 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
 
       <footer className="d13-footer">UN RECUERDO HECHO A TU MANERA <span>♡</span></footer>
       {savedId && <span className="d13-saved-id" aria-hidden="true">{savedId.slice(0,8)}</span>}
-      <span className="d13-duration" aria-hidden="true">{Math.round((Date.now() - openedAt.current) / 1000)}s</span>
     </main>
   )
 }
