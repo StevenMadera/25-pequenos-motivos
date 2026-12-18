@@ -22,7 +22,7 @@ const LOVE_MESSAGE =
 const LETTER_TILES = ['Q', 'R', 'T', 'O', 'E', 'U', 'I', 'E']
 
 const PUZZLES: Array<{ id: PuzzleId; title: string; subtitle: string }> = [
-  { id: 'date', title: 'El primer mensaje', subtitle: 'Una fecha que lo cambió todo' },
+  { id: 'date', title: 'El comienzo escondido', subtitle: 'Dos números, una historia' },
   { id: 'photo', title: 'La fotografía perdida', subtitle: 'Veinte piezas, un recuerdo' },
   { id: 'letter', title: 'La carta bajo llave', subtitle: 'Un mensaje que espera ser leído' },
   { id: 'memories', title: 'Nuestro pequeño recorrido', subtitle: 'Tres recuerdos en su lugar' },
