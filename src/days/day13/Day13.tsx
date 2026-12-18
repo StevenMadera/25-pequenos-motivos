@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Camera, Check, ChevronLeft, ChevronRight, Download, ImagePlus, LoaderCircle, RefreshCw, Send, Sparkles, X } from 'lucide-react'
 import { supabase } from '../../services/supabase'
+import type { TrackedEvent, AnalyticsMetadata } from '../../services/analytics'
 import { getOrCreateSessionId } from '../../services/session'
 import './day13.css'
 
 interface Day13Props {
   onClose: () => void
-  onTrack?: (event: string, dayId?: number, metadata?: { interaction?: string }) => void
+  onTrack?: (event: TrackedEvent, dayId?: number, metadata?: AnalyticsMetadata) => void
 }
 
 type Step = 'welcome' | 'photos' | 'customize' | 'preview' | 'sending' | 'done'
@@ -164,7 +165,7 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
   const streamRef = useRef<MediaStream | null>(null)
   const openedAt = useRef(Date.now())
 
-  const track = useCallback((event: string, interaction?: string) => {
+  const track = useCallback((event: TrackedEvent, interaction?: string) => {
     onTrack?.(event, 13, interaction ? { interaction } : {})
   }, [onTrack])
 
@@ -270,6 +271,7 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
 
   const confirmAndSend = async () => {
     if (!strip || !wallpaper || photos.some((photo) => !photo)) return
+    track('day13_confirm')
     setStep('sending'); setBusy(true); setError('')
     try {
       const form = new FormData()
