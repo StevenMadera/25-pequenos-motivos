@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   Activity,
   CalendarDays,
+  Camera,
   Clock3,
   Eye,
   Gift,
@@ -621,6 +622,11 @@ const experienceEventLabels: Record<string, string> = {
   <Link to="/admin/day-08" className="admin-nav-item">
     <Eye size={18} />
     <span>Recuerdo privado · Día 8</span>
+  </Link>
+
+  <Link to="/admin/day-13" className="admin-nav-item">
+    <Camera size={18} />
+    <span>Fotomatón privado · Día 13</span>
   </Link>
 </nav>
 
