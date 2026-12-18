@@ -13,7 +13,8 @@ import Day07 from '../../days/day07/Day07'
 import DayEightExperience from './DayEightExperience'
 import Day09 from '../../days/day09/Day09'
 import Day10 from '../../days/day10/Day10'
-import Day11 from '../../days/day11/Day11'\nimport Day13 from '../../days/day13/Day13'
+import Day11 from '../../days/day11/Day11'
+import Day13 from '../../days/day13/Day13'
 import Day11Feedback from './Day11Feedback'
 import type {
   AnalyticsMetadata,
