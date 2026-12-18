@@ -139,6 +139,27 @@ async function composeArtwork(photos: string[], message: string) {
   return { strip: strip.toDataURL('image/jpeg', 0.94), wallpaper: wallpaper.toDataURL('image/jpeg', 0.94) }
 }
 
+function normalizeImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file)
+    const image = new Image()
+    image.onload = () => {
+      const maxSide = 2200
+      const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+      const context = canvas.getContext('2d')
+      if (!context) { URL.revokeObjectURL(objectUrl); reject(new Error('No se pudo procesar la imagen.')); return }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      URL.revokeObjectURL(objectUrl)
+      resolve(canvas.toDataURL('image/jpeg', 0.9))
+    }
+    image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('El formato de esta foto no es compatible. Prueba con otra imagen JPG o PNG.')) }
+    image.src = objectUrl
+  })
+}
+
 function dataUrlToFile(dataUrl: string, name: string): File {
   const [header, data] = dataUrl.split(',')
   const mime = header.match(/data:(.*?);base64/)?.[1] || 'image/jpeg'
@@ -229,16 +250,15 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
   const chooseFile = (slot: PhotoSlot, file?: File) => {
     if (!file) return
     if (!file.type.startsWith('image/')) { setError('Elige un archivo de imagen.'); return }
-    const reader = new FileReader()
-    reader.onload = () => {
+    void normalizeImage(file).then((normalized) => {
       const next = [...photos]
-      next[slot] = String(reader.result)
+      next[slot] = normalized
       setPhotos(next)
       setError('')
       track(photos[slot] ? 'day13_photo_replace' : 'day13_gallery_select', 'gallery')
-    }
-    reader.onerror = () => setError('No pudimos leer esa fotografía. Prueba con otra.')
-    reader.readAsDataURL(file)
+    }).catch((err: unknown) => {
+      setError(err instanceof Error ? err.message : 'No pudimos leer esa fotografía.')
+    })
   }
 
   const readyCount = photos.filter(Boolean).length
