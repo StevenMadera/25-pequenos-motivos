@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Check, ChefHat, Heart, Plus, RotateCcw, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, Check, ChefHat, Heart, Plus, RotateCcw, X } from 'lucide-react'
 import './day18.css'
 
 interface Day18Props { onClose: () => void }
@@ -54,7 +54,9 @@ export default function Day18({ onClose }: Day18Props) {
   const [dragging, setDragging] = useState<string | null>(null)
   const [dragPoint, setDragPoint] = useState({ x: 0, y: 0 })
   const [cooking, setCooking] = useState(false)
-  const [showStory, setShowStory] = useState(false)
+  const [showFinale, setShowFinale] = useState(false)
+  const dragMovedRef = useRef(false)
+  const dragStartRef = useRef({ x: 0, y: 0 })
   const [lastAdded, setLastAdded] = useState<string | null>(null)
   const potRef = useRef<HTMLDivElement | null>(null)
   const complete = added.length === INGREDIENTS.length
@@ -66,7 +68,10 @@ export default function Day18({ onClose }: Day18Props) {
 
   useEffect(() => {
     if (!dragging) return
-    const move = (event: PointerEvent) => setDragPoint({ x: event.clientX, y: event.clientY })
+    const move = (event: PointerEvent) => {
+      if (Math.hypot(event.clientX - dragStartRef.current.x, event.clientY - dragStartRef.current.y) > 8) dragMovedRef.current = true
+      setDragPoint({ x: event.clientX, y: event.clientY })
+    }
     const up = (event: PointerEvent) => {
       const bounds = potRef.current?.getBoundingClientRect()
       if (bounds && event.clientX >= bounds.left - 42 && event.clientX <= bounds.right + 42 && event.clientY >= bounds.top - 48 && event.clientY <= bounds.bottom + 48) {
@@ -82,7 +87,7 @@ export default function Day18({ onClose }: Day18Props) {
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
     }
-  }, [dragging])
+  }, [dragging, added, cooked])
 
   useEffect(() => {
     if (!cooking) return
@@ -90,6 +95,7 @@ export default function Day18({ onClose }: Day18Props) {
       setCooking(false)
       setCooked(true)
       setRevealed(true)
+      setShowFinale(true)
     }, 2300)
     return () => window.clearTimeout(timer)
   }, [cooking])
@@ -143,10 +149,15 @@ export default function Day18({ onClose }: Day18Props) {
                   className={`d18-ingredient ${isAdded ? 'is-added' : ''} ${dragging === item.id ? 'is-dragging' : ''} ${lastAdded === item.id ? 'just-added' : ''}`}
                   onPointerDown={event => {
                     if (isAdded || cooked || event.button !== 0) return
+                    dragMovedRef.current = false
+                    dragStartRef.current = { x: event.clientX, y: event.clientY }
                     setDragging(item.id)
                     setDragPoint({ x: event.clientX, y: event.clientY })
                   }}
-                  onClick={() => addIngredient(item.id)}
+                  onClick={() => {
+                    if (!dragMovedRef.current) addIngredient(item.id)
+                    dragMovedRef.current = false
+                  }}
                   disabled={isAdded || cooked}
                   aria-label={`${isAdded ? 'Añadido' : 'Agregar'} ${item.amount} ${item.title}`}
                 >
@@ -170,7 +181,7 @@ export default function Day18({ onClose }: Day18Props) {
             <div className="d18-kitchen-label">UNA RECETA QUE SE HACE ENTRE DOS</div>
             <div className={`d18-pot-zone ${complete ? 'is-complete' : ''} ${cooking ? 'is-cooking' : ''}`} ref={potRef}>
               <div className={`d18-steam ${complete ? 'is-golden' : ''}`} aria-hidden="true">
-                {Array.from({ length: 12 }, (_, index) => <i key={index} style={{ '--steam-index': index } as React.CSSProperties}/>)}
+                {Array.from({ length: 12 }, (_, index) => <i key={index} style={{ '--steam-index': index } as CSSProperties}/>)}
               </div>
               <div className="d18-pot-glow"/>
               <div className="d18-pot-handles"><i/><i/></div>
@@ -188,7 +199,7 @@ export default function Day18({ onClose }: Day18Props) {
             <AnimatePresence>
               {complete && !cooked && <motion.button className="d18-cook-button" type="button" onClick={() => setCooking(true)} initial={{ opacity: 0, y: 12, scale: .92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} whileTap={{ scale: .97 }}><ChefHat size={17}/> ¡Cocinar nuestro plato!</motion.button>}
             </AnimatePresence>
-            {cooked && <button type="button" className="d18-restart" onClick={resetRecipe}><RotateCcw size={13}/> Preparar otra vez</button>}
+            {cooked && <div className="d18-cooked-actions"><button type="button" className="d18-reopen" onClick={() => setShowFinale(true)}>Ver nuestro plato ♡</button><button type="button" className="d18-restart" onClick={resetRecipe}><RotateCcw size={13}/> Preparar otra vez</button></div>}
             <div className="d18-fire"><i/><i/><i/></div>
           </div>
           <div className="d18-kitchen-bottom"><span>HECHO A FUEGO LENTO</span><span>✦</span><span>CON CARIÑO</span></div>
@@ -214,9 +225,9 @@ export default function Day18({ onClose }: Day18Props) {
       </AnimatePresence>
 
       <AnimatePresence>
-        {revealed && <motion.div className="d18-reveal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        {showFinale && <motion.div className="d18-reveal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <motion.article className="d18-final-card" initial={{ opacity: 0, scale: .88, y: 22 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .4, ease: 'easeOut' }}>
-            <button type="button" className="d18-final-close" onClick={() => setRevealed(false)} aria-label="Cerrar"><X size={18}/></button>
+            <button type="button" className="d18-final-close" onClick={() => setShowFinale(false)} aria-label="Cerrar"><X size={18}/></button>
             <div className="d18-final-ornament">✦　♡　✦</div>
             <span className="d18-final-eyebrow">RECETA Nº 18 · RECIÉN SALIDA DE LA OLLA</span>
             <h2>El Banquete<br/><em>de Dos Corazones</em></h2>
@@ -229,14 +240,11 @@ export default function Day18({ onClose }: Day18Props) {
             <div className="d18-final-invite"><span>Y AHORA, LA PARTE MÁS BONITA...</span><h3>¿Y si esta vez la preparamos de verdad?</h3><p>Porque esta receta sabe mucho mejor cuando estamos juntos. Yo pongo las ganas, tú pones tu compañía y entre los dos ponemos el resto.</p></div>
             <div className="d18-final-signature">Preparada con cariño por Steven ♡</div>
             <button type="button" className={saved ? 'd18-save-button is-saved' : 'd18-save-button'} onClick={() => setSaved(value => !value)}><Heart size={16} fill={saved ? 'currentColor' : 'none'}/>{saved ? 'Receta guardada' : 'Guardar esta receta'}</button>
-            <button type="button" className="d18-close-button" onClick={() => setRevealed(false)}>Cerrar</button>
+            <button type="button" className="d18-close-button" onClick={() => setShowFinale(false)}>Cerrar</button>
           </motion.article>
         </motion.div>}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {showStory && <motion.div className="d18-story-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowStory(false)}><motion.div className="d18-story-card" onClick={event => event.stopPropagation()}><button type="button" className="d18-story-close" onClick={() => setShowStory(false)}><X size={17}/></button><Sparkles/><p>Una receta hecha de pequeños momentos.</p></motion.div></motion.div>}
-      </AnimatePresence>
     </main>
   )
 }
