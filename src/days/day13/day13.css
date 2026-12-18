@@ -240,3 +240,57 @@
 
 .d13-remove-photo{flex:0 0 34px!important;max-width:34px;background:#6B1F2A!important;border-color:#6B1F2A!important;color:#F4E8D5!important}
 @media(min-width:700px){.day13:before{position:fixed;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%)}}
+
+
+/* Pollinations AI — tercer recuerdo: fondo atmosférico vertical */
+.d13-preview-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.d13-preview-tabs button{min-width:0;padding:11px 5px;font-size:clamp(8px,2vw,10px);letter-spacing:.045em}
+.d13-ai-panel{width:100%;max-width:430px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:13px}
+.d13-ai-frame{
+  position:relative;isolation:isolate;overflow:hidden;width:min(100%,310px);aspect-ratio:1170/2532;
+  border:7px solid #c9a961;border-radius:3px;background:
+  radial-gradient(ellipse at 50% 35%,rgba(232,199,122,.28),transparent 42%),
+  linear-gradient(155deg,#6b1f2a 0%,#1f3a2e 62%,#241713 100%);
+  box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 0 0 2px rgba(244,232,213,.35);
+}
+.d13-ai-frame:before{content:"";position:absolute;inset:9px;z-index:2;pointer-events:none;border:1px solid rgba(232,199,122,.65)}
+.d13-ai-frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:sepia(.55) brightness(1.15);transform:scale(.96);transition:opacity 1.8s ease,filter 2s ease,transform 2s ease}
+.d13-ai-frame.has-image>img{opacity:1;filter:sepia(0) brightness(1);transform:scale(1)}
+.d13-ai-frame.is-revealing>img{opacity:.3;filter:sepia(.8) brightness(1.35);transform:scale(.985)}
+.d13-ai-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px;color:#f4e8d5;text-align:center;background:
+  linear-gradient(180deg,rgba(26,20,16,.04),rgba(26,20,16,.38)),
+  repeating-linear-gradient(0deg,rgba(244,232,213,.035) 0 1px,transparent 1px 5px),
+  linear-gradient(155deg,#6b1f2a 0%,#4a1218 40%,#1f3a2e 100%)}
+.d13-ai-placeholder:before{content:"";position:absolute;inset:16px;border:1px solid rgba(232,199,122,.45);pointer-events:none}
+.d13-ai-placeholder-lights{position:absolute;top:10%;left:0;right:0;color:#e8c77a;font:19px "Cormorant Garamond",serif;letter-spacing:.15em;text-shadow:0 0 12px #e8c77a;animation:d13-bulb 5s ease-in-out infinite}
+.d13-ai-placeholder-window{width:57%;height:27%;margin:0 0 18px;border:5px double #c9a961;background:linear-gradient(145deg,rgba(218,224,207,.7),rgba(83,112,99,.6));box-shadow:0 0 30px rgba(232,199,122,.22),inset 0 0 20px rgba(255,255,255,.25);display:flex;flex-direction:column;justify-content:space-around;color:#fff8e8;font-size:15px}
+.d13-ai-placeholder-pine{color:#b9c7a4;font-size:27px;letter-spacing:-.15em;text-shadow:0 2px 8px #111}
+.d13-ai-placeholder strong{margin-top:15px;color:#e8c77a;font:700 clamp(15px,4vw,21px) "Playfair Display",Georgia,serif;letter-spacing:.1em}
+.d13-ai-placeholder small{margin-top:5px;color:#f4e8d5;font:9px "Special Elite",monospace;letter-spacing:.2em}
+.d13-ai-placeholder p{max-width:220px;margin:20px 0 0;color:#f4e8d5;font:italic 20px/1.25 "Cormorant Garamond",Georgia,serif}
+.d13-ai-reveal{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse,rgba(232,199,122,.52),rgba(74,18,24,.74));animation:d13-reveal-in 1.8s ease-in-out infinite alternate}
+.d13-ai-reveal p{color:#fff1d7;font:italic 25px "Cormorant Garamond",Georgia,serif;text-shadow:0 2px 12px #4a1218}
+.d13-ai-reveal-light{width:70%;height:2px;background:#fff0c5;box-shadow:0 0 14px 7px rgba(232,199,122,.7);animation:d13-scan 1.9s ease-in-out infinite}
+.d13-ai-generate{width:100%;max-width:360px}
+.d13-ai-cooldown{margin:-4px 0 0;color:#e8d7ba;text-align:center;font:italic 16px "Cormorant Garamond",serif}
+.d13-ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.d13-ai-actions button{min-height:46px;padding:8px 10px;font-size:10px}
+.d13-ai-success{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#f5d993;text-align:center;font:italic 20px "Cormorant Garamond",serif;animation:d13-success-pop .5s ease both}
+.d13-ai-success:after{content:"✦　✧　✦";position:absolute;pointer-events:none;color:#e8c77a;font-size:20px;animation:d13-confetti 2.8s ease-out infinite}
+.d13-ai-watermark{max-width:340px;margin:2px auto 0;color:#d8c6a8;text-align:center;font:italic 14px/1.4 "Cormorant Garamond",serif}
+.d13-ai-watermark a{color:#f0d18d;text-decoration:underline;text-underline-offset:3px}
+@keyframes d13-reveal-in{from{opacity:.65}to{opacity:1}}
+@keyframes d13-scan{0%{transform:translateY(-95px);opacity:.35}50%{opacity:1}100%{transform:translateY(95px);opacity:.35}}
+@keyframes d13-success-pop{0%{opacity:0;transform:translateY(8px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes d13-confetti{0%{opacity:0;transform:translateY(4px) scale(.7)}25%{opacity:.8}100%{opacity:0;transform:translateY(-28px) scale(1.15)}}
+@media(max-width:520px){
+ .d13-preview-tabs{gap:4px}
+ .d13-preview-tabs button{padding:10px 3px;font-size:8px;letter-spacing:0}
+ .d13-ai-frame{width:min(82vw,300px)}
+ .d13-ai-actions{gap:7px}
+ .d13-ai-actions button{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .d13-ai-placeholder-lights,.d13-ai-reveal,.d13-ai-reveal-light,.d13-ai-success:after{animation:none}
+ .d13-ai-frame>img{transition:none}
+}
