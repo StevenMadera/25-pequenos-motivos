@@ -61,7 +61,8 @@ export default function GiftOpening({
   if (day?.id === 8) return <DayEightExperience onClose={handleClose} />
   if (day?.id === 9) return <Day09 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_09')} />
   if (day?.id === 10) return <Day10 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_10')} />
-  if (day?.id === 13) return <Day13 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_13')} />\n  if (day?.id === 12) return <Day11 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_12')} />
+  if (day?.id === 13) return <Day13 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_13')} />
+  if (day?.id === 12) return <Day11 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_12')} />
 
   return (
     <AnimatePresence>
