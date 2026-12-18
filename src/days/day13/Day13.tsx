@@ -414,8 +414,8 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
               <div className="d13-booth-foot">♡ · EST. DECEMBER 2026 · ♡</div>
             </div>
             <p className="d13-eyebrow">UN RECUERDO PARA LLEVAR CONTIGO</p>
-            <h1>Nuestro pequeño <em>fotomatón</em></h1>
-            <p className="d13-intro-copy">Cuatro fotos, un mensajito tuyo y un recuerdo para guardar cerquita. ¿Lista para revelar algo bonito?</p>
+            <h1>El <em>Fotomatón</em> de Papá Noel</h1>
+            <p className="d13-intro-copy">Una cabina antigua, cuatro fotografías y un mensaje tuyo. Vamos a revelar un recuerdo para guardar juntos.</p>
             <button className="d13-primary" type="button" onClick={startPhotos}>Entrar al fotomatón <ChevronRight size={18}/></button>
             <p className="d13-privacy-note">Tus fotos solo se enviarán cuando confirmes el resultado.</p>
           </motion.section>
@@ -437,6 +437,7 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
                   <div className="d13-photo-actions">
                     <button type="button" onClick={() => void openCamera(index as PhotoSlot)}><Camera size={14}/> Cámara</button>
                     <button type="button" onClick={() => { setActiveSlot(index as PhotoSlot); fileRefs.current[index]?.click() }}><ImagePlus size={14}/> Galería</button>
+                    {photo && <button className="d13-remove-photo" type="button" aria-label={`Eliminar fotografía ${index + 1}`} onClick={() => { const updated=[...photos]; updated[index]=null; setPhotos(updated) }}><X size={14}/></button>}
                   </div>
                   <input ref={(node) => { fileRefs.current[index] = node }} type="file" accept="image/*" className="d13-file-input" onChange={(event) => { chooseFile(index as PhotoSlot, event.target.files?.[0]); event.target.value = '' }}/>
                 </article>
