@@ -231,11 +231,16 @@ export default function Day18({ onClose }: Day18Props) {
             <div className="d18-final-ornament">✦　♡　✦</div>
             <span className="d18-final-eyebrow">RECETA Nº 18 · RECIÉN SALIDA DE LA OLLA</span>
             <h2>El Banquete<br/><em>de Dos Corazones</em></h2>
-            <div className="d18-photo-placeholder">
-              <div className="d18-photo-plate"><span>♡</span><i/><i/><i/></div>
-              <span>UN LUGAR PARA LA FOTO DE NUESTRO PLATO</span>
-              <small>Cuando me compartas la fotografía, la pondremos aquí.</small>
-            </div>
+            <figure className="d18-photo-frame">
+              <img
+                className="d18-final-photo"
+                src={`${import.meta.env.BASE_URL}images/banquete-nosotros.jpeg`}
+                alt="El Banquete de Dos Corazones, nuestro plato preparado para compartir"
+                loading="eager"
+                decoding="async"
+              />
+              <figcaption>Un banquete para compartir, hecho con cariño ♡</figcaption>
+            </figure>
             <p className="d18-final-description">Una receta que no se encuentra en ningún libro, preparada con conversaciones que se alargan, aventuras inesperadas, pequeñas complicidades y muchas ganas de seguir compartiendo la vida. No necesita ingredientes perfectos, solo que los dos estén dispuestos a prepararla. Su mejor sabor está en todo lo que todavía nos falta vivir.</p>
             <div className="d18-final-invite"><span>Y AHORA, LA PARTE MÁS BONITA...</span><h3>¿Y si esta vez la preparamos de verdad?</h3><p>Porque esta receta sabe mucho mejor cuando estamos juntos. Yo pongo las ganas, tú pones tu compañía y entre los dos ponemos el resto.</p></div>
             <div className="d18-final-signature">Preparada con cariño por Steven ♡</div>
