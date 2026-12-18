@@ -272,7 +272,7 @@ export const giftDesigns: GiftDesign[] = [
   },
   {
     id: 17,
-    name: 'Estrellas doradas',
+    name: 'Alumbrado de Nosotros',
     paper: '#8b6972',
     paperLight: '#c0929b',
     ribbon: '#d8b67e',
