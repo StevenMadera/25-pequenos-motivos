@@ -479,7 +479,12 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
       if (!context) throw new Error('canvas_failed')
       context.imageSmoothingEnabled = true
       context.imageSmoothingQuality = 'high'
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height)
+      const sourceWidth = canvas.width / scale
+      const sourceHeight = canvas.height / scale
+      const sourceX = (bitmap.width - sourceWidth) / 2
+      const sourceY = (bitmap.height - sourceHeight) / 2
+      context.drawImage(bitmap, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height)
       bitmap.close()
       const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('png_failed')), 'image/png'))
       const objectUrl = URL.createObjectURL(png)
