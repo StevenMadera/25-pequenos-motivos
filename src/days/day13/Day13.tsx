@@ -24,8 +24,7 @@ const suggestions = [
 
 const slotLabels = ['Una sonrisa', 'Una mueca', 'Tu pose favorita', 'La última para recordar']
 
-const POLLINATIONS_BASE = 'https://image.pollinations.ai/prompt/'
-const POLLINATIONS_PROMPT = 'Vintage Christmas photo booth interior, elegant romantic atmosphere, deep wine red and pine green color palette, warm golden fairy lights bokeh in the background, aged cream paper texture, soft snowfall visible through a frosted window, pine branches with red berries and pinecones framing the edges, cinematic warm lighting from upper left, subtle film grain and vignette, vertical wallpaper composition, intimate nostalgic editorial photography, no text, no people, no watermarks, high detail, 4k. Color palette strictly #6B1F2A, #1F3A2E, #F4E8D5, #C9A961.'
+const AI_PROMPT = 'A beautiful vertical smartphone Christmas wallpaper, vintage romantic Christmas photo booth interior, elegant intimate atmosphere, deep wine red and pine green color palette, warm golden fairy lights bokeh, aged cream paper texture, soft snowfall visible through a frosted window, pine branches with red berries and pinecones framing the outer edges, cinematic warm lighting from upper left, subtle analog film grain and vignette, carefully composed for a tall portrait phone screen with the main visual elements centered, no text, no letters, no people, no watermark. Color palette strictly #6B1F2A, #1F3A2E, #F4E8D5, #C9A961.'
 const AI_BACKGROUND_KEY = 'adviento_dia13_bg_ia'
 const AI_BACKGROUND_APPLIED_KEY = 'adviento_dia13_bg_ia_applied'
 const AI_LAST_GENERATION_KEY = 'adviento_dia13_bg_ia_last_generation'
@@ -428,25 +427,38 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
     setAiNotice('')
     setAiCooldown(45)
     try { localStorage.setItem(AI_LAST_GENERATION_KEY, String(now)) } catch { /* storage optional */ }
-    // El endpoint clásico es el único modo anónimo sin clave: usa el modelo público Sana
-    // y limita la salida a un área de 768x768 conservando la proporción vertical.
-    const seed = Math.floor(Math.random() * 1_000_000)
-    const url = `${POLLINATIONS_BASE}${encodeURIComponent(POLLINATIONS_PROMPT)}?width=354&height=768&seed=${seed}`
+
     try {
-      const image = new Image()
-      image.crossOrigin = 'anonymous'
-      await new Promise<void>((resolve, reject) => {
-        const timeout = window.setTimeout(() => reject(new Error('timeout')), 30000)
-        image.onload = () => { window.clearTimeout(timeout); resolve() }
-        image.onerror = () => { window.clearTimeout(timeout); reject(new Error('load_error')) }
-        image.src = url
+      const { data, error: invokeError } = await supabase.functions.invoke('day13-ai-wallpaper', {
+        body: { sessionId: getOrCreateSessionId() },
       })
-      setAiBackground(url)
-      try { localStorage.setItem(AI_BACKGROUND_KEY, url) } catch { /* image remains available for this visit */ }
+
+      if (invokeError) {
+        let message = 'No pudimos generar el fondo. Inténtalo nuevamente.'
+        const context = (invokeError as { context?: unknown }).context
+        if (context instanceof Response) {
+          try {
+            const payload = await context.clone().json()
+            if (typeof payload?.error === 'string') message = payload.error
+          } catch { /* respuesta no JSON */ }
+        }
+        throw new Error(message)
+      }
+
+      const imageDataUrl = data?.dataUrl
+      if (typeof imageDataUrl !== 'string' || !imageDataUrl.startsWith('data:image/jpeg;base64,')) {
+        throw new Error(typeof data?.error === 'string' ? data.error : 'El servicio no devolvió una imagen válida.')
+      }
+
+      const image = await loadImage(imageDataUrl)
+      if (!image.naturalWidth || !image.naturalHeight) throw new Error('La imagen recibida está vacía.')
+
+      setAiBackground(imageDataUrl)
+      try { localStorage.setItem(AI_BACKGROUND_KEY, imageDataUrl) } catch { /* imagen disponible durante esta visita */ }
       setAiNotice('¡Tu fondo de pantalla está listo!')
-      track('day13_wallpaper_generate', 'pollinations_ai')
-    } catch {
-      setAiError('La cabina está ocupada, intenta de nuevo en unos segundos.')
+      track('day13_wallpaper_generate', 'cloudflare_workers_ai')
+    } catch (error) {
+      setAiError(error instanceof Error ? error.message : 'La cabina no pudo generar la imagen. Inténtalo de nuevo.')
     } finally {
       setAiLoading(false)
     }
@@ -476,7 +488,7 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
       link.download = 'fondo-navidad-dia13.png'
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500)
-      track('day13_download', 'pollinations_ai')
+      track('day13_download', 'cloudflare_workers_ai')
     } catch {
       setAiError('No pudimos descargar la imagen desde la cabina. Intenta abrirla de nuevo y reintentar.')
     }
@@ -632,14 +644,14 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
                 <button className="d13-primary d13-ai-generate" type="button" disabled={aiLoading || aiCooldown > 0} onClick={() => void generateAIBackground()}>
                   {aiLoading ? <><LoaderCircle className="d13-spin" size={17}/> Revelando...</> : <><Sparkles size={17}/>{aiBackground ? 'Regenerar fondo con IA' : 'Generar fondo con IA'}</>}
                 </button>
-                {aiCooldown > 0 && <p className="d13-ai-cooldown">La generación gratuita permite una imagen cada 45 segundos por dirección IP. Podrás generar otra en {aiCooldown}s.</p>}
+                {aiCooldown > 0 && <p className="d13-ai-cooldown">Para cuidar la cuota gratuita, podrás generar otra imagen en {aiCooldown}s.</p>}
                 {aiBackground && (
                   <div className="d13-ai-actions">
                     <button className="d13-secondary" type="button" onClick={() => void downloadAIBackground()}><Download size={16}/> Descargar PNG</button>
                     <button className="d13-secondary" type="button" onClick={useAIBackground}><Check size={16}/>{aiApplied ? 'Fondo aplicado' : 'Usar como fondo'}</button>
                   </div>
                 )}
-                <p className="d13-ai-watermark">La generación gratuita usa el modelo público de Pollinations y entrega una imagen vertical de resolución adaptada. <a href="https://auth.pollinations.ai" target="_blank" rel="noreferrer">Crear cuenta gratuita <span aria-hidden="true">↗</span></a> para consultar las opciones disponibles.</p>
+                <p className="d13-ai-watermark">Generación con Cloudflare Workers AI. El servicio gratuito tiene una cuota diaria compartida y puede estar temporalmente ocupado.</p>
               </div>
             )}
             <p className="d13-preview-message">{message || 'Cuatro recuerdos, infinitas razones para sonreír.'}</p>
