@@ -54,86 +54,93 @@ function drawTexture(ctx: CanvasRenderingContext2D, width: number, height: numbe
 }
 
 function drawDecor(ctx: CanvasRenderingContext2D, width: number, top: number) {
-  ctx.fillStyle = '#9b2634'
-  ctx.beginPath(); ctx.arc(105, top, 15, 0, Math.PI * 2); ctx.fill()
-  ctx.beginPath(); ctx.arc(width - 105, top + 35, 12, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = '#315b43'
-  ctx.beginPath(); ctx.arc(145, top + 42, 9, 0, Math.PI * 2); ctx.fill()
-  ctx.beginPath(); ctx.arc(width - 145, top - 20, 9, 0, Math.PI * 2); ctx.fill()
-  ctx.strokeStyle = '#315b43'; ctx.lineWidth = 5
-  ctx.beginPath(); ctx.moveTo(105, top + 20); ctx.quadraticCurveTo(125, top + 55, 145, top + 42); ctx.stroke()
+  ctx.save()
+  // Guirnalda de ramas y pequeñas luces
+  ctx.strokeStyle = '#31533f'; ctx.lineWidth = 9; ctx.lineCap = 'round'
+  ctx.beginPath(); ctx.moveTo(35, top); ctx.bezierCurveTo(width*.28, top+105, width*.68, top-80, width-35, top+20); ctx.stroke()
+  for (let i=0;i<17;i+=1) {
+    const x=45+i*(width-90)/16
+    const y=top+Math.sin(i*.72)*43+18
+    ctx.fillStyle=i%3===0?'#a12e3c':i%3===1?'#c39a58':'#31533f'
+    ctx.beginPath();ctx.ellipse(x,y,13,23,i*.4,0,Math.PI*2);ctx.fill()
+    if(i%2===0){ctx.fillStyle='#f6d994';ctx.beginPath();ctx.arc(x+12,y-20,7,0,Math.PI*2);ctx.fill()}
+  }
+  ctx.restore()
 }
-
+function drawStar(ctx: CanvasRenderingContext2D,x:number,y:number,r:number,color:string) {
+  ctx.save();ctx.translate(x,y);ctx.fillStyle=color;ctx.beginPath()
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5;const rr=i%2===0?r:r*.38;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}
+  ctx.closePath();ctx.fill();ctx.restore()
+}
+function drawRoundRect(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number) {
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r)
+}
+function drawRibbon(ctx:CanvasRenderingContext2D,x:number,y:number,scale=1) {
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='#9b2938'
+  ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-80,-65,-95,20,-8,18);ctx.bezierCurveTo(-4,65,-50,80,-62,103);ctx.lineTo(-5,83);ctx.lineTo(12,110);ctx.bezierCurveTo(35,55,15,35,0,0);ctx.fill()
+  ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(70,-70,100,12,8,18);ctx.fill();ctx.restore()
+}
+function drawPhotoCard(ctx:CanvasRenderingContext2D,img:HTMLImageElement,x:number,y:number,w:number,h:number,index:number,caption:string,angle=0) {
+  ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(angle);ctx.translate(-w/2,-h/2)
+  ctx.shadowColor='rgba(45,24,20,.24)';ctx.shadowBlur=24;ctx.shadowOffsetY=12
+  ctx.fillStyle='#fffaf0';ctx.fillRect(0,0,w,h);ctx.shadowColor='transparent'
+  ctx.fillStyle='#d6c5a5';ctx.fillRect(0,0,w,9)
+  drawCover(ctx,img,18,18,w-36,h-92)
+  ctx.strokeStyle='#e5d8bf';ctx.lineWidth=2;ctx.strokeRect(18,18,w-36,h-92)
+  ctx.fillStyle='#8d2634';ctx.textAlign='left';ctx.font='bold 21px Georgia';ctx.fillText(String(index+1).padStart(2,'0'),20,h-48)
+  ctx.fillStyle='#4b5942';ctx.textAlign='center';ctx.font='italic 25px Georgia';ctx.fillText(caption,w/2+12,h-42)
+  ctx.restore()
+}
 async function composeArtwork(photos: string[], message: string) {
   const images = await Promise.all(photos.map(loadImage))
-  const strip = document.createElement('canvas')
-  strip.width = 900; strip.height = 2500
-  const s = strip.getContext('2d')
-  if (!s) throw new Error('No se pudo preparar la tira.')
-  s.fillStyle = '#f2e7d0'; s.fillRect(0, 0, strip.width, strip.height)
-  s.fillStyle = '#8e2632'; s.fillRect(0, 0, strip.width, 20)
-  s.fillStyle = '#31533f'; s.fillRect(0, strip.height - 20, strip.width, 20)
-  drawDecor(s, strip.width, 115)
-  s.textAlign = 'center'; s.fillStyle = '#6b292d'
-  s.font = 'bold 42px Georgia'; s.fillText('UN RECUERDO DE NAVIDAD', 450, 235)
-  s.font = 'italic 28px Georgia'; s.fillStyle = '#48604b'; s.fillText('nuestro pequeño fotomatón', 450, 285)
-  images.forEach((img, index) => {
-    const y = 345 + index * 485
-    s.fillStyle = '#fffaf0'; s.fillRect(55, y - 12, 790, 450)
-    s.fillStyle = '#9c2635'; s.fillRect(55, y - 12, 790, 7)
-    drawCover(s, img, 78, y + 10, 744, 390)
-    s.fillStyle = '#31533f'; s.font = 'italic 22px Georgia'; s.textAlign = 'left'
-    s.fillText(String(index + 1).padStart(2, '0'), 80, y + 425)
-  })
-  s.fillStyle = '#6b292d'; s.textAlign = 'center'; s.font = 'italic 32px Georgia'
-  const cleanMessage = message.trim() || 'Cuatro recuerdos, infinitas razones.'
-  const words = cleanMessage.split(/\s+/)
-  let line = ''; let lineY = 2310
-  for (const word of words) {
-    const test = line ? line + ' ' + word : word
-    if (s.measureText(test).width > 760 && line) { s.fillText(line, 450, lineY); line = word; lineY += 42 } else line = test
-  }
-  if (line) s.fillText(line, 450, lineY)
-  s.font = '20px Georgia'; s.fillStyle = '#64705a'; s.fillText('DICIEMBRE · 2026', 450, 2438)
-  drawTexture(s, strip.width, strip.height)
+  const captions=['la sonrisa','ese momento','tú, siempre tú','para recordar']
+  const cleanMessage=message.trim()||'Cuatro recuerdos, infinitas razones para sonreír.'
+  const strip=document.createElement('canvas');strip.width=1100;strip.height=3300
+  const s=strip.getContext('2d');if(!s)throw new Error('No se pudo preparar la tira.')
+  s.fillStyle='#eee2c9';s.fillRect(0,0,strip.width,strip.height)
+  s.fillStyle='#31533f';s.fillRect(0,0,strip.width,22);s.fillStyle='#9b2938';s.fillRect(0,strip.height-22,strip.width,22)
+  s.strokeStyle='#b99869';s.lineWidth=3;s.strokeRect(28,28,1044,3244)
+  drawDecor(s,strip.width,115);drawRibbon(s,940,240,.8)
+  s.textAlign='center';s.fillStyle='#8e2632';s.font='bold 31px Georgia';s.fillText('THE LITTLE CHRISTMAS PHOTO BOOTH',550,270)
+  s.fillStyle='#3d5945';s.font='italic 58px Georgia';s.fillText('momentos contigo',550,345)
+  s.fillStyle='#9a7a53';s.font='20px Georgia';s.fillText('✦  EDICIÓN ESPECIAL · DICIEMBRE 2026  ✦',550,395)
+  images.forEach((img,index)=>drawPhotoCard(s,img,155,465+index*625,790,555,index,captions[index],index%2===0?-.012:.012))
+  // Placa de mensaje y sello de recuerdo
+  s.fillStyle='#31533f';drawRoundRect(s,95,3000,910,190,18);s.fill()
+  s.strokeStyle='#d6bd8c';s.lineWidth=3;drawRoundRect(s,112,3017,876,156,12);s.stroke()
+  s.fillStyle='#f7ead0';s.textAlign='center';s.font='italic 34px Georgia'
+  const words=cleanMessage.split(/\s+/);let line='';let y=3080
+  for(const word of words){const test=line?line+' '+word:word;if(s.measureText(test).width>820&&line){s.fillText(line,550,y);line=word;y+=43}else line=test}
+  if(line)s.fillText(line,550,y)
+  s.fillStyle='#e2c58d';s.font='18px Georgia';s.fillText('GUARDADO CON CARIÑO  ·  25 DÍAS, MIL RECUERDOS',550,3160)
+  drawStar(s,82,2850,22,'#a12e3c');drawStar(s,1010,2850,22,'#c49b58')
+  drawTexture(s,strip.width,strip.height)
 
-  const wallpaper = document.createElement('canvas')
-  wallpaper.width = 1290; wallpaper.height = 2796
-  const w = wallpaper.getContext('2d')
-  if (!w) throw new Error('No se pudo preparar el fondo.')
-  w.fillStyle = '#eee2c9'; w.fillRect(0, 0, wallpaper.width, wallpaper.height)
-  w.fillStyle = '#31533f'; w.fillRect(0, 0, wallpaper.width, 24)
-  w.fillStyle = '#9c2635'; w.fillRect(0, wallpaper.height - 24, wallpaper.width, 24)
-  drawDecor(w, wallpaper.width, 390)
-  w.textAlign = 'center'; w.fillStyle = '#6b292d'; w.font = 'bold 54px Georgia'
-  w.fillText('UN RECUERDO DE NAVIDAD', 645, 545)
-  w.font = 'italic 34px Georgia'; w.fillStyle = '#48604b'
-  w.fillText('cuatro instantes contigo', 645, 605)
-  const cards = [
-    { x: 70, y: 700 }, { x: 665, y: 700 },
-    { x: 70, y: 1435 }, { x: 665, y: 1435 },
-  ]
-  images.forEach((img, index) => {
-    const { x, y } = cards[index]
-    w.fillStyle = '#fffaf0'; w.fillRect(x - 13, y - 13, 568, 690)
-    w.fillStyle = '#9c2635'; w.fillRect(x - 13, y - 13, 568, 9)
-    drawCover(w, img, x, y, 542, 664)
-  })
-  w.fillStyle = '#6b292d'; w.textAlign = 'center'; w.font = 'italic 38px Georgia'
-  const words2 = (message.trim() || 'Cuatro recuerdos, infinitas razones.').split(/\s+/)
-  let line2 = ''; let y2 = 2220
-  for (const word of words2) {
-    const test = line2 ? line2 + ' ' + word : word
-    if (w.measureText(test).width > 1050 && line2) { w.fillText(line2, 645, y2); line2 = word; y2 += 52 } else line2 = test
-  }
-  if (line2) w.fillText(line2, 645, y2)
-  w.font = '24px Georgia'; w.fillStyle = '#48604b'; w.fillText('DICIEMBRE · 2026', 645, 2385)
-  w.font = 'italic 26px Georgia'; w.fillStyle = '#8e2632'; w.fillText('hecho con cariño ♡', 645, 2460)
-  drawTexture(w, wallpaper.width, wallpaper.height)
-
-  return { strip: strip.toDataURL('image/jpeg', 0.94), wallpaper: wallpaper.toDataURL('image/jpeg', 0.94) }
+  // Wallpaper composition: editorial title, four tilted instant-photo cards, decorative side details.
+  const wallpaper=document.createElement('canvas');wallpaper.width=1290;wallpaper.height=2796
+  const w=wallpaper.getContext('2d');if(!w)throw new Error('No se pudo preparar el fondo.')
+  const grad=w.createLinearGradient(0,0,1290,2796);grad.addColorStop(0,'#f7edda');grad.addColorStop(.55,'#ead9bd');grad.addColorStop(1,'#f4e8d2')
+  w.fillStyle=grad;w.fillRect(0,0,1290,2796)
+  w.strokeStyle='#b99869';w.lineWidth=3;w.strokeRect(28,28,1234,2740)
+  w.fillStyle='#31533f';w.fillRect(0,0,1290,24);w.fillStyle='#9b2938';w.fillRect(0,2772,1290,24)
+  drawDecor(w,1290,210);drawRibbon(w,1120,425,1.05)
+  w.textAlign='center';w.fillStyle='#8e2632';w.font='bold 35px Georgia';w.fillText('A LITTLE CHRISTMAS MEMORY',645,485)
+  w.fillStyle='#3d5945';w.font='italic 76px Georgia';w.fillText('tú haces bonito',645,590);w.fillText('cualquier diciembre',645,675)
+  w.fillStyle='#9a7a53';w.font='23px Georgia';w.fillText('✦  CUATRO INSTANTES CONTIGO  ✦',645,735)
+  const positions=[{x:95,y:820,a:-.045},{x:665,y:820,a:.04},{x:95,y:1530,a:.04},{x:665,y:1530,a:-.045}]
+  images.forEach((img,index)=>drawPhotoCard(w,img,positions[index].x,positions[index].y,530,625,index,captions[index],positions[index].a))
+  drawStar(w,75,1460,24,'#a12e3c');drawStar(w,1200,1460,24,'#c49b58')
+  w.fillStyle='#31533f';drawRoundRect(w,105,2255,1080,245,22);w.fill()
+  w.strokeStyle='#d7bd8b';w.lineWidth=3;drawRoundRect(w,124,2274,1042,207,15);w.stroke()
+  w.fillStyle='#f8ecd5';w.textAlign='center';w.font='italic 37px Georgia'
+  const words2=cleanMessage.split(/\s+/);let line2='';let yy=2350
+  for(const word of words2){const test=line2?line2+' '+word:word;if(w.measureText(test).width>950&&line2){w.fillText(line2,645,yy);line2=word;yy+=49}else line2=test}
+  if(line2)w.fillText(line2,645,yy)
+  w.fillStyle='#e3c995';w.font='20px Georgia';w.fillText('HECHO CON CARIÑO · DICIEMBRE 2026',645,2440)
+  w.fillStyle='#8e2632';w.font='italic 29px Georgia';w.fillText('nuestro pequeño para siempre ♡',645,2590)
+  drawTexture(w,wallpaper.width,wallpaper.height)
+  return {strip:strip.toDataURL('image/jpeg',.95),wallpaper:wallpaper.toDataURL('image/jpeg',.95)}
 }
-
 function normalizeImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file)
