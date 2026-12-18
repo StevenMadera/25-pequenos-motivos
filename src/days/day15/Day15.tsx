@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -19,8 +19,7 @@ type MemoryId = 'painting' | 'ferris' | 'strawberries'
 const STORAGE_KEY = 'adviento_dia15_escape_room_v1'
 const LOVE_MESSAGE =
   'Recuerda que te quiero, te amo y te adoro; que eres el amor de mi vida y que, entre todas las cosas bonitas que me han pasado, tú eres mi favorita. Nunca olvides lo especial que eres para mí.'
-const CIPHER_SAMPLE = 'TE QUIERO'
-const ALPHABET = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'
+const LETTER_TILES = ['Q', 'R', 'T', 'O', 'E', 'U', 'I', 'E']
 
 const PUZZLES: Array<{ id: PuzzleId; title: string; subtitle: string }> = [
   { id: 'date', title: 'El primer mensaje', subtitle: 'Una fecha que lo cambió todo' },
@@ -58,14 +57,7 @@ function shufflePieces(): number[] {
   }
   return pieces
 }
-
-function caesar(text: string, shift: number): string {
-  return [...text].map((character) => {
-    const index = ALPHABET.indexOf(character)
-    if (index < 0) return character
-    return ALPHABET[(index + shift) % ALPHABET.length]
-  }).join('')
-}
+ 
 
 export default function Day15({ onClose }: { onClose: () => void }) {
   const [completed, setCompleted] = useState<PuzzleId[]>(readCompleted)
@@ -74,17 +66,17 @@ export default function Day15({ onClose }: { onClose: () => void }) {
   const [chestOpened, setChestOpened] = useState(false)
   const [lockCode, setLockCode] = useState('')
   const [lockError, setLockError] = useState('')
+  const [dateHintLevel, setDateHintLevel] = useState(0)
   const [pieces, setPieces] = useState<number[]>(shufflePieces)
   const [selectedPiece, setSelectedPiece] = useState<number | null>(null)
-  const [cipherShift, setCipherShift] = useState(1)
-  const [cipherAnswer, setCipherAnswer] = useState('')
+  const [selectedLetters, setSelectedLetters] = useState<number[]>([])
   const [cipherError, setCipherError] = useState('')
   const [memoryOrder, setMemoryOrder] = useState<MemoryId[]>([])
   const [memoryError, setMemoryError] = useState('')
   const photoUrl = `${import.meta.env.BASE_URL}images/dia15-rompecabezas.jpeg`
 
   const allSolved = completed.length === PUZZLES.length
-  const cipherText = useMemo(() => caesar(CIPHER_SAMPLE, 3), [])
+  const selectedWord = selectedLetters.map((index) => LETTER_TILES[index]).join('')
 
   useEffect(() => {
     try {
@@ -105,6 +97,7 @@ export default function Day15({ onClose }: { onClose: () => void }) {
     setLockError('')
     setCipherError('')
     setMemoryError('')
+    setDateHintLevel(0)
   }
 
   const solveDate = () => {
@@ -113,7 +106,7 @@ export default function Day15({ onClose }: { onClose: () => void }) {
       setLockError('')
       return
     }
-    setLockError('Casi… piensa en el día y el mes de nuestro primer chat.')
+    setLockError('Esa combinación no abre el candado. Mira las pistas con calma e inténtalo otra vez.')
   }
 
   const swapPiece = (index: number) => {
@@ -135,13 +128,17 @@ export default function Day15({ onClose }: { onClose: () => void }) {
     }
   }
 
+  const chooseLetter = (index: number) => {
+    if (!selectedLetters.includes(index)) setSelectedLetters((previous) => [...previous, index])
+  }
+
   const solveLetter = () => {
-    if (cipherShift === 3 && cipherAnswer.trim().toLocaleUpperCase('es-CO') === 'TE QUIERO') {
+    if (selectedWord === 'TEQUIERO') {
       markSolved('letter')
       setCipherError('')
       return
     }
-    setCipherError('Todavía no coincide. Recuerda cómo se mueve el alfabeto en el cifrado César.')
+    setCipherError('Todavía no forma las dos palabras. Puedes borrar la última letra e intentarlo de nuevo.')
   }
 
   const chooseMemory = (id: MemoryId) => {
@@ -163,8 +160,8 @@ export default function Day15({ onClose }: { onClose: () => void }) {
     setPieces(shufflePieces())
     setSelectedPiece(null)
     setLockCode('')
-    setCipherAnswer('')
-    setCipherShift(1)
+    setSelectedLetters([])
+    setDateHintLevel(0)
     setMemoryOrder([])
     setChestOpened(false)
     setShowChest(false)
@@ -243,14 +240,26 @@ export default function Day15({ onClose }: { onClose: () => void }) {
               <p className="d15-modal-kicker">UN SECRETO DEL ÁTICO</p>
               <h2 id="d15-modal-title">{PUZZLES.find((puzzle) => puzzle.id === activePuzzle)?.title}</h2>
               {completed.includes(activePuzzle) ? (
-                <div className="d15-already-solved"><span>✦</span><strong>{activePuzzle === 'letter' ? 'La carta por fin puede leerse.' : 'Este recuerdo ya encontró su lugar.'}</strong>{activePuzzle === 'letter' ? <p className="d15-decoded-message">{LOVE_MESSAGE}</p> : <p>Puedes volver a recorrerlo cuando quieras.</p>}</div>
+                activePuzzle === 'photo' ? (
+                  <motion.div className="d15-photo-reveal" initial={{ opacity: 0, scale: 0.82, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 150, damping: 13 }}>
+                    <div className="d15-photo-celebration" aria-hidden="true">✦　✧　♡　✧　✦</div>
+                    <strong>¡El recuerdo volvió a estar completo!</strong>
+                    <p>Así se ve cuando cada pedacito encuentra su lugar.</p>
+                    <img src={photoUrl} alt="Fotografía completa del recuerdo" />
+                    <div className="d15-photo-celebration" aria-hidden="true">♡　✦　♡</div>
+                  </motion.div>
+                ) : (
+                  <div className="d15-already-solved"><span>✦</span><strong>{activePuzzle === 'letter' ? 'La carta por fin puede leerse.' : 'Este recuerdo ya encontró su lugar.'}</strong>{activePuzzle === 'letter' ? <p className="d15-decoded-message">{LOVE_MESSAGE}</p> : <p>Puedes volver a recorrerlo cuando quieras.</p>}</div>
+                )
               ) : (
                 <>
                   {activePuzzle === 'date' && (
                     <div className="d15-puzzle-content">
-                      <p className="d15-instruction">Hay fechas que parecen pequeñas hasta que uno descubre todo lo que empezó con ellas. Busca el día y el mes de nuestro primer mensaje por chat.</p>
-                      <div className="d15-date-clue"><span>EL DÍA</span><b>28</b><i>·</i><span>EL MES</span><b>12</b></div>
-                      <label className="d15-field-label" htmlFor="d15-lock-code">Escribe los cuatro números en orden</label>
+                      <p className="d15-instruction">No fue una mirada ni una salida, pero sí un comienzo. Algo pequeño, a la distancia, abrió la puerta a todo lo que vino después. Encuentra los dos números que guardan ese inicio y júntalos en el orden habitual de una fecha.</p>
+                      <div className="d15-date-riddle"><span>✦</span><p>Hay comienzos que no hacen ruido, pero cambian toda la historia.</p></div>
+                      {dateHintLevel > 0 && <p className="d15-hint">{dateHintLevel === 1 ? 'Pista 1: piensa en lo que ocurrió antes de nuestros primeros planes y encuentros.' : 'Pista 2: uno de los números pertenece al mes que despide el calendario.'}</p>}
+                      <button className="d15-secondary" type="button" onClick={() => setDateHintLevel((level) => Math.min(2, level + 1))} disabled={dateHintLevel >= 2}>{dateHintLevel === 0 ? 'Necesito una pista' : dateHintLevel === 1 ? 'Dame otra pista' : 'Pistas reveladas'}</button>
+                      <label className="d15-field-label" htmlFor="d15-lock-code">Escribe la combinación de cuatro números</label>
                       <input id="d15-lock-code" className="d15-text-input d15-code-input" inputMode="numeric" autoComplete="off" maxLength={4} placeholder="••••" value={lockCode} onChange={(event) => setLockCode(event.target.value.replace(/\D/g, '').slice(0, 4))} />
                       {lockError && <p className="d15-error">{lockError}</p>}
                       <button className="d15-action" type="button" onClick={solveDate}>Probar la combinación</button>
@@ -259,7 +268,7 @@ export default function Day15({ onClose }: { onClose: () => void }) {
 
                   {activePuzzle === 'photo' && (
                     <div className="d15-puzzle-content">
-                      <p className="d15-instruction">Esta imagen se desordenó con el tiempo. Toca una pieza y luego otra para intercambiarlas. Forma de nuevo nuestro recuerdo.</p>
+                      <p className="d15-instruction">Esta imagen se desordenó con el tiempo. Toca una pieza y luego otra para intercambiarlas. Cuando todas estén en su sitio, el recuerdo aparecerá completo.</p>
                       <div className="d15-jigsaw" aria-label="Rompecabezas de veinte piezas">
                         {pieces.map((piece, index) => {
                           const sourceColumn = piece % 4
@@ -286,16 +295,12 @@ export default function Day15({ onClose }: { onClose: () => void }) {
 
                   {activePuzzle === 'letter' && (
                     <div className="d15-puzzle-content">
-                      <p className="d15-instruction">Alguien quiso esconder unas palabras usando un antiguo cifrado. César adelantó cada letra tres lugares. Para recuperar el mensaje, tendrás que retroceder.</p>
-                      <div className="d15-cipher-card"><span>MENSAJE ENCONTRADO</span><strong>{cipherText}</strong><small>La clave está en el movimiento del alfabeto.</small></div>
-                      <label className="d15-field-label" htmlFor="d15-shift">¿Cuántos lugares debes retroceder?</label>
-                      <select id="d15-shift" className="d15-text-input" value={cipherShift} onChange={(event) => setCipherShift(Number(event.target.value))}>
-                        {Array.from({ length: 10 }, (_, index) => index + 1).map((number) => <option key={number} value={number}>{number} {number === 1 ? 'lugar' : 'lugares'}</option>)}
-                      </select>
-                      <label className="d15-field-label" htmlFor="d15-cipher-answer">Escribe las palabras que descubriste</label>
-                      <input id="d15-cipher-answer" className="d15-text-input" value={cipherAnswer} onChange={(event) => setCipherAnswer(event.target.value)} placeholder="Tu respuesta..." autoComplete="off" />
+                      <p className="d15-instruction">Las letras se mezclaron y esconden dos palabras que suelo decirte. Toca las letras una por una para formar la frase. No necesitas descifrar nada: solo encontrar el orden correcto.</p>
+                      <div className="d15-word-builder"><span>ASÍ VA QUEDANDO</span><strong>{selectedWord.length > 2 ? `${selectedWord.slice(0, 2)} ${selectedWord.slice(2)}` : selectedWord || '· · · · · · · ·'}</strong><small>{selectedWord.length} de 8 letras</small></div>
+                      <div className="d15-letter-tiles">{LETTER_TILES.map((letter, index) => <button key={index} type="button" className={selectedLetters.includes(index) ? 'd15-letter-tile is-used' : 'd15-letter-tile'} disabled={selectedLetters.includes(index)} onClick={() => chooseLetter(index)}>{letter}</button>)}</div>
+                      <button className="d15-secondary" type="button" onClick={() => { setSelectedLetters((previous) => previous.slice(0, -1)); setCipherError('') }} disabled={selectedLetters.length === 0}>Borrar última letra</button>
                       {cipherError && <p className="d15-error">{cipherError}</p>}
-                      <button className="d15-action" type="button" onClick={solveLetter}>Descifrar la carta</button>
+                      <button className="d15-action" type="button" onClick={solveLetter} disabled={selectedLetters.length !== 8}>Comprobar la frase</button>
                     </div>
                   )}
 
