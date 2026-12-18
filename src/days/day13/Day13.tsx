@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Camera, Check, ChevronLeft, ChevronRight, Download, ImagePlus, LoaderCircle, RefreshCw, Send, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, Camera, Check, ChevronLeft, ChevronRight, Download, ImagePlus, LoaderCircle, Send, Sparkles, X } from 'lucide-react'
 import { supabase } from '../../services/supabase'
 import type { TrackedEvent, AnalyticsMetadata } from '../../services/analytics'
 import { getOrCreateSessionId } from '../../services/session'
@@ -51,11 +51,6 @@ function drawTexture(ctx: CanvasRenderingContext2D, width: number, height: numbe
     ctx.fillStyle = i % 2 ? 'rgba(80,45,25,.035)' : 'rgba(255,255,255,.12)'
     ctx.fillRect(x, y, 2, 2)
   }
-}
-
-function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath()
-  ctx.roundRect(x, y, w, h, r)
 }
 
 function drawDecor(ctx: CanvasRenderingContext2D, width: number, top: number) {
