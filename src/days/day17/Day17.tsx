@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Bike, BookHeart, Check, Clapperboard, House, Lightbulb, MapPin, MoonStar, Music2, Utensils, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowLeft, Bike, BookHeart, Check, Clapperboard, House, Lightbulb, MapPin, Music2, Utensils, Volume2, VolumeX, X } from 'lucide-react'
 import './day17.css'
 
 interface Day17Props { onClose: () => void }
