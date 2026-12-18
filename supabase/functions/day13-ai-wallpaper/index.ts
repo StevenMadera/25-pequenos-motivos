@@ -6,8 +6,8 @@ const allowedOrigins = new Set([
   'http://127.0.0.1:5173',
 ])
 const recentRequests = new Map<string, number>()
-const MODEL = '@cf/black-forest-labs/flux-1-schnell'
-const PROMPT = 'A beautiful vertical smartphone Christmas wallpaper, vintage romantic Christmas photo booth interior, elegant intimate atmosphere, deep wine red and pine green color palette, warm golden fairy lights bokeh, aged cream paper texture, soft snowfall visible through a frosted window, pine branches with red berries and pinecones framing the outer edges, cinematic warm lighting from upper left, subtle analog film grain and vignette, carefully composed for a tall portrait phone screen with the main visual elements centered, no text, no letters, no people, no watermark. Color palette strictly #6B1F2A, #1F3A2E, #F4E8D5, #C9A961.'
+const MODEL = '@cf/black-forest-labs/flux-2-klein-4b'
+const PROMPT = 'Create a beautiful vertical smartphone Christmas wallpaper inspired by all four reference photos. Preserve the recognizable people, faces, hairstyles, clothing colors, and meaningful visual details from the reference photos; keep their identities and relationships consistent. Arrange the people naturally together in one coherent, intimate vintage Christmas photo-booth scene, as if photographed together, not as separate panels and not as a collage. Elegant romantic atmosphere, deep wine red and pine green palette, warm golden fairy lights bokeh, aged cream paper texture, soft snowfall through a frosted window, pine branches with red berries and pinecones framing the outer edges, cinematic warm lighting, subtle analog film grain and vignette. Make the people the clear focal point and keep faces natural and faithful to the references. No text, no letters, no watermark, no extra people. Color palette #6B1F2A, #1F3A2E, #F4E8D5, #C9A961.'
 const COOLDOWN_MS = 45_000
 
 function corsHeaders(origin: string) {
@@ -63,8 +63,12 @@ Deno.serve(async (request: Request) => {
 
     const body = await request.json().catch(() => null)
     const sessionId = body?.sessionId
+    const referenceImages = body?.referenceImages
     if (typeof sessionId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) {
       return json({ error: 'No pudimos validar tu sesión. Recarga el calendario e inténtalo de nuevo.' }, 400, origin)
+    }
+    if (!Array.isArray(referenceImages) || referenceImages.length !== 4 || referenceImages.some((image) => typeof image !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 1_500_000)) {
+      return json({ error: 'Necesitamos las cuatro fotografías del fotomatón para crear un fondo personalizado.' }, 400, origin)
     }
 
     const admin = createClient(supabaseUrl, serviceRoleKey, {
@@ -106,6 +110,20 @@ Deno.serve(async (request: Request) => {
       }
     }
 
+    const form = new FormData()
+    form.append('prompt', PROMPT)
+    form.append('width', '768')
+    form.append('height', '1280')
+    for (let index = 0; index < referenceImages.length; index += 1) {
+      const encoded = referenceImages[index].split(',')[1]
+      const binary = atob(encoded)
+      const bytes = new Uint8Array(binary.length)
+      for (let offset = 0; offset < binary.length; offset += 1) {
+        bytes[offset] = binary.charCodeAt(offset)
+      }
+      form.append(`input_image_${index}`, new Blob([bytes], { type: 'image/jpeg' }), `reference-${index + 1}.jpg`)
+    }
+
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 90_000)
     let cloudflareResponse: Response
@@ -116,12 +134,8 @@ Deno.serve(async (request: Request) => {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${apiToken}`,
-            'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            prompt: PROMPT,
-            steps: 4
-          }),
+          body: form,
           signal: controller.signal,
         },
       )
