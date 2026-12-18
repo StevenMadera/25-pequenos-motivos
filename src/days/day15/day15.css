@@ -14,9 +14,9 @@
     linear-gradient(145deg, #160f0b 0%, #2a1a12 48%, #17100c 100%);
   font-family: 'DM Sans', sans-serif;
 }
-.day15::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .19; background-image: repeating-linear-gradient(92deg, transparent 0 38px, rgba(222,190,139,.06) 39px, transparent 41px), repeating-linear-gradient(0deg, transparent 0 92px, rgba(0,0,0,.18) 94px, transparent 98px); }
+.day15::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .19; background-image: repeating-linear-gradient(92deg, transparent 0 38px, rgba(222,190,139,.06) 39px, transparent 41px), repeating-linear-gradient(0deg, transparent 0 92px, rgba(0,0,0,.18) 94px, transparent 98px); }
 .d15-back { position: fixed; z-index: 5; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: 8px; padding: 10px 13px; border: 1px solid rgba(201,169,97,.35); border-radius: 999px; color: #ead7b9; background: rgba(31,20,14,.72); backdrop-filter: blur(12px); font-size: 12px; }
-.d15-room { width: min(100% - 34px, 680px); margin: 0 auto; padding: max(76px, calc(env(safe-area-inset-top) + 66px)) 0 max(32px, env(safe-area-inset-bottom)); }
+.d15-room { position: relative; z-index: 1; width: min(100% - 34px, 680px); margin: 0 auto; padding: max(76px, calc(env(safe-area-inset-top) + 66px)) 0 max(32px, env(safe-area-inset-bottom)); }
 .d15-heading { text-align: center; max-width: 540px; margin: 0 auto; }
 .d15-eyebrow { display: flex; justify-content: center; align-items: center; gap: 8px; color: #c9a961; font-size: 9px; letter-spacing: 2.4px; font-weight: 700; }
 .d15-heading h1 { margin: 12px 0 8px; color: #f4e8d5; font: 600 clamp(37px, 8vw, 57px)/.98 'Cormorant Garamond', serif; }
@@ -115,12 +115,12 @@
 .d15-final-clue p { margin: 8px 0 0; color: #634a34; font: italic 15px/1.55 'Cormorant Garamond', serif; }
 .d15-final-signature { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 18px 0 0; color: #8e6b48; font: italic 15px 'Cormorant Garamond', serif; }
 .d15-final-signature svg { color: #8c3e42; }
-.d15-reset-wrap { padding: 0 0 22px; text-align: center; }
+.d15-reset-wrap { position: relative; z-index: 1; padding: 0 0 22px; text-align: center; }
 .d15-reset-wrap button { padding: 7px 10px; border: 0; color: rgba(244,232,213,.35); background: transparent; font-size: 9px; text-decoration: underline; text-underline-offset: 3px; }
-.d15-snow { position: fixed; z-index: -1; pointer-events: none; width: 2px; height: 2px; border-radius: 50%; background: #f5e8cf; box-shadow: 8vw 11vh 1px rgba(255,255,255,.65), 21vw 32vh 1px rgba(255,255,255,.5), 39vw 8vh 1px rgba(255,255,255,.7), 57vw 26vh 1px rgba(255,255,255,.45), 73vw 14vh 1px rgba(255,255,255,.6), 88vw 38vh 1px rgba(255,255,255,.5), 13vw 69vh 1px rgba(255,255,255,.45), 33vw 85vh 1px rgba(255,255,255,.6), 66vw 77vh 1px rgba(255,255,255,.5), 94vw 88vh 1px rgba(255,255,255,.6); animation: d15-drift 14s linear infinite; }
+.d15-snow { position: fixed; z-index: 0; pointer-events: none; width: 2px; height: 2px; border-radius: 50%; background: #f5e8cf; box-shadow: 8vw 11vh 1px rgba(255,255,255,.65), 21vw 32vh 1px rgba(255,255,255,.5), 39vw 8vh 1px rgba(255,255,255,.7), 57vw 26vh 1px rgba(255,255,255,.45), 73vw 14vh 1px rgba(255,255,255,.6), 88vw 38vh 1px rgba(255,255,255,.5), 13vw 69vh 1px rgba(255,255,255,.45), 33vw 85vh 1px rgba(255,255,255,.6), 66vw 77vh 1px rgba(255,255,255,.5), 94vw 88vh 1px rgba(255,255,255,.6); animation: d15-drift 14s linear infinite; }
 .d15-snow-one { top: -4%; left: 5%; }
 .d15-snow-two { top: -24%; left: 48%; animation-delay: -7s; opacity: .55; }
-.d15-window-glow { position: fixed; z-index: -1; top: -80px; right: -90px; width: 230px; height: 260px; border: 12px solid rgba(201,169,97,.045); border-radius: 14px; background: radial-gradient(ellipse, rgba(178,194,214,.12), transparent 68%); filter: blur(2px); pointer-events: none; }
+.d15-window-glow { position: fixed; z-index: 0; top: -80px; right: -90px; width: 230px; height: 260px; border: 12px solid rgba(201,169,97,.045); border-radius: 14px; background: radial-gradient(ellipse, rgba(178,194,214,.12), transparent 68%); filter: blur(2px); pointer-events: none; }
 @keyframes d15-drift { from { transform: translateY(-3vh); } to { transform: translateY(12vh); } }
 @media (max-width: 560px) {
   .d15-room { width: min(100% - 26px, 440px); padding-top: max(76px, calc(env(safe-area-inset-top) + 64px)); }
