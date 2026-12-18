@@ -115,7 +115,8 @@ export default function GiftCollection({
             (previewDayNine && design.id === 9) ||
             (previewDayTen && design.id === 10) ||
             (previewDayEleven && design.id === 11) ||
-            (previewDayTwelve && design.id === 12) ||\n            (previewDayThirteen && design.id === 13)
+            (previewDayTwelve && design.id === 12) ||
+            (previewDayThirteen && design.id === 13)
 
           // El día 1 conserva su experiencia especial de broma.
           const isTrapDay =
