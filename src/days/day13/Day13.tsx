@@ -15,10 +15,11 @@ type Step = 'welcome' | 'photos' | 'customize' | 'preview' | 'sending' | 'done'
 type PhotoSlot = 0 | 1 | 2 | 3
 
 const suggestions = [
-  'Cuatro recuerdos, infinitas razones para sonreír.',
-  'Mi lugar favorito siempre será donde estés tú.',
-  'Diciembre se ve más bonito cuando lo compartimos.',
-  'Un pedacito de nosotros para guardar cerquita.',
+  'Navidad es mejor contigo.',
+  'Nuestro primer invierno juntos.',
+  'Cada foto, un momento nuestro.',
+  'Te elegiría en todas las Navidades.',
+  'Un recuerdo para los dos.',
 ]
 
 const slotLabels = ['Una sonrisa', 'Una mueca', 'Tu pose favorita', 'La última para recordar']
@@ -91,6 +92,83 @@ function drawPhotoCard(ctx:CanvasRenderingContext2D,img:HTMLImageElement,x:numbe
   ctx.fillStyle='#4b5942';ctx.textAlign='center';ctx.font='italic 25px Georgia';ctx.fillText(caption,w/2+12,h-42)
   ctx.restore()
 }
+
+function drawPineBranch(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, flipX = 1, flipY = 1) {
+  ctx.save(); ctx.translate(x,y); ctx.scale(scale*flipX,scale*flipY); ctx.rotate(-.35)
+  ctx.strokeStyle='#203c2d';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(145,90,330,12);ctx.stroke()
+  for(let i=0;i<15;i++){
+    const t=i/14, px=t*320, py=Math.sin(t*Math.PI)*66
+    for(const side of [-1,1]){
+      ctx.strokeStyle=i%4===0?'#49664a':'#294633';ctx.lineWidth=7
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-30,py+side*(35+(i%3)*8));ctx.stroke()
+      ctx.beginPath();ctx.moveTo(px+8,py+3);ctx.lineTo(px+35,py+side*27);ctx.stroke()
+    }
+    if(i%4===1){ctx.fillStyle='#8d2634';ctx.beginPath();ctx.arc(px+4,py+13,9,0,Math.PI*2);ctx.arc(px+17,py+21,8,0,Math.PI*2);ctx.fill()}
+  }
+  ctx.restore()
+}
+function drawWallpaperScene(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  // Madera envejecida: base y tablones verticales con vetas suaves.
+  const wood=ctx.createLinearGradient(0,0,width,height);wood.addColorStop(0,'#654332');wood.addColorStop(.5,'#3c2922');wood.addColorStop(1,'#211a17')
+  ctx.fillStyle=wood;ctx.fillRect(0,0,width,height)
+  for(let x=0;x<width;x+=170){
+    ctx.fillStyle=x%340===0?'rgba(231,190,132,.10)':'rgba(12,8,7,.16)';ctx.fillRect(x,0,7,height)
+    ctx.strokeStyle='rgba(231,190,132,.08)';ctx.lineWidth=2
+    ctx.beginPath();ctx.moveTo(x+25,0);ctx.bezierCurveTo(x+5,500,x+45,900,x+18,1400);ctx.stroke()
+  }
+  // Papel tapiz botánico enmarcado sobre la pared.
+  ctx.fillStyle='#e9dcc3';ctx.fillRect(38,45,width-76,2185)
+  const tile=document.createElement('canvas');tile.width=180;tile.height=210
+  const t=tile.getContext('2d')!
+  t.fillStyle='#eadfc9';t.fillRect(0,0,180,210)
+  t.strokeStyle='rgba(37,65,47,.55)';t.lineWidth=3
+  for(const [cx,cy,rot] of [[35,45,-.5],[130,115,.6],[48,185,.2],[155,12,-.4]] as number[][]){
+    t.save();t.translate(cx,cy);t.rotate(rot)
+    t.beginPath();t.moveTo(0,35);t.bezierCurveTo(-12,8,12,-12,0,-28);t.stroke()
+    for(let j=0;j<4;j++){const yy=-20+j*14;t.fillStyle=j%2?'#6c8064':'#49664e';t.beginPath();t.ellipse(-10,yy,7,14,-.65,0,Math.PI*2);t.ellipse(10,yy+7,7,14,.65,0,Math.PI*2);t.fill()}
+    t.fillStyle='#9b3540';t.beginPath();t.arc(0,0,5,0,Math.PI*2);t.arc(8,6,5,0,Math.PI*2);t.arc(-8,6,5,0,Math.PI*2);t.fill()
+    t.restore()
+  }
+  const pattern=ctx.createPattern(tile,'repeat');if(pattern){ctx.fillStyle=pattern;ctx.globalAlpha=.56;ctx.fillRect(55,60,width-110,2135);ctx.globalAlpha=1}
+  ctx.strokeStyle='#b99a69';ctx.lineWidth=12;ctx.strokeRect(38,45,width-76,2185)
+  ctx.strokeStyle='rgba(255,244,220,.65)';ctx.lineWidth=3;ctx.strokeRect(58,65,width-116,2145)
+  // Ventana empañada y nieve al centro del fondo.
+  const wx=245,wy=675,ww=800,wh=990
+  ctx.save();ctx.shadowColor='rgba(12,8,8,.55)';ctx.shadowBlur=38;ctx.fillStyle='#4a3025';ctx.fillRect(wx-34,wy-34,ww+68,wh+68);ctx.restore()
+  const glass=ctx.createLinearGradient(wx,wy,wx+ww,wy+wh);glass.addColorStop(0,'#9eaa9d');glass.addColorStop(.48,'#d5d4c5');glass.addColorStop(1,'#788b80')
+  ctx.fillStyle=glass;ctx.fillRect(wx,wy,ww,wh)
+  ctx.save();ctx.beginPath();ctx.rect(wx,wy,ww,wh);ctx.clip()
+  for(let i=0;i<34;i++){const x=wx+(i*137)%ww,y=wy+(i*223)%wh;ctx.fillStyle='rgba(255,250,236,.18)';ctx.beginPath();ctx.arc(x,y,35+(i%4)*18,0,Math.PI*2);ctx.fill()}
+  for(let i=0;i<38;i++){const x=wx+(i*83)%ww,y=wy+(i*127)%wh;ctx.fillStyle='rgba(255,255,255,.62)';ctx.beginPath();ctx.arc(x,y,2+(i%3),0,Math.PI*2);ctx.fill()}
+  ctx.restore()
+  ctx.strokeStyle='#6b4935';ctx.lineWidth=24;ctx.strokeRect(wx,wy,ww,wh)
+  ctx.strokeStyle='#c7a775';ctx.lineWidth=7;ctx.strokeRect(wx+18,wy+18,ww-36,wh-36)
+  ctx.beginPath();ctx.moveTo(wx+ww/2,wy);ctx.lineTo(wx+ww/2,wy+wh);ctx.moveTo(wx,wy+wh/2);ctx.lineTo(wx+ww,wy+wh/2);ctx.stroke()
+  // Guirnalda luminosa suspendida.
+  ctx.strokeStyle='#263d2d';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,230);ctx.bezierCurveTo(350,410,850,90,width,270);ctx.stroke()
+  for(let i=0;i<19;i++){
+    const x=35+i*(width-70)/18,y=245+Math.sin(i*.52)*75
+    ctx.strokeStyle='#314a35';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y-25);ctx.lineTo(x,y);ctx.stroke()
+    ctx.fillStyle='rgba(245,199,113,.15)';ctx.beginPath();ctx.arc(x,y+10,33,0,Math.PI*2);ctx.fill()
+    ctx.fillStyle=i%3===0?'#f3d38d':'#e9b96e';ctx.beginPath();ctx.arc(x,y+8,10,0,Math.PI*2);ctx.fill()
+  }
+  drawPineBranch(ctx,0,90,1.45,1,1);drawPineBranch(ctx,width,85,1.45,-1,1)
+  drawPineBranch(ctx,0,1980,1.05,1,-1);drawPineBranch(ctx,width,1985,1.05,-1,-1)
+  // Suelo y alfombra antigua.
+  const floor=ctx.createLinearGradient(0,2200,0,height);floor.addColorStop(0,'#34231d');floor.addColorStop(1,'#170f0d')
+  ctx.fillStyle=floor;ctx.fillRect(0,2230,width,height-2230)
+  for(let y=2280;y<height;y+=115){ctx.strokeStyle='rgba(210,168,116,.16)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y+12);ctx.stroke()}
+  ctx.fillStyle='#6b2630';ctx.beginPath();ctx.moveTo(85,2310);ctx.lineTo(width-85,2310);ctx.lineTo(width-10,2700);ctx.lineTo(10,2700);ctx.closePath();ctx.fill()
+  ctx.strokeStyle='#c09b63';ctx.lineWidth=9;ctx.strokeRect(75,2320,width-150,360)
+  ctx.strokeStyle='rgba(231,201,151,.45)';ctx.lineWidth=3;ctx.strokeRect(98,2343,width-196,314)
+  // Copos suspendidos, luz cálida y viñeta cinematográfica.
+  for(let i=0;i<34;i++){const x=(i*197+73)%width,y=(i*311+390)%2200;ctx.fillStyle='rgba(255,250,238,.48)';ctx.beginPath();ctx.arc(x,y,2+(i%3),0,Math.PI*2);ctx.fill()}
+  const glow=ctx.createRadialGradient(110,80,10,260,360,1250);glow.addColorStop(0,'rgba(255,221,155,.23)');glow.addColorStop(1,'rgba(255,221,155,0)')
+  ctx.fillStyle=glow;ctx.fillRect(0,0,width,height)
+  const vignette=ctx.createRadialGradient(width/2,height/2,height*.2,width/2,height/2,height*.72);vignette.addColorStop(0,'rgba(20,12,10,0)');vignette.addColorStop(1,'rgba(12,8,7,.53)')
+  ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height)
+}
+
 async function composeArtwork(photos: string[], message: string) {
   const images = await Promise.all(photos.map(loadImage))
   const captions=['la sonrisa','ese momento','tú, siempre tú','para recordar']
@@ -119,14 +197,10 @@ async function composeArtwork(photos: string[], message: string) {
   // Wallpaper composition: editorial title, four tilted instant-photo cards, decorative side details.
   const wallpaper=document.createElement('canvas');wallpaper.width=1290;wallpaper.height=2796
   const w=wallpaper.getContext('2d');if(!w)throw new Error('No se pudo preparar el fondo.')
-  const grad=w.createLinearGradient(0,0,1290,2796);grad.addColorStop(0,'#f7edda');grad.addColorStop(.55,'#ead9bd');grad.addColorStop(1,'#f4e8d2')
-  w.fillStyle=grad;w.fillRect(0,0,1290,2796)
-  w.strokeStyle='#b99869';w.lineWidth=3;w.strokeRect(28,28,1234,2740)
-  w.fillStyle='#31533f';w.fillRect(0,0,1290,24);w.fillStyle='#9b2938';w.fillRect(0,2772,1290,24)
-  drawDecor(w,1290,210);drawRibbon(w,1120,425,1.05)
-  w.textAlign='center';w.fillStyle='#8e2632';w.font='bold 35px Georgia';w.fillText('A LITTLE CHRISTMAS MEMORY',645,485)
-  w.fillStyle='#3d5945';w.font='italic 76px Georgia';w.fillText('tú haces bonito',645,590);w.fillText('cualquier diciembre',645,675)
-  w.fillStyle='#9a7a53';w.font='23px Georgia';w.fillText('✦  CUATRO INSTANTES CONTIGO  ✦',645,735)
+  drawWallpaperScene(w, wallpaper.width, wallpaper.height)
+  w.textAlign='center';w.fillStyle='#f4e8d5';w.font='bold 35px Georgia';w.fillText('A LITTLE CHRISTMAS MEMORY',645,485)
+  w.fillStyle='#fff1d7';w.font='italic 76px Georgia';w.fillText('tú haces bonito',645,590);w.fillText('cualquier diciembre',645,675)
+  w.fillStyle='#e8c77a';w.font='23px Georgia';w.fillText('✦  CUATRO INSTANTES CONTIGO  ✦',645,735)
   const positions=[{x:95,y:820,a:-.045},{x:665,y:820,a:.04},{x:95,y:1530,a:.04},{x:665,y:1530,a:-.045}]
   images.forEach((img,index)=>drawPhotoCard(w,img,positions[index].x,positions[index].y,530,625,index,captions[index],positions[index].a))
   drawStar(w,75,1460,24,'#a12e3c');drawStar(w,1200,1460,24,'#c49b58')
@@ -178,6 +252,7 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
   const [message, setMessage] = useState('')
   const [strip, setStrip] = useState('')
   const [wallpaper, setWallpaper] = useState('')
+  const [previewMode, setPreviewMode] = useState<'wallpaper' | 'strip'>('wallpaper')
   const [cameraOpen, setCameraOpen] = useState(false)
   const [cameraError, setCameraError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -395,8 +470,13 @@ export default function Day13({ onClose, onTrack }: Day13Props) {
           <motion.section key="preview" className="d13-screen d13-preview-screen" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}}>
             <p className="d13-eyebrow">TERCER PASO · RECIÉN REVELADO</p>
             <h1>Así quedó tu <em>recuerdo</em></h1>
-            <div className="d13-preview-tabs"><span>FONDO PARA IPHONE</span><span>TIRA FOTOMATÓN</span></div>
-            <div className="d13-artwork-preview"><img className="d13-wallpaper-preview" src={wallpaper} alt="Vista previa del fondo de pantalla"/><img className="d13-strip-preview" src={strip} alt="Vista previa de la tira de fotos"/></div>
+            <div className="d13-preview-tabs" role="tablist" aria-label="Tipo de recuerdo">
+              <button type="button" role="tab" aria-selected={previewMode === 'wallpaper'} className={previewMode === 'wallpaper' ? 'active' : ''} onClick={() => setPreviewMode('wallpaper')}>FONDO PARA IPHONE</button>
+              <button type="button" role="tab" aria-selected={previewMode === 'strip'} className={previewMode === 'strip' ? 'active' : ''} onClick={() => setPreviewMode('strip')}>TIRA FOTOMATÓN</button>
+            </div>
+            <div className="d13-artwork-preview">{previewMode === 'wallpaper'
+              ? <img className="d13-wallpaper-preview" src={wallpaper} alt="Vista previa del fondo de pantalla con escena navideña"/>
+              : <img className="d13-strip-preview" src={strip} alt="Vista previa de la tira de fotos vintage"/>}</div>
             <p className="d13-preview-message">{message || 'Cuatro recuerdos, infinitas razones para sonreír.'}</p>
             {error && <p className="d13-inline-error">{error}</p>}
             <div className="d13-preview-actions">
