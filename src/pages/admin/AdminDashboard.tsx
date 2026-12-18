@@ -17,7 +17,6 @@ import {
   Globe,
   FileEdit,
   Ticket,
-  Camera,
 } from 'lucide-react'
 
 import { supabase } from '../../services/supabase'
