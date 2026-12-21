@@ -107,7 +107,7 @@ export default function Day19({ onClose }: Day19Props) {
   }
   function startDrag(event: ReactPointerEvent<HTMLButtonElement>, topping: ToppingId) {
     if (event.button !== 0 || baked.includes(activeCookie)) return
-    event.preventDefault(); pointerStart.current = { x:event.clientX, y:event.clientY }; suppressClick.current = false
+    pointerStart.current = { x:event.clientX, y:event.clientY }; suppressClick.current = false
     setDragPoint({x:event.clientX,y:event.clientY}); setDragging(topping)
   }
   function handleToppingClick(topping: ToppingId) {
