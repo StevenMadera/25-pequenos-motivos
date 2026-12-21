@@ -100,7 +100,7 @@ function PublicApp() {
   const handleSelectDay = (dayId: number) => {
     const selected = days.find((day) => day.id === dayId)
 
-    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(dayId)
+    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(dayId)
 
     if (selected?.state !== 'available' && !isLocalPreview) {
       return
@@ -126,7 +126,7 @@ const handleTrapSelect = () => {
   useEffect(() => {
     if (
       selectedGift &&
-      !(import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(selectedGift.id))
+      !(import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(selectedGift.id))
     ) {
       track('gift_open', selectedGift.id)
     }
@@ -230,6 +230,7 @@ const handleTrapSelect = () => {
                   previewDaySixteen={import.meta.env.DEV}
                   previewDaySeventeen={import.meta.env.DEV}
                   previewDayEighteen={import.meta.env.DEV}
+                  previewDayNineteen={import.meta.env.DEV}
                 />
               )}
             </section>
@@ -248,7 +249,7 @@ const handleTrapSelect = () => {
       <GiftOpening
         day={selectedGift}
         onTrack={track}
-        previewMode={import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(selectedGift?.id ?? -1)}
+        previewMode={import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(selectedGift?.id ?? -1)}
         onClose={() => {
           if (selectedGift) {
             track('gift_close', selectedGift.id)
