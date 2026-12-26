@@ -78,9 +78,19 @@ export default function Day21({ onClose }: Day21Props) {
         try { localStorage.setItem(STORAGE_PRINTED, 'yes') } catch { /* El recibo sigue disponible sin almacenamiento. */ }
         return
       }
-      timer = window.setTimeout(printNext, index < 7 ? 170 : 135)
+      const printedRow = rows[index - 1]
+      // Ritmo pausado: cada artículo tarda más en salir, como una impresora térmica real.
+      const delay = printedRow?.kind === 'item'
+        ? 1500
+        : printedRow?.kind === 'meta'
+          ? 1050
+          : printedRow?.kind === 'rule'
+            ? 700
+            : 1150
+      timer = window.setTimeout(printNext, delay)
     }
-    timer = window.setTimeout(printNext, 420)
+    // Pequeña pausa antes de que la impresora empiece a trabajar.
+    timer = window.setTimeout(printNext, 1400)
     return () => window.clearTimeout(timer)
   }, [printed, completeCount])
 
