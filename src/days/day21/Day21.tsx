@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Check, Printer, Volume2, VolumeX, Heart, BookmarkCheck } from 'lucide-react'
+import { ArrowLeft, Printer, Volume2, VolumeX, Heart, BookmarkCheck } from 'lucide-react'
 import './day21.css'
 
 interface Day21Props { onClose: () => void }
