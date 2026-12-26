@@ -4,11 +4,10 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Check, Heart, Play } from 'lucide-react'
 import './day25.css'
 
-// Cuando el video esté subido a Drive, reemplaza este valor por el ID del archivo.
-// Ejemplo de enlace: https://drive.google.com/file/d/ID_DEL_ARCHIVO/view
+// ID del video alojado en Google Drive.
 const GOOGLE_DRIVE_FILE_ID = '1ylu09YLkWdofqhEmgRDhC8vIoSp696gN'
 const STORAGE_KEY = 'adviento_dia25_video_visto_v1'
-const hasDriveVideo = GOOGLE_DRIVE_FILE_ID !== 'REEMPLAZAR_CON_ID_DEL_VIDEO' && GOOGLE_DRIVE_FILE_ID.trim().length > 0
+const hasDriveVideo = GOOGLE_DRIVE_FILE_ID.trim().length > 0
 const DRIVE_PREVIEW_URL = hasDriveVideo
   ? `https://drive.google.com/file/d/${GOOGLE_DRIVE_FILE_ID}/preview`
   : ''
