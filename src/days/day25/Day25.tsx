@@ -6,7 +6,7 @@ import './day25.css'
 
 // Cuando el video esté subido a Drive, reemplaza este valor por el ID del archivo.
 // Ejemplo de enlace: https://drive.google.com/file/d/ID_DEL_ARCHIVO/view
-const GOOGLE_DRIVE_FILE_ID = 'REEMPLAZAR_CON_ID_DEL_VIDEO'
+const GOOGLE_DRIVE_FILE_ID = '1ylu09YLkWdofqhEmgRDhC8vIoSp696gN'
 const STORAGE_KEY = 'adviento_dia25_video_visto_v1'
 const hasDriveVideo = GOOGLE_DRIVE_FILE_ID !== 'REEMPLAZAR_CON_ID_DEL_VIDEO' && GOOGLE_DRIVE_FILE_ID.trim().length > 0
 const DRIVE_PREVIEW_URL = hasDriveVideo
