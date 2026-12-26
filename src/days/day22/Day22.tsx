@@ -19,6 +19,7 @@ const ornaments = [
 
 export default function Day22({ onClose }: Day22Props) {
   const [opened, setOpened] = useState<number[]>([])
+  const [storageReady, setStorageReady] = useState(false)
   const [activeId, setActiveId] = useState<number | null>(null)
   const [showFinale, setShowFinale] = useState(false)
   const [sound, setSound] = useState(true)
@@ -27,13 +28,15 @@ export default function Day22({ onClose }: Day22Props) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
-      if (Array.isArray(saved)) setOpened(saved.filter((id): id is number => Number.isInteger(id) && id >= 1 && id <= 8))
+      if (Array.isArray(saved)) setOpened([...new Set(saved.filter((id): id is number => Number.isInteger(id) && id >= 1 && id <= 8))])
     } catch { /* La experiencia sigue disponible sin almacenamiento. */ }
+    setStorageReady(true)
   }, [])
 
   useEffect(() => {
+    if (!storageReady) return
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(opened)) } catch { /* Persistencia opcional. */ }
-  }, [opened])
+  }, [opened, storageReady])
 
   const active = useMemo(() => ornaments.find(item => item.id === activeId) ?? null, [activeId])
   const allOpened = opened.length === ornaments.length
