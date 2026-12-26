@@ -133,12 +133,14 @@ export default function Day20({ onClose }: Day20Props) {
     addPoint(event)
   }
   function handlePointerUp() {
+    if (!drawing.current) return
     drawing.current = false
     setActive(false)
-    if (selectedPhrase && points.current.length > strokeStartRef.current + 1) {
+    const pointsAdded = points.current.length - strokeStartRef.current
+    if (selectedPhrase && pointsAdded > 0) {
       setHasStroke(true)
-      setToast('¡Buen comienzo! Puedes seguir escribiendo la frase.')
-      window.setTimeout(() => setToast(''), 1800)
+      setToast('¡Trazo recibido! Ahora pulsa “Terminé de escribir”.')
+      window.setTimeout(() => setToast(''), 2600)
     }
   }
   function clearIce() {
@@ -212,7 +214,7 @@ export default function Day20({ onClose }: Day20Props) {
           <path d="M10 168h19M75 161h18" stroke="#eaf7ff" strokeWidth="4" strokeLinecap="round"/>
         </svg>
       </div>
-      <canvas ref={canvasRef} className="d20-canvas" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} aria-label="Desliza el dedo para escribir sobre el hielo"/>
+      <canvas ref={canvasRef} className="d20-canvas" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} onLostPointerCapture={handlePointerUp} aria-label="Desliza el dedo para escribir sobre el hielo"/>
       <div className="d20-rink-caption" aria-hidden="true">Sigue el brillo. Deja aquí un pedacito de nosotros.</div>
       {!active && <div className="d20-draw-hint"><span>✧</span> {selectedPhrase ? 'Escribe aquí: ' + selectedPhrase : 'Elige una frase y luego escríbela aquí'} <span>✧</span></div>}
     </section>
@@ -223,9 +225,9 @@ export default function Day20({ onClose }: Day20Props) {
       <div className="d20-phrase-list">
         {PHRASES.map((phrase,index)=><button type="button" key={phrase} onClick={()=>writePhrase(phrase)} disabled={written.includes(phrase)} className={written.includes(phrase)?'is-written':selectedPhrase===phrase?'is-selected':''}><span>{String(index+1).padStart(2,'0')}</span>{phrase}<b>{written.includes(phrase)?'✓':selectedPhrase===phrase?'…':'＋'}</b></button>)}
       </div>
-      {selectedPhrase && <div className="d20-confirm-phrase">
-        <span>{hasStroke ? 'Ya hay trazos en el hielo. ¿Terminaste de escribirla?' : 'Cuando hayas escrito la frase, confírmala aquí.'}</span>
-        <button type="button" onClick={confirmPhrase} disabled={!hasStroke}><Check size={15}/> Marcar frase como escrita</button>
+      {selectedPhrase && <div className={`d20-confirm-phrase ${hasStroke ? 'has-stroke' : 'waiting-stroke'}`} role="status" aria-live="polite">
+        <span><strong>{hasStroke ? '¡Tu recuerdo ya está dibujado!' : 'Ahora escribe sobre el hielo.'}</strong><small>{hasStroke ? 'Si ya terminaste, toca el botón para guardar este recuerdo.' : 'Desliza el dedo o el mouse sobre la pista. Al levantarlo, aparecerá aquí la opción para terminar.'}</small></span>
+        <button type="button" onClick={confirmPhrase} disabled={!hasStroke}><Check size={15}/> Terminé de escribir</button>
       </div>}
       <div className="d20-actions">
         <button type="button" onClick={addHeart}><Heart size={16}/> Dibujar corazón S + P</button>
