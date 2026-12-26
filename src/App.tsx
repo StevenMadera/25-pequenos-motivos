@@ -69,12 +69,14 @@ function PublicApp() {
     try {
       const response = await getAdventCalendar()
 
-      // El Día 21 es una experiencia local ya terminada; no depende de publicación en Supabase.
-      // Se habilita al llegar su fecha aunque el registro remoto siga marcado como pendiente.
+      // Los días 21 y 25 son experiencias locales; no dependen de publicarse en Supabase.
+      // El Día 21 conserva su habilitación local; el Día 25 se abre al llegar su fecha en Bogotá.
       setDays(response.days.map((day) =>
         day.id === 21 && day.state === 'pending'
           ? { ...day, state: 'available' as const }
-          : day,
+          : day.id === 25 && day.state === 'pending' && response.serverDate >= day.unlockDate
+            ? { ...day, state: 'available' as const }
+            : day,
       ))
       setServerDate(response.serverDate)
     } catch (err) {
@@ -106,7 +108,7 @@ function PublicApp() {
   const handleSelectDay = (dayId: number) => {
     const selected = days.find((day) => day.id === dayId)
 
-    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24].includes(dayId)
+    const isLocalPreview = import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25].includes(dayId)
 
     if (selected?.state !== 'available' && !isLocalPreview) {
       return
@@ -241,6 +243,7 @@ const handleTrapSelect = () => {
                   previewDayTwentyOne={import.meta.env.DEV}
                   previewDayTwentyThree={import.meta.env.DEV}
                   previewDayTwentyFour={import.meta.env.DEV}
+                  previewDayTwentyFive={import.meta.env.DEV}
                 />
               )}
             </section>
@@ -259,7 +262,7 @@ const handleTrapSelect = () => {
       <GiftOpening
         day={selectedGift}
         onTrack={track}
-        previewMode={import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24].includes(selectedGift?.id ?? -1)}
+        previewMode={import.meta.env.DEV && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25].includes(selectedGift?.id ?? -1)}
         onClose={() => {
           if (selectedGift) {
             track('gift_close', selectedGift.id)
