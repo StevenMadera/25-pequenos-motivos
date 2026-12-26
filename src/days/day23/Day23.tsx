@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Heart, House, Sparkles, Stars } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Heart, Sparkles, Stars } from 'lucide-react'
 import './day23.css'
 
 interface Day23Props {
@@ -162,15 +162,17 @@ export default function Day23({ onClose }: Day23Props) {
   const [step, setStep] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [started, setStarted] = useState(false)
+  const [finished, setFinished] = useState(false)
   const [storageReady, setStorageReady] = useState(false)
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') as { step?: number; revealed?: boolean; started?: boolean } | null
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') as { step?: number; revealed?: boolean; started?: boolean; finished?: boolean } | null
       if (saved) {
         setStep(Math.max(0, Math.min(8, Number(saved.step) || 0)))
         setRevealed(Boolean(saved.revealed))
         setStarted(Boolean(saved.started))
+        setFinished(Boolean(saved.finished))
       }
     } catch {
       // La experiencia sigue funcionando aunque el navegador no permita guardar.
@@ -181,19 +183,20 @@ export default function Day23({ onClose }: Day23Props) {
   useEffect(() => {
     if (!storageReady) return
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ step, revealed, started }))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ step, revealed, started, finished }))
     } catch {
       // La persistencia es una mejora, no un requisito para jugar.
     }
-  }, [step, revealed, started, storageReady])
+  }, [step, revealed, started, finished, storageReady])
 
   const promise = useMemo(() => promises[step], [step])
-  const completed = started && step === 8 && revealed
+  const completed = started && finished
 
   function continueJourney() {
     if (step === promises.length - 1) {
       setStarted(false)
       setRevealed(false)
+      setFinished(false)
       setStep(0)
       try { localStorage.removeItem(STORAGE_KEY) } catch { /* Sin almacenamiento, basta con cerrar. */ }
       onClose()
@@ -269,7 +272,7 @@ export default function Day23({ onClose }: Day23Props) {
             {!revealed ? (
               <button type="button" className="d23-primary" onClick={() => setRevealed(true)}>Descubrir promesa <Sparkles size={17}/></button>
             ) : (
-              <button type="button" className="d23-primary" onClick={continueJourney}>{step === 8 ? 'Ver nuestra casita terminada' : 'Continuar construyendo'} <ArrowRight size={17}/></button>
+              <button type="button" className="d23-primary" onClick={step === 8 ? () => setFinished(true) : continueJourney}>{step === 8 ? 'Ver nuestra casita terminada' : 'Continuar construyendo'} <ArrowRight size={17}/></button>
             )}
           </motion.section>
         </AnimatePresence>
