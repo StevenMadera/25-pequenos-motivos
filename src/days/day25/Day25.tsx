@@ -1,47 +1,26 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  ArrowLeft,
-  Check,
-  Heart,
-  Maximize,
-  Pause,
-  Play,
-  Volume2,
-  VolumeX,
-} from 'lucide-react'
+import { ArrowLeft, Check, Heart, Play } from 'lucide-react'
 import './day25.css'
+
+// Cuando el video esté subido a Drive, reemplaza este valor por el ID del archivo.
+// Ejemplo de enlace: https://drive.google.com/file/d/ID_DEL_ARCHIVO/view
+const GOOGLE_DRIVE_FILE_ID = 'REEMPLAZAR_CON_ID_DEL_VIDEO'
+const STORAGE_KEY = 'adviento_dia25_video_visto_v1'
+const hasDriveVideo = GOOGLE_DRIVE_FILE_ID !== 'REEMPLAZAR_CON_ID_DEL_VIDEO' && GOOGLE_DRIVE_FILE_ID.trim().length > 0
+const DRIVE_PREVIEW_URL = hasDriveVideo
+  ? `https://drive.google.com/file/d/${GOOGLE_DRIVE_FILE_ID}/preview`
+  : ''
 
 interface Day25Props {
   onClose: () => void
 }
 
-const VIDEO_SRC = `${import.meta.env.BASE_URL}assets/videos/dia25.mp4`
-const STORAGE_KEY = 'adviento_dia25_video_visto_v1'
-
-type VideoElementWithWebkitFullscreen = HTMLVideoElement & {
-  webkitEnterFullscreen?: () => void
-}
-
-function formatTime(value: number) {
-  if (!Number.isFinite(value) || value < 0) return '0:00'
-  const minutes = Math.floor(value / 60)
-  const seconds = Math.floor(value % 60)
-  return `${minutes}:${String(seconds).padStart(2, '0')}`
-}
-
 export default function Day25({ onClose }: Day25Props) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const frameRef = useRef<HTMLDivElement>(null)
   const [started, setStarted] = useState(false)
-  const [playing, setPlaying] = useState(false)
-  const [muted, setMuted] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [duration, setDuration] = useState(0)
   const [finished, setFinished] = useState(false)
   const [markedSeen, setMarkedSeen] = useState(false)
-  const [videoError, setVideoError] = useState(false)
   const [storageAvailable, setStorageAvailable] = useState(true)
 
   useEffect(() => {
@@ -62,77 +41,6 @@ export default function Day25({ onClose }: Day25Props) {
     }
   }, [])
 
-  useEffect(() => {
-    return () => {
-      videoRef.current?.pause()
-    }
-  }, [])
-
-  async function startVideo() {
-    const video = videoRef.current
-    if (!video) return
-
-    setVideoError(false)
-    try {
-      await video.play()
-      setStarted(true)
-      setPlaying(true)
-    } catch {
-      setPlaying(false)
-      setVideoError(true)
-    }
-  }
-
-  async function togglePlayback() {
-    const video = videoRef.current
-    if (!video) return
-
-    if (video.paused) {
-      try {
-        await video.play()
-        setPlaying(true)
-      } catch {
-        setPlaying(false)
-      }
-    } else {
-      video.pause()
-      setPlaying(false)
-    }
-  }
-
-  function toggleMute() {
-    const video = videoRef.current
-    if (!video) return
-    video.muted = !video.muted
-    setMuted(video.muted)
-  }
-
-  function seek(value: number) {
-    const video = videoRef.current
-    if (!video || !Number.isFinite(value)) return
-    video.currentTime = value
-    setCurrentTime(value)
-  }
-
-  async function enterFullscreen() {
-    const frame = frameRef.current
-    const video = videoRef.current as VideoElementWithWebkitFullscreen | null
-    if (!frame) return
-
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen()
-      } else if (frame.requestFullscreen) {
-        await frame.requestFullscreen()
-      } else {
-        video?.webkitEnterFullscreen?.()
-      }
-    } catch {
-      // Algunos navegadores móviles gestionan la pantalla completa desde el video.
-      video?.webkitEnterFullscreen?.()
-    }
-  }
-
   function markAsSeen() {
     try {
       localStorage.setItem(STORAGE_KEY, 'true')
@@ -142,8 +50,6 @@ export default function Day25({ onClose }: Day25Props) {
     }
     setMarkedSeen(true)
   }
-
-  const progress = duration > 0 ? (currentTime / duration) * 100 : 0
 
   return createPortal(
     <main className={`day25 ${started ? 'is-playing' : ''} ${finished ? 'is-finished' : ''}`} role="dialog" aria-modal="true" aria-label="Día 25: Mi Mensaje de Navidad">
@@ -192,73 +98,41 @@ export default function Day25({ onClose }: Day25Props) {
               </motion.div>
             )}
 
-            <div className={`d25-frame ${started ? 'has-started' : ''}`} ref={frameRef}>
+            <div className={`d25-frame ${started ? 'has-started' : ''}`}>
               <div className="d25-frame-inner">
-                <video
-                  ref={videoRef}
-                  className="d25-video"
-                  src={VIDEO_SRC}
-                  preload="metadata"
-                  playsInline
-                  disablePictureInPicture
-                  controls={false}
-                  onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
-                  onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
-                  onPlay={() => setPlaying(true)}
-                  onPause={() => setPlaying(false)}
-                  onEnded={() => {
-                    setPlaying(false)
-                    setFinished(true)
-                  }}
-                  onError={() => {
-                    setPlaying(false)
-                    setVideoError(true)
-                  }}
-                />
-
-                {!started && !videoError && (
-                  <button type="button" className="d25-play-overlay" onClick={() => void startVideo()} aria-label="Reproducir mi mensaje">
-                    <span className="d25-play-orbit"><Play size={31} fill="currentColor" /></span>
-                    <span>Presiona para escucharme</span>
-                  </button>
-                )}
-
-                {videoError && !started && (
-                  <div className="d25-video-error">
-                    <span>No pudimos cargar el video todavía.</span>
-                    <small>Comprueba que dia25.mp4 esté en public/assets/videos/ y vuelve a intentarlo.</small>
-                    <button type="button" onClick={() => { setVideoError(false); void startVideo() }}>Intentar de nuevo</button>
-                  </div>
-                )}
-
-                {started && (
-                  <div className="d25-video-controls" aria-label="Controles del video">
-                    <button type="button" onClick={() => void togglePlayback()} aria-label={playing ? 'Pausar video' : 'Reproducir video'}>
-                      {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-                    </button>
-                    <span className="d25-time">{formatTime(currentTime)}</span>
-                    <input
-                      className="d25-progress"
-                      type="range"
-                      min="0"
-                      max={duration || 0}
-                      step="0.1"
-                      value={Math.min(currentTime, duration || 0)}
-                      onChange={(event) => seek(Number(event.target.value))}
-                      aria-label="Progreso del video"
-                      style={{ '--d25-progress': `${progress}%` } as CSSProperties}
-                    />
-                    <span className="d25-time">{formatTime(duration)}</span>
-                    <button type="button" onClick={toggleMute} aria-label={muted ? 'Activar sonido' : 'Silenciar'}>
-                      {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-                    </button>
-                    <button type="button" onClick={() => void enterFullscreen()} aria-label="Pantalla completa">
-                      <Maximize size={17} />
-                    </button>
+                {started && hasDriveVideo ? (
+                  <iframe
+                    className="d25-drive-embed"
+                    src={DRIVE_PREVIEW_URL}
+                    title="Mi Mensaje de Navidad"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                ) : (
+                  <div className="d25-drive-placeholder">
+                    {!hasDriveVideo ? (
+                      <>
+                        <span className="d25-drive-symbol">♡</span>
+                        <strong>Tu mensaje está casi listo</strong>
+                        <small>Estamos preparando el video para que puedas verlo aquí.</small>
+                      </>
+                    ) : (
+                      <button type="button" className="d25-play-overlay" onClick={() => setStarted(true)} aria-label="Reproducir mi mensaje">
+                        <span className="d25-play-orbit"><Play size={31} fill="currentColor" /></span>
+                        <span>Presiona para escucharme</span>
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
             </div>
+
+            {started && hasDriveVideo && (
+              <button type="button" className="d25-finished-watching" onClick={() => setFinished(true)}>
+                Ya terminé de ver tu mensaje <Heart size={14} />
+              </button>
+            )}
 
             {!started && (
               <motion.p className="d25-signoff" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}>
