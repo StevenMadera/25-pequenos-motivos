@@ -5,6 +5,7 @@ import './day20.css'
 
 interface Day20Props { onClose: () => void }
 type Point = { x: number; y: number; color: string; time: number }
+type HeartMark = { x: number; y: number; time: number }
 const PHRASES = ['Noches en el mirador', 'Tus ojos bonitos', 'Nuestras locuras', 'Mi pelirroja favorita', 'Mil planes por vivir', 'Nuestro futuro hogar', 'Tú y yo, siempre']
 const STORAGE_KEY = 'adviento_dia20_pista_recuerdos_v1'
 
@@ -12,12 +13,14 @@ export default function Day20({ onClose }: Day20Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawing = useRef(false)
   const points = useRef<Point[]>([])
+  const hearts = useRef<HeartMark[]>([])
   const frame = useRef(0)
   const [active, setActive] = useState(false)
   const [showFinale, setShowFinale] = useState(false)
   const [sound, setSound] = useState(false)
   const [saved, setSaved] = useState(false)
   const [written, setWritten] = useState<string[]>([])
+  const [selectedPhrase, setSelectedPhrase] = useState<string | null>(null)
   const [heartCount, setHeartCount] = useState(0)
   const [toast, setToast] = useState('')
 
@@ -77,6 +80,27 @@ export default function Day20({ onClose }: Day20Props) {
       ctx.stroke()
       ctx.restore()
     }
+    hearts.current = hearts.current.filter(mark => now - mark.time < 18000)
+    for (const mark of hearts.current) {
+      const alpha = Math.max(0, 1 - (now - mark.time) / 18000)
+      ctx.save()
+      ctx.globalAlpha = alpha
+      ctx.translate(mark.x, mark.y)
+      ctx.beginPath()
+      ctx.moveTo(0, 10)
+      ctx.bezierCurveTo(-30, -9, -19, -27, 0, -12)
+      ctx.bezierCurveTo(19, -27, 30, -9, 0, 10)
+      ctx.strokeStyle = '#f5d77a'
+      ctx.lineWidth = 2.6
+      ctx.shadowColor = '#f5d77a'
+      ctx.shadowBlur = 15
+      ctx.stroke()
+      ctx.font = '600 10px DM Sans'
+      ctx.textAlign = 'center'
+      ctx.fillStyle = '#f5d77a'
+      ctx.fillText('S + P', 0, -2)
+      ctx.restore()
+    }
     frame.current = requestAnimationFrame(draw)
   }, [])
 
@@ -105,19 +129,26 @@ export default function Day20({ onClose }: Day20Props) {
   function handlePointerUp() {
     drawing.current = false
     setActive(false)
+    if (selectedPhrase) {
+      setWritten(current => current.includes(selectedPhrase) ? current : [...current, selectedPhrase])
+      setSelectedPhrase(null)
+    }
   }
   function clearIce() {
     points.current = []
+    hearts.current = []
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (canvas && ctx) ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
   }
   function writePhrase(phrase: string) {
-    setWritten(current => current.includes(phrase) ? current : [...current, phrase])
-    setToast('Un recuerdo quedó brillando sobre el hielo ♡')
+    setSelectedPhrase(phrase)
+    setToast('Ahora escribe esta frase con tu dedo sobre el hielo.')
     window.setTimeout(() => setToast(''), 2200)
   }
   function addHeart() {
+    const canvas = canvasRef.current
+    if (canvas) hearts.current.push({ x: canvas.clientWidth / 2, y: canvas.clientHeight * .66, time: performance.now() })
     setHeartCount(value => value + 1)
     setToast('S + P ♡')
     window.setTimeout(() => setToast(''), 1600)
@@ -158,9 +189,9 @@ export default function Day20({ onClose }: Day20Props) {
     </section>
     <section className="d20-controls">
       <div className="d20-section-heading"><span>PEQUEÑOS RECUERDOS</span><i/></div>
-      <p className="d20-instruction">Escribe cada frase con tu dedo sobre el hielo. La luz irá cambiando entre azul y dorado.</p>
+      <p className="d20-instruction">{selectedPhrase ? 'Ahora escribe: ' + selectedPhrase : 'Elige una frase y escríbela con tu dedo sobre el hielo. También puedes dibujar libremente.'} La luz irá cambiando entre azul y dorado.</p>
       <div className="d20-phrase-list">
-        {PHRASES.map((phrase,index)=><button type="button" key={phrase} onClick={()=>writePhrase(phrase)} className={written.includes(phrase)?'is-written':''}><span>{String(index+1).padStart(2,'0')}</span>{phrase}<b>{written.includes(phrase)?'✦':'＋'}</b></button>)}
+        {PHRASES.map((phrase,index)=><button type="button" key={phrase} onClick={()=>writePhrase(phrase)} className={written.includes(phrase)?'is-written':selectedPhrase===phrase?'is-selected':''}><span>{String(index+1).padStart(2,'0')}</span>{phrase}<b>{written.includes(phrase)?'✦':selectedPhrase===phrase?'…':'＋'}</b></button>)}
       </div>
       <div className="d20-actions">
         <button type="button" onClick={addHeart}><Heart size={16}/> Dibujar corazón S + P</button>
