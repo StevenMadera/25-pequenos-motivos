@@ -7,14 +7,14 @@ interface Day22Props { onClose: () => void }
 const STORAGE_KEY = 'adviento_dia22_arbol_kuromi_v1'
 
 const ornaments = [
-  { id: 1, name: 'Calaverita tierna', icon: '💀', title: 'Nuestro comienzo', memory: 'Aquel día del picnic en el que nos hicimos novios. Un día que siempre voy a guardar con muchísimo cariño.', x: 50, y: 18 },
-  { id: 2, name: 'Moño morado', icon: '🎀', title: 'Tu forma de ser', memory: 'Esa forma tan única que tienes de ser conmigo. Es una de las tantas cosas que me hacen enamorarme de ti.', x: 29, y: 31 },
-  { id: 3, name: 'Corazón rosa', icon: '💗', title: 'Un regalo especial', memory: 'Cuando me diste aquel ramo de Hot Wheels. Un detalle que me hizo sentir muy querido y que nunca voy a olvidar.', x: 70, y: 31 },
-  { id: 4, name: 'Estrella oscura', icon: '⭐', title: 'Volver a encontrarnos', memory: 'Volver a encontrarnos después de un tiempo y sentir esa tranquilidad de estar juntos otra vez.', x: 19, y: 47 },
-  { id: 5, name: 'Orejitas de Kuromi', icon: '🖤', title: 'Nuestras locuras', memory: 'Me encanta que te sigas mis ideas locas, incluso cuando ni yo sé qué estoy inventando.', x: 80, y: 47 },
-  { id: 6, name: 'Calavera con moño', icon: '💀🎀', title: 'Nuestra historia', memory: 'Lo nuestro pasó de ser una casualidad a convertirse en una de mis cosas favoritas.', x: 31, y: 62 },
-  { id: 7, name: 'Nube morada', icon: '☁️', title: 'Todo lo que nos espera', memory: 'Todavía tenemos tantos lugares por conocer y tantas historias que nos faltan por vivir.', x: 69, y: 62 },
-  { id: 8, name: 'Lazo rosa', icon: '🎀', title: 'Mi pelirroja favorita', memory: 'Quiero que recuerdes que eres mi pelirroja favorita y que me hace feliz imaginar todos los planes que todavía nos esperan.', x: 50, y: 76 },
+  { id: 1, name: 'Calaverita tierna', icon: '💀', title: 'Nuestro comienzo', memory: 'Aquel día del picnic en el que nos hicimos novios. Un día que siempre voy a guardar con muchísimo cariño.', x: 50, y: 22 },
+  { id: 2, name: 'Moño morado', icon: '🎀', title: 'Tu forma de ser', memory: 'Esa forma tan única que tienes de ser conmigo. Es una de las tantas cosas que me hacen enamorarme de ti.', x: 34, y: 38 },
+  { id: 3, name: 'Corazón rosa', icon: '💗', title: 'Un regalo especial', memory: 'Cuando me diste aquel ramo de Hot Wheels. Un detalle que me hizo sentir muy querido y que nunca voy a olvidar.', x: 66, y: 38 },
+  { id: 4, name: 'Estrella oscura', icon: '⭐', title: 'Volver a encontrarnos', memory: 'Volver a encontrarnos después de un tiempo y sentir esa tranquilidad de estar juntos otra vez.', x: 25, y: 55 },
+  { id: 5, name: 'Orejitas de Kuromi', icon: '🖤', title: 'Nuestras locuras', memory: 'Me encanta que te sigas mis ideas locas, incluso cuando ni yo sé qué estoy inventando.', x: 50, y: 55 },
+  { id: 6, name: 'Calavera con moño', icon: '💀🎀', title: 'Nuestra historia', memory: 'Lo nuestro pasó de ser una casualidad a convertirse en una de mis cosas favoritas.', x: 75, y: 55 },
+  { id: 7, name: 'Nube morada', icon: '☁️', title: 'Todo lo que nos espera', memory: 'Todavía tenemos tantos lugares por conocer y tantas historias que nos faltan por vivir.', x: 36, y: 72 },
+  { id: 8, name: 'Lazo rosa', icon: '🎀', title: 'Mi pelirroja favorita', memory: 'Quiero que recuerdes que eres mi pelirroja favorita y que me hace feliz imaginar todos los planes que todavía nos esperan.', x: 64, y: 72 },
 ] as const
 
 export default function Day22({ onClose }: Day22Props) {
@@ -162,20 +162,29 @@ export default function Day22({ onClose }: Day22Props) {
       <section className="d22-tree-section" aria-label="Árbol interactivo de recuerdos">
         <div className="d22-tree-glow" />
         <div className="d22-tree">
-          <svg className="d22-tree-art" viewBox="0 0 360 500" role="img" aria-label="Pino oscuro inspirado en Kuromi, con orejitas y moño">
+          <svg className="d22-tree-art" viewBox="0 0 360 500" role="img" aria-label="Pino frondoso de varios niveles, inspirado en Kuromi, con orejitas, moño y luces">
             <defs>
-              <linearGradient id="d22-pine" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#70458a"/><stop offset=".48" stopColor="#39224f"/><stop offset="1" stopColor="#160f25"/></linearGradient>
-              <linearGradient id="d22-ear" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#382044"/><stop offset="1" stopColor="#120b1b"/></linearGradient>
+              <linearGradient id="d22-pine" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#80519a"/><stop offset=".42" stopColor="#452657"/><stop offset="1" stopColor="#160d23"/></linearGradient>
+              <linearGradient id="d22-bough" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#714181"/><stop offset=".55" stopColor="#482655"/><stop offset="1" stopColor="#24142f"/></linearGradient>
+              <linearGradient id="d22-ear" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#493052"/><stop offset="1" stopColor="#120b1b"/></linearGradient>
+              <filter id="d22-soft-glow"><feGaussianBlur stdDeviation="4"/></filter>
             </defs>
-            <path d="M128 105 105 12 176 91 184 91 255 12 232 105" fill="url(#d22-ear)" stroke="#a97bc3" strokeWidth="3"/>
+            <path d="M128 105 105 12 176 91 184 91 255 12 232 105" fill="url(#d22-ear)" stroke="#b58acb" strokeWidth="3" strokeLinejoin="round"/>
             <path d="M144 83 128 39 164 84M216 83 232 39 196 84" fill="#e9b5dc" opacity=".8"/>
             <path d="M180 52c-15-25-48-27-55-7-5 17 19 31 55 22 36 9 60-5 55-22-7-20-40-18-55 7Z" fill="#d88ac8" stroke="#f2c5e8" strokeWidth="3"/>
             <path d="M180 57c-8-8-13-8-20-8M180 57c8-8 13-8 20-8" stroke="#fbe8f6" strokeWidth="3" strokeLinecap="round"/>
-            <path d="M180 86 43 455 317 455Z" fill="url(#d22-pine)" stroke="#a778c5" strokeWidth="3"/>
-            <path d="M180 145 70 390 290 390Z" fill="#472858" opacity=".7"/>
-            <path d="M180 215 94 430 266 430Z" fill="#593269" opacity=".58"/>
+            <path d="M180 91 150 474h60Z" fill="#67436a" opacity=".9"/>
+            <path d="M180 91C160 126 139 151 111 184c28-10 49-5 69 17 20-22 41-27 69-17-28-33-49-58-69-93Z" fill="url(#d22-bough)" stroke="#a77ac0" strokeWidth="3" strokeLinejoin="round"/>
+            <path d="M180 151C150 194 115 229 77 274c39-13 72-7 103 20 31-27 64-33 103-20-38-45-73-80-103-123Z" fill="url(#d22-pine)" stroke="#a77ac0" strokeWidth="3" strokeLinejoin="round"/>
+            <path d="M180 225C139 279 94 329 43 390c57-18 102-9 137 25 35-34 80-43 137-25-51-61-96-111-137-165Z" fill="url(#d22-bough)" stroke="#b184c8" strokeWidth="3" strokeLinejoin="round"/>
+            <path d="M180 116c-10 17-19 30-31 43M180 176c-20 25-42 47-65 70M180 251c-28 34-57 64-87 98M180 116c10 17 19 30 31 43M180 176c20 25 42 47 65 70M180 251c28 34 57 64 87 98" fill="none" stroke="#c79bd6" strokeWidth="3" strokeLinecap="round" opacity=".35"/>
+            <path d="M91 325c54-34 124-35 178 0M111 235c42-25 96-25 138 0M137 157c26-14 60-14 86 0" fill="none" stroke="#e8b5dc" strokeWidth="3" strokeLinecap="round" opacity=".65"/>
             <path d="M180 455v34" stroke="#a77b60" strokeWidth="27" strokeLinecap="round"/>
             <path d="M55 455h250" stroke="#d49de5" strokeWidth="4" strokeLinecap="round" opacity=".5"/>
+            <g fill="#ffe4a8" stroke="#fff0ce" strokeWidth="1.5" filter="url(#d22-soft-glow)">
+              <circle cx="145" cy="180" r="4"/><circle cx="214" cy="198" r="4"/><circle cx="104" cy="287" r="4"/><circle cx="252" cy="300" r="4"/><circle cx="145" cy="373" r="4"/><circle cx="224" cy="388" r="4"/>
+            </g>
+            <g fill="#fff0bd"><circle cx="145" cy="180" r="2.5"/><circle cx="214" cy="198" r="2.5"/><circle cx="104" cy="287" r="2.5"/><circle cx="252" cy="300" r="2.5"/><circle cx="145" cy="373" r="2.5"/><circle cx="224" cy="388" r="2.5"/></g>
           </svg>
           {ornaments.map(item => {
             const isOpened = opened.includes(item.id)
