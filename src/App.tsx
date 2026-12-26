@@ -74,7 +74,7 @@ function PublicApp() {
       setDays(response.days.map((day) =>
         day.id === 21 && day.state === 'pending'
           ? { ...day, state: 'available' as const }
-          : day.id === 25 && day.state === 'pending' && new Date(`${day.unlockDate}T00:00:00-05:00`).getTime() <= Date.now()
+          : day.id === 25 && day.state === 'pending' && response.serverDate >= day.unlockDate
             ? { ...day, state: 'available' as const }
             : day,
       ))
