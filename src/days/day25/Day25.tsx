@@ -4,12 +4,12 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Check, Heart, Play } from 'lucide-react'
 import './day25.css'
 
-// ID del video alojado en Google Drive.
-const GOOGLE_DRIVE_FILE_ID = '1ylu09YLkWdofqhEmgRDhC8vIoSp696gN'
+// ID del video de YouTube (no listado).
+const YOUTUBE_VIDEO_ID = 'VSpsC8LxBMk'
 const STORAGE_KEY = 'adviento_dia25_video_visto_v1'
-const hasDriveVideo = GOOGLE_DRIVE_FILE_ID.trim().length > 0
-const DRIVE_PREVIEW_URL = hasDriveVideo
-  ? `https://drive.google.com/file/d/${GOOGLE_DRIVE_FILE_ID}/preview`
+const hasVideo = YOUTUBE_VIDEO_ID.trim().length > 0
+const YOUTUBE_EMBED_URL = hasVideo
+  ? `https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}?rel=0`
   : ''
 
 interface Day25Props {
@@ -99,17 +99,17 @@ export default function Day25({ onClose }: Day25Props) {
 
             <div className={`d25-frame ${started ? 'has-started' : ''}`}>
               <div className="d25-frame-inner">
-                {started && hasDriveVideo ? (
+                {started && hasVideo ? (
                   <iframe
-                    className="d25-drive-embed"
-                    src={DRIVE_PREVIEW_URL}
+                    className="d25-youtube-embed"
+                    src={YOUTUBE_EMBED_URL}
                     title="Mi Mensaje de Navidad"
                     allow="autoplay; fullscreen; picture-in-picture"
                     allowFullScreen
                     referrerPolicy="strict-origin-when-cross-origin"
                   />
                 ) : (
-                  <div className="d25-drive-placeholder">
+                  <div className="d25-video-placeholder">
                     {!hasDriveVideo ? (
                       <>
                         <span className="d25-drive-symbol">♡</span>
