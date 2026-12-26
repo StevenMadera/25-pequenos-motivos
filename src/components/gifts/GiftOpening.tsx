@@ -24,6 +24,7 @@ import Day19 from '../../days/day19/Day19'
 import Day20 from '../../days/day20/Day20'
 import Day21 from '../../days/day21/Day21'
 import Day22 from '../../days/day22/Day22'
+import Day23 from '../../days/day23/Day23'
 import Day11Feedback from './Day11Feedback'
 import type {
   AnalyticsMetadata,
@@ -79,6 +80,7 @@ export default function GiftOpening({
   if (day?.id === 20) return <Day20 onClose={handleClose} />
   if (day?.id === 21) return <Day21 onClose={handleClose} />
   if (day?.id === 22) return <Day22 onClose={handleClose} />
+  if (day?.id === 23) return <Day23 onClose={handleClose} />
   if (day?.id === 13) return <Day13 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_13')} />
   if (day?.id === 12) return <Day11 onClose={handleClose} onTrack={(event, dayId, metadata) => onTrack(event as TrackedEvent, dayId, metadata, 'day_12')} />
 
