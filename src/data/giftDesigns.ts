@@ -383,7 +383,7 @@ export const giftDesigns: GiftDesign[] = [
     shape: 'wide',
     size: '3x1',
     decoration: '♡',
-    label: 'Casi...',
+    label: 'Nochebuena',
   },
   {
     id: 25,
