@@ -372,7 +372,7 @@ export const giftDesigns: GiftDesign[] = [
   },
   {
     id: 24,
-    name: 'Un último secreto',
+    name: 'Brindis de Nochebuena',
     paper: '#b98a83',
     paperLight: '#e4bcb1',
     ribbon: '#f1dfc5',
@@ -383,7 +383,7 @@ export const giftDesigns: GiftDesign[] = [
     shape: 'wide',
     size: '3x1',
     decoration: '♡',
-    label: 'Casi...',
+    label: 'Nochebuena',
   },
   {
     id: 25,
