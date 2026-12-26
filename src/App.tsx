@@ -69,12 +69,14 @@ function PublicApp() {
     try {
       const response = await getAdventCalendar()
 
-      // El Día 21 es una experiencia local ya terminada; no depende de publicación en Supabase.
-      // Se habilita al llegar su fecha aunque el registro remoto siga marcado como pendiente.
+      // Los días 21 y 25 son experiencias locales; no dependen de publicarse en Supabase.
+      // El Día 21 conserva su habilitación local; el Día 25 se abre al llegar su fecha en Bogotá.
       setDays(response.days.map((day) =>
-        (day.id === 21 || day.id === 25) && day.state === 'pending' && new Date(`${day.unlockDate}T00:00:00-05:00`).getTime() <= Date.now()
+        day.id === 21 && day.state === 'pending'
           ? { ...day, state: 'available' as const }
-          : day,
+          : day.id === 25 && day.state === 'pending' && new Date(`${day.unlockDate}T00:00:00-05:00`).getTime() <= Date.now()
+            ? { ...day, state: 'available' as const }
+            : day,
       ))
       setServerDate(response.serverDate)
     } catch (err) {
