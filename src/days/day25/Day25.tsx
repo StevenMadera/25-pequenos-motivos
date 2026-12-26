@@ -110,7 +110,7 @@ export default function Day25({ onClose }: Day25Props) {
                   />
                 ) : (
                   <div className="d25-video-placeholder">
-                    {!hasDriveVideo ? (
+                    {!hasVideo ? (
                       <>
                         <span className="d25-drive-symbol">♡</span>
                         <strong>Tu mensaje está casi listo</strong>
@@ -127,7 +127,7 @@ export default function Day25({ onClose }: Day25Props) {
               </div>
             </div>
 
-            {started && hasDriveVideo && (
+            {started && hasVideo && (
               <button type="button" className="d25-finished-watching" onClick={() => setFinished(true)}>
                 Ya terminé de ver tu mensaje <Heart size={14} />
               </button>
