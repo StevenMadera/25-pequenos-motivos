@@ -132,15 +132,10 @@ export default function GiftCollection({
             design.id === 21 &&
             Boolean(day) &&
             getBogotaUnlockTimestamp(day!.unlockDate) <= Date.now()
-          const localDayTwentyFiveReady =
-            design.id === 25 &&
-            Boolean(day) &&
-            getBogotaUnlockTimestamp(day!.unlockDate) <= Date.now()
 
           const unlocked =
             day?.state === 'available' ||
             localDayTwentyOneReady ||
-            localDayTwentyFiveReady ||
             (previewDayTwo && design.id === 2) ||
             (previewDayFour && design.id === 4) ||
             (previewDayFive && design.id === 5) ||
@@ -170,7 +165,6 @@ export default function GiftCollection({
 
           const canShowLockedInfo =
             !localDayTwentyOneReady &&
-            !localDayTwentyFiveReady &&
             (day?.state === 'locked' || day?.state === 'pending')
 
           return (
