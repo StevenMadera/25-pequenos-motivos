@@ -108,3 +108,8 @@
 @media (prefers-reduced-motion: reduce) {
   .day25 *, .day25 *::before, .day25 *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.d25-video-error { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 28px; color: var(--d25-cream); text-align: center; background: rgba(5,6,8,.94); }
+.d25-video-error > span { font: italic 22px 'Playfair Display', Georgia, serif; }
+.d25-video-error small { max-width: 290px; color: rgba(244,232,213,.7); font-size: 11px; line-height: 1.6; }
+.d25-video-error button { margin-top: 5px; padding: 10px 20px; border: 1px solid rgba(232,199,122,.7); border-radius: 24px; color: #17120d; background: var(--d25-bright); font-size: 11px; font-weight: 600; }
