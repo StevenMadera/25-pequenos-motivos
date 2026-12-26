@@ -121,3 +121,13 @@
   .d25-frame { width: min(100%, 430px, calc(64dvh * 9 / 16)); max-height: 64dvh; }
   .d25-video { max-height: 64dvh; }
 }
+
+
+/* Reproductor incrustado de Google Drive para el video largo del Día 25. */
+.d25-drive-embed { display: block; width: 100%; height: 100%; min-height: 0; border: 0; background: #050608; }
+.d25-drive-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; width: 100%; height: 100%; min-height: 300px; padding: 24px; color: var(--d25-cream); text-align: center; background: radial-gradient(ellipse at center, rgba(35,26,18,.58), rgba(5,6,8,.96)); }
+.d25-drive-placeholder strong { color: var(--d25-cream); font: italic 500 23px 'Playfair Display', Georgia, serif; }
+.d25-drive-placeholder small { max-width: 260px; color: rgba(244,232,213,.68); font-size: 11px; line-height: 1.6; }
+.d25-drive-symbol { color: var(--d25-bright); font-size: 42px; text-shadow: 0 0 28px rgba(232,199,122,.25); }
+.d25-finished-watching { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 43px; margin-top: 13px; padding: 10px 19px; border: 1px solid rgba(201,169,97,.5); border-radius: 30px; color: var(--d25-cream); background: rgba(201,169,97,.1); font-size: 11px; font-weight: 600; }
+.d25-finished-watching:active { transform: scale(.98); }
