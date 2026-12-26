@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, Printer, Volume2, VolumeX, Heart, BookmarkCheck } from 'lucide-react'
 import './day21.css'
 
 interface Day21Props { onClose: () => void }
 
 type ReceiptLine = { label: string; amount: string; result: string; tone?: 'fun' | 'sweet' }
+type ReceiptRow = { kind: string; content: string; detail?: string; result?: string; tone?: 'fun' | 'sweet' }
 
 const STORAGE_PRINTED = 'adviento_dia21_recibo_impreso_v1'
 const STORAGE_SAVED = 'adviento_dia21_recibo_guardado_v1'
@@ -30,7 +31,7 @@ const receiptLines: ReceiptLine[] = [
 const TOTAL = 'Una fortuna en momentos, pagada con amor. SIN PRECIO.'
 
 export default function Day21({ onClose }: Day21Props) {
-  const totalLines = receiptLines.length + 8
+  const totalLines = receiptLines.length + 15
   const [visibleLines, setVisibleLines] = useState(() => {
     try { return localStorage.getItem(STORAGE_PRINTED) === 'yes' ? totalLines : 0 } catch { return 0 }
   })
@@ -45,7 +46,7 @@ export default function Day21({ onClose }: Day21Props) {
   const receiptRef = useRef<HTMLElement>(null)
   const lineRef = useRef<HTMLDivElement>(null)
 
-  const rows = useMemo(() => [
+  const rows: ReceiptRow[] = [
     { kind: 'store', content: 'TIENDA DE NOSOTROS' },
     { kind: 'meta', content: 'RECIBO DE NUESTRO 2026' },
     { kind: 'meta', content: 'Cliente: Paula' },
@@ -62,7 +63,7 @@ export default function Day21({ onClose }: Day21Props) {
     { kind: 'small', content: 'Gracias por elegir esta pequeña tienda.' },
     { kind: 'barcode', content: '21 2026 001 000021' },
     { kind: 'small', content: 'PAGADO CON AMOR  ·  Nº 21-2026' },
-  ], [])
+  ]
   const completeCount = rows.length
 
   useEffect(() => {
@@ -72,7 +73,6 @@ export default function Day21({ onClose }: Day21Props) {
     const printNext = () => {
       index += 1
       setVisibleLines(index)
-      if (soundOn) playPrintTick()
       if (index >= completeCount) {
         setPrinted(true)
         try { localStorage.setItem(STORAGE_PRINTED, 'yes') } catch { /* El recibo sigue disponible sin almacenamiento. */ }
@@ -82,7 +82,7 @@ export default function Day21({ onClose }: Day21Props) {
     }
     timer = window.setTimeout(printNext, 420)
     return () => window.clearTimeout(timer)
-  }, [printed, completeCount, soundOn])
+  }, [printed, completeCount])
 
   useEffect(() => {
     if (visibleLines > 0) lineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -92,6 +92,11 @@ export default function Day21({ onClose }: Day21Props) {
     setVisibleLines(completeCount)
     setPrinted(true)
     try { localStorage.setItem(STORAGE_PRINTED, 'yes') } catch { /* Persistencia opcional. */ }
+  }
+
+  function toggleSound() {
+    if (!soundOn) playPrintTick()
+    setSoundOn(value => !value)
   }
 
   function saveReceipt() {
@@ -162,7 +167,7 @@ export default function Day21({ onClose }: Day21Props) {
         <div className="d21-buttons">
           {!printed && <button type="button" className="d21-secondary" onClick={revealAll}>Ver recibo completo</button>}
           <button type="button" className="d21-primary" onClick={saveReceipt}><Heart size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Recibo guardado' : 'Guardar este recibo'}</button>
-          <button type="button" className="d21-sound" onClick={() => setSoundOn(value => !value)} aria-label={soundOn ? 'Silenciar impresión' : 'Activar sonido de impresión'}>{soundOn ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
+          <button type="button" className="d21-sound" onClick={toggleSound} aria-label={soundOn ? 'Silenciar impresión' : 'Activar sonido de impresión'}>{soundOn ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
         </div>
         <p className="d21-local-note">{saved ? 'Este recuerdo quedó guardado en este dispositivo.' : 'Puedes guardar este recibo para volver a encontrarlo aquí.'}</p>
       </section>
