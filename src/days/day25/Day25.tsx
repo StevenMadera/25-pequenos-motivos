@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -41,6 +41,7 @@ export default function Day25({ onClose }: Day25Props) {
   const [duration, setDuration] = useState(0)
   const [finished, setFinished] = useState(false)
   const [markedSeen, setMarkedSeen] = useState(false)
+  const [videoError, setVideoError] = useState(false)
   const [storageAvailable, setStorageAvailable] = useState(true)
 
   useEffect(() => {
@@ -71,12 +72,14 @@ export default function Day25({ onClose }: Day25Props) {
     const video = videoRef.current
     if (!video) return
 
-    setStarted(true)
+    setVideoError(false)
     try {
       await video.play()
+      setStarted(true)
       setPlaying(true)
     } catch {
       setPlaying(false)
+      setVideoError(true)
     }
   }
 
@@ -207,14 +210,25 @@ export default function Day25({ onClose }: Day25Props) {
                     setPlaying(false)
                     setFinished(true)
                   }}
-                  onError={() => setPlaying(false)}
+                  onError={() => {
+                    setPlaying(false)
+                    setVideoError(true)
+                  }}
                 />
 
-                {!started && (
+                {!started && !videoError && (
                   <button type="button" className="d25-play-overlay" onClick={() => void startVideo()} aria-label="Reproducir mi mensaje">
                     <span className="d25-play-orbit"><Play size={31} fill="currentColor" /></span>
                     <span>Presiona para escucharme</span>
                   </button>
+                )}
+
+                {videoError && !started && (
+                  <div className="d25-video-error">
+                    <span>No pudimos cargar el video todavía.</span>
+                    <small>Comprueba que dia25.mp4 esté en public/assets/videos/ y vuelve a intentarlo.</small>
+                    <button type="button" onClick={() => { setVideoError(false); void startVideo() }}>Intentar de nuevo</button>
+                  </div>
                 )}
 
                 {started && (
@@ -232,7 +246,7 @@ export default function Day25({ onClose }: Day25Props) {
                       value={Math.min(currentTime, duration || 0)}
                       onChange={(event) => seek(Number(event.target.value))}
                       aria-label="Progreso del video"
-                      style={{ '--d25-progress': `${progress}%` } as React.CSSProperties}
+                      style={{ '--d25-progress': `${progress}%` } as CSSProperties}
                     />
                     <span className="d25-time">{formatTime(duration)}</span>
                     <button type="button" onClick={toggleMute} aria-label={muted ? 'Activar sonido' : 'Silenciar'}>
