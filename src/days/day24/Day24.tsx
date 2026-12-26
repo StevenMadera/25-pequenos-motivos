@@ -81,9 +81,14 @@ export default function Day24({ onClose }: Day24Props) {
   const [storageReady, setStorageReady] = useState(false)
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow
+    const previousBodyOverflow = document.body.style.overflow
+    const previousHtmlOverflow = document.documentElement.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = previousOverflow }
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousBodyOverflow
+      document.documentElement.style.overflow = previousHtmlOverflow
+    }
   }, [])
 
   useEffect(() => {
@@ -128,7 +133,25 @@ export default function Day24({ onClose }: Day24Props) {
   const isAllDone = completed.includes('us')
 
   return createPortal(
-    <main className="day24" role="dialog" aria-modal="true" aria-label="Día 24: Brindis de Nochebuena">
+    <main
+      className="day24"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Día 24: Brindis de Nochebuena"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 2147483000,
+        width: '100vw',
+        height: '100vh',
+        minHeight: '100dvh',
+        maxHeight: '100dvh',
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        margin: 0,
+        boxSizing: 'border-box',
+      }}
+    >
       <div className="d24-window" aria-hidden="true"><span /><i /><b /></div>
       <div className="d24-snow" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ left: `${(i * 37 + 7) % 100}%`, animationDelay: `${(i % 9) * -.8}s`, animationDuration: `${9 + (i % 6)}s` }} />)}</div>
       <header className="d24-header">
@@ -228,6 +251,6 @@ export default function Day24({ onClose }: Day24Props) {
 
       <footer className="d24-footer">HECHO CON AMOR, PARA NUESTRA NOCHEBUENA <Heart size={11} fill="currentColor" /></footer>
     </main>,
-    document.body,
+    document.documentElement,
   )
 }
