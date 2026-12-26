@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Heart, RotateCcw, Volume2, VolumeX, Sparkles } from 'lucide-react'
+import { ArrowLeft, Heart, RotateCcw, Volume2, VolumeX, Sparkles, Check, PenLine } from 'lucide-react'
 import './day20.css'
+import './day20-instructions.css'
 
 interface Day20Props { onClose: () => void }
 type Point = { x: number; y: number; color: string; time: number }
@@ -16,12 +17,14 @@ export default function Day20({ onClose }: Day20Props) {
   const points = useRef<Point[]>([])
   const hearts = useRef<HeartMark[]>([])
   const frame = useRef(0)
+  const strokeStartRef = useRef(0)
   const [active, setActive] = useState(false)
   const [showFinale, setShowFinale] = useState(false)
   const [sound, setSound] = useState(false)
   const [saved, setSaved] = useState(false)
   const [written, setWritten] = useState<string[]>([])
   const [selectedPhrase, setSelectedPhrase] = useState<string | null>(null)
+  const [hasStroke, setHasStroke] = useState(false)
   const [heartCount, setHeartCount] = useState(0)
   const [toast, setToast] = useState('')
 
@@ -63,10 +66,11 @@ export default function Day20({ onClose }: Day20Props) {
     const height = canvas.clientHeight
     ctx.clearRect(0, 0, width, height)
     const now = performance.now()
-    points.current = points.current.filter(p => now - p.time < 18000)
+    // Conserva los trazos el tiempo suficiente para escribir una frase completa.
+    points.current = points.current.filter(p => now - p.time < 120000)
     for (let i = 1; i < points.current.length; i++) {
       const a = points.current[i - 1], b = points.current[i]
-      const alpha = Math.max(0, 1 - (now - b.time) / 18000)
+      const alpha = Math.max(0, 1 - (now - b.time) / 120000)
       ctx.save()
       ctx.globalAlpha = alpha
       ctx.lineCap = 'round'
@@ -81,9 +85,9 @@ export default function Day20({ onClose }: Day20Props) {
       ctx.stroke()
       ctx.restore()
     }
-    hearts.current = hearts.current.filter(mark => now - mark.time < 18000)
+    hearts.current = hearts.current.filter(mark => now - mark.time < 120000)
     for (const mark of hearts.current) {
-      const alpha = Math.max(0, 1 - (now - mark.time) / 18000)
+      const alpha = Math.max(0, 1 - (now - mark.time) / 120000)
       ctx.save()
       ctx.globalAlpha = alpha
       ctx.translate(mark.x, mark.y)
@@ -119,6 +123,7 @@ export default function Day20({ onClose }: Day20Props) {
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
     drawing.current = true
+    strokeStartRef.current = points.current.length
     setActive(true)
     addPoint(event)
   }
@@ -130,22 +135,34 @@ export default function Day20({ onClose }: Day20Props) {
   function handlePointerUp() {
     drawing.current = false
     setActive(false)
-    if (selectedPhrase) {
-      setWritten(current => current.includes(selectedPhrase) ? current : [...current, selectedPhrase])
-      setSelectedPhrase(null)
+    if (selectedPhrase && points.current.length > strokeStartRef.current + 1) {
+      setHasStroke(true)
+      setToast('¡Buen comienzo! Puedes seguir escribiendo la frase.')
+      window.setTimeout(() => setToast(''), 1800)
     }
   }
   function clearIce() {
     points.current = []
     hearts.current = []
+    setHasStroke(false)
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (canvas && ctx) ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
   }
   function writePhrase(phrase: string) {
+    if (written.includes(phrase)) return
     setSelectedPhrase(phrase)
-    setToast('Ahora escribe esta frase con tu dedo sobre el hielo.')
+    setHasStroke(false)
+    setToast('Frase elegida. Ahora escríbela sobre el hielo.')
     window.setTimeout(() => setToast(''), 2200)
+  }
+  function confirmPhrase() {
+    if (!selectedPhrase || !hasStroke) return
+    setWritten(current => current.includes(selectedPhrase) ? current : [...current, selectedPhrase])
+    setToast('¡Recuerdo escrito y guardado! ♡')
+    window.setTimeout(() => setToast(''), 2000)
+    setSelectedPhrase(null)
+    setHasStroke(false)
   }
   function addHeart() {
     const canvas = canvasRef.current
@@ -164,9 +181,20 @@ export default function Day20({ onClose }: Day20Props) {
       <button className="d20-back" onClick={onClose} type="button"><ArrowLeft size={16}/> Volver</button>
       <span className="d20-eyebrow">DÍA 20 · UNA NOCHE PARA NOSOTROS</span>
       <h1>Pista <em>de</em> Patinaje</h1>
-      <p>Hay recuerdos que merecen quedarse brillando.</p>
+      <p>Deja tus recuerdos dibujados sobre el hielo.</p>
       <span className="d20-star">✧　✦　✧</span>
     </header>
+
+    <section className="d20-howto" aria-label="Instrucciones para usar la pista">
+      <div className="d20-howto-title"><PenLine size={17}/> ¿CÓMO JUGAR?</div>
+      <div className="d20-howto-steps">
+        <div><b>1</b><span><strong>Elige un recuerdo</strong><small>Toca una de las siete frases de la lista.</small></span></div>
+        <div><b>2</b><span><strong>Escríbelo en el hielo</strong><small>Desliza tu dedo sobre la pista dibujando las letras. Puedes hacer varios trazos.</small></span></div>
+        <div><b>3</b><span><strong>Confirma que terminaste</strong><small>Cuando acabes, pulsa “Marcar frase como escrita”.</small></span></div>
+      </div>
+      <p className="d20-howto-note">No necesitas escribir perfecto. Es una pequeña huella tuya en nuestra pista. ♡</p>
+    </section>
+
     <section className="d20-rink" aria-label="Pista de hielo para dibujar">
       <div className="d20-moon" aria-hidden="true"/>
       <div className="d20-trees" aria-hidden="true"><i/><i/><i/><i/><i/></div>
@@ -184,16 +212,21 @@ export default function Day20({ onClose }: Day20Props) {
           <path d="M10 168h19M75 161h18" stroke="#eaf7ff" strokeWidth="4" strokeLinecap="round"/>
         </svg>
       </div>
-      <canvas ref={canvasRef} className="d20-canvas" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} aria-label="Desliza el dedo para dibujar sobre el hielo"/>
+      <canvas ref={canvasRef} className="d20-canvas" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} aria-label="Desliza el dedo para escribir sobre el hielo"/>
       <div className="d20-rink-caption" aria-hidden="true">Sigue el brillo. Deja aquí un pedacito de nosotros.</div>
-      {!active && <div className="d20-draw-hint"><span>✧</span> Desliza tu dedo para dibujar <span>✧</span></div>}
+      {!active && <div className="d20-draw-hint"><span>✧</span> {selectedPhrase ? 'Escribe aquí: ' + selectedPhrase : 'Elige una frase y luego escríbela aquí'} <span>✧</span></div>}
     </section>
+
     <section className="d20-controls">
       <div className="d20-section-heading"><span>PEQUEÑOS RECUERDOS</span><i/></div>
-      <p className="d20-instruction">{selectedPhrase ? 'Ahora escribe: ' + selectedPhrase : 'Elige una frase y escríbela con tu dedo sobre el hielo. También puedes dibujar libremente.'} La luz irá cambiando entre azul y dorado.</p>
+      <p className="d20-instruction">{selectedPhrase ? 'Tu frase elegida: “' + selectedPhrase + '”. Escríbela en la pista; puedes levantar y volver a apoyar el dedo para completar las letras.' : 'Toca una frase para seleccionarla. Después, escríbela con tu dedo sobre el hielo. También puedes dibujar libremente.'}</p>
       <div className="d20-phrase-list">
-        {PHRASES.map((phrase,index)=><button type="button" key={phrase} onClick={()=>writePhrase(phrase)} className={written.includes(phrase)?'is-written':selectedPhrase===phrase?'is-selected':''}><span>{String(index+1).padStart(2,'0')}</span>{phrase}<b>{written.includes(phrase)?'✦':selectedPhrase===phrase?'…':'＋'}</b></button>)}
+        {PHRASES.map((phrase,index)=><button type="button" key={phrase} onClick={()=>writePhrase(phrase)} disabled={written.includes(phrase)} className={written.includes(phrase)?'is-written':selectedPhrase===phrase?'is-selected':''}><span>{String(index+1).padStart(2,'0')}</span>{phrase}<b>{written.includes(phrase)?'✓':selectedPhrase===phrase?'…':'＋'}</b></button>)}
       </div>
+      {selectedPhrase && <div className="d20-confirm-phrase">
+        <span>{hasStroke ? 'Ya hay trazos en el hielo. ¿Terminaste de escribirla?' : 'Cuando hayas escrito la frase, confírmala aquí.'}</span>
+        <button type="button" onClick={confirmPhrase} disabled={!hasStroke}><Check size={15}/> Marcar frase como escrita</button>
+      </div>}
       <div className="d20-actions">
         <button type="button" onClick={addHeart}><Heart size={16}/> Dibujar corazón S + P</button>
         <button type="button" onClick={clearIce}><RotateCcw size={15}/> Limpiar hielo</button>
