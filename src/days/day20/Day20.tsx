@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Heart, RotateCcw, Volume2, VolumeX, Sparkles } from 'lucide-react'
 import './day20.css'
@@ -109,7 +110,7 @@ export default function Day20({ onClose }: Day20Props) {
     return () => cancelAnimationFrame(frame.current)
   }, [draw])
 
-  function addPoint(event: React.PointerEvent<HTMLCanvasElement>) {
+  function addPoint(event: ReactPointerEvent<HTMLCanvasElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
     const color = points.current.length % 2 === 0 ? '#eaf7ff' : '#f5d77a'
     points.current.push({ x: event.clientX - rect.left, y: event.clientY - rect.top, color, time: performance.now() })
