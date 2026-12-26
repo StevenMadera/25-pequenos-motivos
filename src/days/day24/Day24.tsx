@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Check, Heart, Volume2, VolumeX, Sparkles, Wine } from 'lucide-react'
 import './day24.css'
@@ -80,6 +81,12 @@ export default function Day24({ onClose }: Day24Props) {
   const [storageReady, setStorageReady] = useState(false)
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [])
+
+  useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') as { completed?: ToastId[]; finale?: boolean } | null
       if (saved && Array.isArray(saved.completed)) {
@@ -120,7 +127,7 @@ export default function Day24({ onClose }: Day24Props) {
 
   const isAllDone = completed.includes('us')
 
-  return (
+  return createPortal(
     <main className="day24" role="dialog" aria-modal="true" aria-label="Día 24: Brindis de Nochebuena">
       <div className="d24-window" aria-hidden="true"><span /><i /><b /></div>
       <div className="d24-snow" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ left: `${(i * 37 + 7) % 100}%`, animationDelay: `${(i % 9) * -.8}s`, animationDuration: `${9 + (i % 6)}s` }} />)}</div>
@@ -220,6 +227,7 @@ export default function Day24({ onClose }: Day24Props) {
       </AnimatePresence>
 
       <footer className="d24-footer">HECHO CON AMOR, PARA NUESTRA NOCHEBUENA <Heart size={11} fill="currentColor" /></footer>
-    </main>
+    </main>,
+    document.body,
   )
 }
