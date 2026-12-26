@@ -192,7 +192,7 @@ export default function Day24({ onClose }: Day24Props) {
               <button type="button" className="d24-modal-close" onClick={() => setActiveId(null)} aria-label="Cerrar">×</button>
               <span className="d24-toast-icon">{activeToast.icon}</span>
               <span className="d24-toast-kicker">{activeId === 'us' ? 'EL BRINDIS MÁS ESPECIAL' : 'UN BRINDIS DE NOCHEBUENA'}</span>
-              <h2 id="d24-toast-title">Por {activeToast.name === 'Paula y Steven' ? 'nosotros' : activeToast.name.toLowerCase()}...</h2>
+              <h2 id="d24-toast-title">¡Un brindis especial!</h2>
               <p>{activeToast.message}</p>
               <div className="d24-toast-divider"><span />♡<span /></div>
               <button type="button" className="d24-toast-confirm" onClick={markComplete}>{activeId === 'us' ? 'Brindar por nosotros' : 'Chin chin'} <Sparkles size={16} /></button>
