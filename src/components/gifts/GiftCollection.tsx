@@ -120,8 +120,16 @@ export default function GiftCollection({
       <div className="gift-collection">
         {giftDesigns.map((design, index) => {
           const day = daysById.get(design.id)
+          // El regalo local del Día 21 se activa desde el calendario al llegar su fecha,
+          // aunque Supabase conserve is_published=false.
+          const localDayTwentyOneReady =
+            design.id === 21 &&
+            Boolean(day) &&
+            getBogotaUnlockTimestamp(day!.unlockDate) <= Date.now()
+
           const unlocked =
             day?.state === 'available' ||
+            localDayTwentyOneReady ||
             (previewDayTwo && design.id === 2) ||
             (previewDayFour && design.id === 4) ||
             (previewDayFive && design.id === 5) ||
@@ -147,7 +155,8 @@ export default function GiftCollection({
             design.id === 1 && day?.state === 'locked'
 
           const canShowLockedInfo =
-            day?.state === 'locked' || day?.state === 'pending'
+            !localDayTwentyOneReady &&
+            (day?.state === 'locked' || day?.state === 'pending')
 
           return (
             <motion.div
