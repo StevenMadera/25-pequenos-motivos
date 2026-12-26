@@ -37,6 +37,7 @@ interface GiftCollectionProps {
   previewDayTwentyOne?: boolean
   previewDayTwentyThree?: boolean
   previewDayTwentyFour?: boolean
+  previewDayTwentyFive?: boolean
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -88,6 +89,7 @@ export default function GiftCollection({
   previewDayTwentyOne = false,
   previewDayTwentyThree = false,
   previewDayTwentyFour = false,
+  previewDayTwentyFive = false,
 }: GiftCollectionProps) {
   const [lockedDay, setLockedDay] = useState<PublicAdventDay | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -130,10 +132,15 @@ export default function GiftCollection({
             design.id === 21 &&
             Boolean(day) &&
             getBogotaUnlockTimestamp(day!.unlockDate) <= Date.now()
+          const localDayTwentyFiveReady =
+            design.id === 25 &&
+            Boolean(day) &&
+            getBogotaUnlockTimestamp(day!.unlockDate) <= Date.now()
 
           const unlocked =
             day?.state === 'available' ||
             localDayTwentyOneReady ||
+            localDayTwentyFiveReady ||
             (previewDayTwo && design.id === 2) ||
             (previewDayFour && design.id === 4) ||
             (previewDayFive && design.id === 5) ||
@@ -154,7 +161,8 @@ export default function GiftCollection({
             (previewDayTwenty && design.id === 20) ||
             (previewDayTwentyOne && design.id === 21) ||
             (previewDayTwentyThree && design.id === 23) ||
-            (previewDayTwentyFour && design.id === 24)
+            (previewDayTwentyFour && design.id === 24) ||
+            (previewDayTwentyFive && design.id === 25)
 
           // El día 1 conserva su experiencia especial de broma.
           const isTrapDay =
@@ -162,6 +170,7 @@ export default function GiftCollection({
 
           const canShowLockedInfo =
             !localDayTwentyOneReady &&
+            !localDayTwentyFiveReady &&
             (day?.state === 'locked' || day?.state === 'pending')
 
           return (
